@@ -125,7 +125,9 @@ async function request(path: string, opts: Opts): Promise<Response> {
 		throw new ApiError(0, 'Tidak dapat terhubung ke server. Periksa koneksi internet kamu.');
 	}
 
-	if (res.status === 401 && auth && accessToken) {
+	// Expired or missing access token (e.g. the page loaded before the session was restored): try the
+	// refresh cookie once, then give up and let the app send the user to /login
+	if (res.status === 401 && auth) {
 		if (await refreshSession()) {
 			res = await send();
 		} else {

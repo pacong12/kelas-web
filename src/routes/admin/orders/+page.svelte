@@ -59,7 +59,8 @@
 		timer = setTimeout(() => setParams({ q: query.trim() }), 350);
 	}
 
-	const products = api<AdminProduct[]>('/admin/products');
+	// Only feeds the class filter: without it the list still works
+	const products = api<AdminProduct[]>('/admin/products').catch(() => [] as AdminProduct[]);
 
 	let data = $state<(Paged<AdminOrderRow> & { paidRevenue: number }) | null>(null);
 	let error = $state<unknown>(null);
