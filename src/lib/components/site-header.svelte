@@ -20,9 +20,9 @@
 
 <header class="bg-background/80 sticky top-0 z-20 border-b backdrop-blur">
 	<div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-		<a href="/" class="flex items-center gap-2 font-semibold" aria-label="Kelas — beranda">
+		<a href="/" class="flex items-center gap-2 font-semibold" aria-label="framix — beranda">
 			<Logo />
-			<span aria-hidden="true">Kelas</span>
+			<span class="text-lg font-bold tracking-tight" aria-hidden="true">framix</span>
 		</a>
 
 		<div class="ml-auto flex items-center gap-2">

@@ -31,7 +31,7 @@
 </script>
 
 <!-- The browser offers the title as the PDF's file name -->
-<svelte:head><title>{invoice ? `Invoice ${invoice.invoiceNo}` : 'Invoice · Kelas'}</title></svelte:head>
+<svelte:head><title>{invoice ? `Invoice ${invoice.invoiceNo}` : 'Invoice · framix'}</title></svelte:head>
 
 {#if error}
 	<ErrorAlert {error} />

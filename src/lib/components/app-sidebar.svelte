@@ -25,7 +25,7 @@
 							<!-- `!` beats the menu button's [&_svg]:size-4; 32px also fits the collapsed (icon) button exactly -->
 							<Logo class="size-8!" />
 							<div class="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-								<span class="truncate font-semibold">Kelas</span>
+								<span class="truncate font-bold tracking-tight">framix</span>
 								<span class="text-muted-foreground truncate text-xs">{area.name}</span>
 							</div>
 						</a>

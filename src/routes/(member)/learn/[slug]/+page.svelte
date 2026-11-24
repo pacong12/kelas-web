@@ -40,7 +40,7 @@
 	const notEnrolled = $derived(error instanceof ApiError && (error.status === 403 || error.status === 404));
 </script>
 
-<svelte:head><title>{course?.title ?? 'Kelas'} · Kelas</title></svelte:head>
+<svelte:head><title>{course?.title ?? 'Kelas'} · framix</title></svelte:head>
 
 <div>
 	<Button variant="ghost" size="sm" href="/learn" class="-ml-2"><ArrowLeftIcon /> Kelas saya</Button>

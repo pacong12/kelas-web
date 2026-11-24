@@ -58,7 +58,7 @@
 	const notFound = $derived(error instanceof ApiError && error.status === 404);
 </script>
 
-<svelte:head><title>{course?.title ?? 'Kelas'} · Kelas</title></svelte:head>
+<svelte:head><title>{course?.title ?? 'Kelas'} · framix</title></svelte:head>
 
 <SiteContainer class="gap-10">
 	<div class="-mb-6">
