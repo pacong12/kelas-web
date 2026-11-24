@@ -128,3 +128,29 @@
 		@apply font-sans;
 	}
 }
+
+/* Printing a page that has a .print-area (e.g. an invoice) prints only that area, in light colors */
+@media print {
+	body:has(.print-area) * {
+		visibility: hidden;
+	}
+	body:has(.print-area) .print-area,
+	body:has(.print-area) .print-area * {
+		visibility: visible;
+	}
+	/* Fixed to the page, so the sidebar's offset doesn't shift it (an invoice fits one page) */
+	body:has(.print-area) .print-area {
+		position: fixed;
+		inset: 0 0 auto 0;
+		max-width: none;
+		margin: 0;
+		box-shadow: none;
+		border: 0;
+		--tw-ring-shadow: 0 0 #0000;
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+	@page {
+		margin: 14mm;
+	}
+}
