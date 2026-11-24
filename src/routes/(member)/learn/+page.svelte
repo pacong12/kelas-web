@@ -67,7 +67,7 @@
 				{@const started = course.completedCount > 0}
 				{@const finished = course.lessonCount > 0 && course.completedCount === course.lessonCount}
 				<Card.Root class="overflow-hidden pt-0">
-					<a href="/learn/{course.slug}" aria-label={course.title}>
+					<a href="/learn/{course.slug}" tabindex="-1" aria-hidden="true">
 						<CourseCover title={course.title} coverUrl={course.coverUrl} />
 					</a>
 					<Card.Header>

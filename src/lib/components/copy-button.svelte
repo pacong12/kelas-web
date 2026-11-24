@@ -25,7 +25,8 @@
 	}
 </script>
 
-<Button {variant} {size} onclick={copy}>
+<!-- Icon-only (label="") still needs a name for screen readers -->
+<Button {variant} {size} onclick={copy} aria-label={label ? undefined : copied ? 'Disalin' : 'Salin'}>
 	{#if copied}<CheckIcon />{:else}<CopyIcon />{/if}
 	{label}
 </Button>
