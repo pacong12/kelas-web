@@ -63,7 +63,7 @@
 				{#each [['VIDEO', 'Video'], ['TEXT', 'Bacaan']] as [v, label] (v)}
 					<Field.Label for="{formId}-type-{v}">
 						<Field.Field orientation="horizontal">
-							<RadioGroup.Item value={v} id="{formId}-type-{v}" />
+							<RadioGroup.Item value={v} id="{formId}-type-{v}" aria-label={label} />
 							<Field.Content><Field.Title>{label}</Field.Title></Field.Content>
 						</Field.Field>
 					</Field.Label>

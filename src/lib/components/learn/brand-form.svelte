@@ -260,7 +260,7 @@
 								{#each CAPTION_STYLES as s (s.value)}
 									<Field.Label for="cs-{s.value}">
 										<Field.Field orientation="horizontal">
-											<RadioGroup.Item value={s.value} id="cs-{s.value}" />
+											<RadioGroup.Item value={s.value} id="cs-{s.value}" aria-label={s.value} />
 											<Field.Content>
 												<Field.Title>{s.value}</Field.Title>
 												<Field.Description>{s.hint}</Field.Description>
