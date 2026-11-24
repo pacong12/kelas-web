@@ -152,6 +152,9 @@
 					{#if reconciling}<Spinner />{:else}<RefreshCwIcon />{/if} Cek status ke DOKU
 				</Button>
 			{/if}
+			{#if order.status === 'PAID' || order.status === 'REFUNDED'}
+				<Button variant="outline" href="/admin/orders/{order.id}/invoice">Invoice</Button>
+			{/if}
 			{#if order.status === 'PAID'}
 				<Button variant="destructive" onclick={() => ((refundOpen = true), (refundSubmitted = false), (refundError = null))}>
 					<UndoIcon /> Catat refund

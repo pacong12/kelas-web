@@ -25,6 +25,8 @@
 
 	/** Our pay page (time left, change method); it opens the buyer's own orders without a token. */
 	const payHref = (o: MyOrder) => `/checkout/pay/${encodeURIComponent(o.orderNo)}`;
+	const hasInvoice = (o: MyOrder) => o.status === 'PAID' || o.status === 'REFUNDED';
+	const invoiceHref = (o: MyOrder) => `/account/orders/${encodeURIComponent(o.orderNo)}/invoice`;
 	const title = (o: MyOrder) => o.items.map((i) => i.product.title).join(', ');
 	const meta = (o: MyOrder) =>
 		[o.orderNo, dateTime(o.createdAt), paymentMethodLabel(o.paymentMethod)].filter(Boolean).join(' · ');
@@ -58,6 +60,7 @@
 								<span class="font-medium tabular-nums">{rupiah(o.total)}</span>
 							</div>
 							{#if o.status === 'PENDING'}<Button size="sm" href={payHref(o)} class="w-full">Lanjut bayar</Button>{/if}
+								{#if hasInvoice(o)}<Button size="sm" variant="outline" href={invoiceHref(o)} class="w-full">Invoice</Button>{/if}
 						</Item.Root>
 					{/each}
 				</Item.Group>
@@ -82,6 +85,7 @@
 								<Table.Cell class="text-right font-medium">{rupiah(o.total)}</Table.Cell>
 								<Table.Cell class="text-right">
 									{#if o.status === 'PENDING'}<Button size="sm" href={payHref(o)}>Lanjut bayar</Button>{/if}
+										{#if hasInvoice(o)}<Button size="sm" variant="outline" href={invoiceHref(o)}>Invoice</Button>{/if}
 								</Table.Cell>
 							</Table.Row>
 						{/each}

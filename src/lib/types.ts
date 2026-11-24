@@ -312,3 +312,20 @@ export type ChecklistItem = {
   lessonId: string | null;
   done: boolean;
 };
+
+export type Invoice = {
+  invoiceNo: string;
+  orderNo: string;
+  issuedAt: string;
+  status: 'PAID' | 'REFUNDED';
+  seller: { name: string; address: string | null; email: string | null; phone: string | null; taxId: string | null };
+  buyer: { name: string; email: string | null; phone: string | null };
+  items: { title: string; planName: string; tier: number; qty: number; unitPrice: number; amount: number }[];
+  subtotal: number;
+  discount: number;
+  coupon: { code: string } | null;
+  total: number;
+  currency: string;
+  payment: { method: string | null; paidAt: string | null; invoiceNo: string | null } | null;
+  refund: { amount: number; createdAt: string; reason?: string | null } | null;
+};
