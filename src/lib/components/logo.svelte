@@ -2,17 +2,15 @@
 	import { cn } from '$lib/utils.js';
 
 	/**
-	 * Kelas brand mark: a "K" whose arms form a play chevron (video classes).
-	 * Colors come from the theme tokens, so it follows light/dark mode automatically.
+	 * framix mark: a blue square split by a black cross, with a red sun (top left) and a yellow
+	 * triangle (bottom right). Fixed brand colors, readable on both light and dark backgrounds.
 	 */
-	let { class: className, title = 'Kelas' }: { class?: string; title?: string } = $props();
+	let { class: className, title = 'framix' }: { class?: string; title?: string } = $props();
 </script>
 
-<svg viewBox="0 0 32 32" role="img" aria-label={title} class={cn('size-7 shrink-0', className)}>
-	<rect width="32" height="32" rx="8" class="fill-primary" />
-	<g class="stroke-primary-foreground" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-		<path d="M11 8.5v15" />
-		<path d="M21.5 8.5 14.5 16l7 7.5" />
-	</g>
-	<circle cx="21.5" cy="16" r="2" class="fill-primary-foreground" />
+<svg viewBox="0 0 100 100" role="img" aria-label={title} class={cn('size-7 shrink-0', className)}>
+	<rect width="100" height="100" fill="#1E3F8F" />
+	<circle cx="28.5" cy="28.5" r="20.5" fill="#D72B1F" />
+	<path d="M100 51.5V100H51.5Z" fill="#F2B705" />
+	<path d="M48.2 0h3.6v100h-3.6zM0 48.2h100v3.6H0z" fill="#141414" />
 </svg>

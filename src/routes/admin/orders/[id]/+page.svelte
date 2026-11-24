@@ -123,7 +123,7 @@
 	}
 </script>
 
-<svelte:head><title>{order?.orderNo ?? 'Order'} · Admin · Kelas</title></svelte:head>
+<svelte:head><title>{order?.orderNo ?? 'Order'} · Admin · framix</title></svelte:head>
 
 <div>
 	<Button variant="ghost" size="sm" href="/admin/orders" class="-ml-2"><ArrowLeftIcon /> Order</Button>

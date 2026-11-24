@@ -127,7 +127,7 @@
 </script>
 
 <svelte:head>
-	<title>Pembayaran · Kelas</title>
+	<title>Pembayaran · framix</title>
 	<!-- The URL carries the order's viewToken: never send it on as a Referer (DOKU, images, …) -->
 	<meta name="referrer" content="no-referrer" />
 </svelte:head>

@@ -6,7 +6,7 @@
 	let { title, description = 'Halaman ini segera hadir.' }: { title: string; description?: string } = $props();
 </script>
 
-<svelte:head><title>{title} · Kelas</title></svelte:head>
+<svelte:head><title>{title} · framix</title></svelte:head>
 
 <Empty.Root class="border border-dashed">
 	<Empty.Header>

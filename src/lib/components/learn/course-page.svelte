@@ -28,7 +28,7 @@
 	const noAccess = $derived(error instanceof ApiError && (error.status === 403 || error.status === 404));
 </script>
 
-<svelte:head><title>{title}{course ? ` · ${course.title}` : ''} · Kelas</title></svelte:head>
+<svelte:head><title>{title}{course ? ` · ${course.title}` : ''} · framix</title></svelte:head>
 
 {#if noAccess}
 	<Empty.Root class="border border-dashed">

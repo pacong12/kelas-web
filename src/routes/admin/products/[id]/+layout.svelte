@@ -31,7 +31,7 @@
 		href ? page.url.pathname.startsWith(base + href) : page.url.pathname === base;
 </script>
 
-<svelte:head><title>{state.product?.title ?? 'Kelas'} · Admin · Kelas</title></svelte:head>
+<svelte:head><title>{state.product?.title ?? 'Kelas'} · Admin · framix</title></svelte:head>
 
 <div>
 	<Button variant="ghost" size="sm" href="/admin/products" class="-ml-2"><ArrowLeftIcon /> Kelas</Button>
