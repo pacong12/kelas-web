@@ -40,7 +40,7 @@
 				{#each items as item (item.slug)}
 					{@const mine = owned(item.slug)}
 					<Card.Root class="overflow-hidden pt-0">
-						<a href="/courses/{item.slug}" aria-label={item.title}>
+						<a href="/courses/{item.slug}" tabindex="-1" aria-hidden="true">
 							<CourseCover title={item.title} coverUrl={item.coverUrl} />
 						</a>
 						<Card.Header>

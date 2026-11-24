@@ -23,7 +23,7 @@
 					{#each g.items as m (m.code)}
 						<Field.Label for="pm-{m.code}">
 							<Field.Field orientation="horizontal">
-								<RadioGroup.Item value={m.code} id="pm-{m.code}" />
+								<RadioGroup.Item value={m.code} id="pm-{m.code}" aria-label={m.name} />
 								<Field.Content>
 									<Field.Title>{m.name}</Field.Title>
 								</Field.Content>

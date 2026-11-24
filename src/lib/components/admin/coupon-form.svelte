@@ -107,11 +107,11 @@
 				<Field.Legend variant="label">Jenis potongan</Field.Legend>
 				<RadioGroup.Root bind:value={type} class="flex gap-4">
 					<Field.Field orientation="horizontal">
-						<RadioGroup.Item value="PERCENT" id="{formId}-pct" />
+						<RadioGroup.Item value="PERCENT" id="{formId}-pct" aria-label="Persen" />
 						<Field.Label for="{formId}-pct" class="font-normal">Persen</Field.Label>
 					</Field.Field>
 					<Field.Field orientation="horizontal">
-						<RadioGroup.Item value="FIXED" id="{formId}-fix" />
+						<RadioGroup.Item value="FIXED" id="{formId}-fix" aria-label="Nominal" />
 						<Field.Label for="{formId}-fix" class="font-normal">Nominal</Field.Label>
 					</Field.Field>
 				</RadioGroup.Root>

@@ -80,7 +80,7 @@
 	{#if lesson.locked}
 		<Item.Root size="sm" aria-disabled="true" class="cursor-not-allowed flex-nowrap opacity-80">{@render content()}</Item.Root>
 	{:else}
-		<Item.Root size="sm" class={cn('flex-nowrap hover:bg-muted/60', active && 'bg-muted')}>
+		<Item.Root size="sm" class={cn('flex-nowrap hover:bg-muted/40', active && 'bg-muted/50')}>
 			{#snippet child({ props })}
 				<a href={lessonHref(course.slug, lesson.id)} aria-current={active ? 'page' : undefined} {...props}>
 					{@render content()}

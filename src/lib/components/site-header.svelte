@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ModeToggle from '$lib/components/mode-toggle.svelte';
 	import GraduationCapIcon from '@lucide/svelte/icons/graduation-cap';
 	import LogOutIcon from '@lucide/svelte/icons/log-out';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
@@ -25,6 +26,7 @@
 		</a>
 
 		<div class="ml-auto flex items-center gap-2">
+			<ModeToggle />
 			{#if !auth.ready}
 				<Skeleton class="h-8 w-20" />
 			{:else if auth.user}
