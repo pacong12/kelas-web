@@ -148,7 +148,7 @@
 	const loginHref = `/login?next=${encodeURIComponent(page.url.pathname + page.url.search)}`;
 </script>
 
-<svelte:head><title>Checkout · Kelas</title></svelte:head>
+<svelte:head><title>Checkout · framix</title></svelte:head>
 
 <SiteContainer>
 	<div>

@@ -9,7 +9,7 @@
 	}: { title: string; description?: string; actions?: Snippet; documentTitle?: string } = $props();
 </script>
 
-<svelte:head><title>{documentTitle} · Kelas</title></svelte:head>
+<svelte:head><title>{documentTitle} · framix</title></svelte:head>
 
 <div class="flex flex-wrap items-end justify-between gap-4">
 	<div>

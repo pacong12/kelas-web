@@ -59,7 +59,7 @@
 	const notFound = $derived(error === 'missing' || (error instanceof ApiError && error.status === 404));
 </script>
 
-<svelte:head><title>Status pembayaran · Kelas</title></svelte:head>
+<svelte:head><title>Status pembayaran · framix</title></svelte:head>
 
 <SiteContainer>
 	<div class="mx-auto w-full max-w-lg py-6">

@@ -13,7 +13,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>Kelas</title>
+	<title>framix</title>
 </svelte:head>
 
 <ModeWatcher />

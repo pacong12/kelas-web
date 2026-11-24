@@ -111,7 +111,7 @@
 	const locked = $derived(lessonError instanceof ApiError && lessonError.status === 403);
 </script>
 
-<svelte:head><title>{lesson?.title ?? 'Pelajaran'} · Kelas</title></svelte:head>
+<svelte:head><title>{lesson?.title ?? 'Pelajaran'} · framix</title></svelte:head>
 
 <div>
 	<Button variant="ghost" size="sm" href="/learn/{slug}" class="-ml-2">

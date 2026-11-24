@@ -11,7 +11,7 @@
 	}: { title: string; description?: string; children: Snippet; footer?: Snippet } = $props();
 </script>
 
-<svelte:head><title>{title} · Kelas</title></svelte:head>
+<svelte:head><title>{title} · framix</title></svelte:head>
 
 <div class="flex min-h-[calc(100svh-8rem)] items-center justify-center px-4 py-10">
 	<div class="w-full max-w-sm">

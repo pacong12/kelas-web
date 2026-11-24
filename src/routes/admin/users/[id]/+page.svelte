@@ -115,7 +115,7 @@
 	let confirmEmail = $state('');
 </script>
 
-<svelte:head><title>{user?.name ?? 'Pengguna'} · Admin · Kelas</title></svelte:head>
+<svelte:head><title>{user?.name ?? 'Pengguna'} · Admin · framix</title></svelte:head>
 
 <div>
 	<Button variant="ghost" size="sm" href="/admin/users" class="-ml-2"><ArrowLeftIcon /> Pengguna</Button>
