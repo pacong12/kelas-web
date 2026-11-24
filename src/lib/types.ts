@@ -1,0 +1,314 @@
+/** Response shapes from kelas-api used by the frontend. */
+
+export type Plan = { code: string; name: string; tier: number; price: number };
+
+export type CatalogItem = {
+  slug: string;
+  title: string;
+  description: string | null;
+  coverUrl: string | null;
+  compareAtPrice: number | null;
+  plans: Plan[];
+  moduleCount: number;
+  lessonCount: number;
+  totalDurationSec: number;
+  startingPrice: number | null;
+};
+
+export type CatalogDetail = CatalogItem & {
+  curriculum: {
+    title: string;
+    summary: string | null;
+    minTier: number;
+    lessons: {
+      title: string;
+      type: "VIDEO" | "TEXT";
+      minTier: number;
+      durationSec: number | null;
+      isPreview: boolean;
+      previewLessonId: string | null;
+      /** Public thumbnail (null: a play-icon tile is shown) */
+      thumbnailUrl?: string | null;
+      thumbnail?: LessonThumbnail | null;
+    }[];
+  }[];
+};
+
+export type Quote = {
+  product: { slug: string; title: string };
+  plan: { code: string; name: string; tier: number };
+  coupon: { code: string; type: "PERCENT" | "FIXED"; value: number } | null;
+  subtotal: number;
+  discount: number;
+  total: number;
+  currency: "IDR";
+};
+
+export type PaymentMethodGroup = "VA" | "QRIS" | "EWALLET" | "RETAIL" | "CARD";
+export type PaymentMethod = {
+  code: string;
+  group: PaymentMethodGroup;
+  name: string;
+};
+
+/** How to pay a pending order. Only REDIRECT for now: DOKU's page opened straight on the chosen method. */
+export type Payment = {
+  type: "REDIRECT";
+  method: string;
+  url: string;
+  expiresAt: string;
+};
+
+export type CheckoutResult = {
+  orderNo: string;
+  status: "PENDING" | "PAID";
+  total: number;
+  expiresAt: string | null;
+  /** Opens /checkout/pay/[orderNo]; only returned here, so it travels in the pay page URL. */
+  viewToken: string;
+  payUrl: string | null;
+  payment: Payment | null;
+};
+
+export type OrderPayment = {
+  orderNo: string;
+  status: OrderStatus;
+  total: number;
+  expiresAt: string | null;
+  /** null once the order is no longer PENDING */
+  payment: Payment | null;
+};
+
+export type OrderStatus =
+  "PENDING" | "PAID" | "EXPIRED" | "FAILED" | "REFUNDED";
+
+export type Me = {
+  id: string;
+  email: string;
+  name: string;
+  phone: string | null;
+  role: "USER" | "SUPERADMIN";
+  createdAt: string;
+  emailVerified: boolean;
+  emailVerifiedAt: string | null;
+  enrollments: {
+    productId: string;
+    planCode: string;
+    tier: number;
+    expiresAt: string | null;
+    product: { slug: string; title: string };
+  }[];
+};
+
+export type MyOrder = {
+  orderNo: string;
+  status: OrderStatus;
+  subtotal: number;
+  discount: number;
+  total: number;
+  createdAt: string;
+  paidAt: string | null;
+  expiresAt: string | null;
+  items: {
+    planCode: string;
+    unitPrice: number;
+    product: { slug: string; title: string };
+  }[];
+  paymentMethod: string | null;
+  payUrl: string | null;
+};
+
+export type MyCourse = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  coverUrl: string | null;
+  lessonCount: number;
+  completedCount: number;
+  progressPercent: number;
+};
+
+export type CourseLesson = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  position: number;
+  type: "VIDEO" | "TEXT";
+  minTier: number;
+  isPreview: boolean;
+  unlockAfterLessonId: string | null;
+  durationSec: number | null;
+  locked: boolean;
+  completed: boolean;
+  lastPositionSec: number;
+  /** Null: a play-icon tile is shown */
+  thumbnailUrl?: string | null;
+      thumbnail?: LessonThumbnail | null;
+};
+
+export type Course = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  coverUrl: string | null;
+  tier: number | null;
+  /** Missing on older API versions: then every tool is shown */
+  features?: CourseFeatures;
+  modules: {
+    id: string;
+    title: string;
+    summary: string | null;
+    position: number;
+    minTier: number;
+    lessons: CourseLesson[];
+  }[];
+};
+
+/** Lesson thumbnail: an image (incl. animated GIF/WebP) or a short muted teaser clip (≤ 60 s). */
+export type LessonThumbnail = { kind: 'IMAGE' | 'VIDEO'; url: string; mimeType: string | null };
+
+export type Media = {
+  kind: "VIDEO" | "IMAGE" | "FILE";
+  provider: "BUNNY" | "VIMEO" | "CLOUDFLARE" | "S3" | "R2" | "YOUTUBE";
+  durationSec: number | null;
+  url?: string;
+  expiresAt?: string;
+  ref?: string;
+};
+
+export type Block = {
+  type: "MARKDOWN" | "CALLOUT" | "CODE" | "IMAGE" | "LINK";
+  content: Record<string, unknown>;
+  position: number;
+};
+
+export type PromptItem = {
+  id: string;
+  title: string;
+  description: string | null;
+  content: string;
+  tags: string[];
+  lessonId?: string | null;
+  favorite?: boolean;
+};
+
+export type Lesson = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  type: "VIDEO" | "TEXT";
+  isPreview: boolean;
+  durationSec: number | null;
+  video: Media | null;
+  blocks: Block[];
+  resources: { id: string; title: string; url: string; type: string }[];
+  prompts: PromptItem[];
+  checklist: { id: string; label: string; done: boolean }[];
+  completed: boolean;
+  lastPositionSec: number;
+};
+
+export type PromptCategory = {
+  id: string;
+  name: string;
+  prompts: PromptItem[];
+};
+
+export type DownloadGroup = {
+  id: string;
+  name: string;
+  downloads: {
+    id: string;
+    title: string;
+    description: string | null;
+    asset: {
+      filename: string | null;
+      mimeType: string | null;
+      sizeBytes: number | null;
+    };
+  }[];
+};
+
+export type StyleEntry = {
+  id: string;
+  name: string;
+  /** One line, e.g. "Bersih, terang, terasa mahal" */
+  tagline: string | null;
+  description: string | null;
+  /** "Cocok untuk …" */
+  suitedFor: string | null;
+  /** Free text, e.g. Terang / Berani / Gelap / Kertas */
+  group: string | null;
+  tags: string[];
+  video?: Media | null;
+  videoUrl?: string | null;
+  previewImage?: string | null;
+  promptText: string | null;
+  /** What "Salin prompt" copies: asks the AI to redo a video in this style */
+  revisionPrompt: string | null;
+  /** Has a recipe file (GET /style-entries/:id/file) */
+  hasFile: boolean;
+  settings: Record<string, unknown> | null;
+  /** Older API responses */
+  preview?: Media | null;
+};
+
+export type StyleSheet = {
+  id: string;
+  title: string;
+  description: string | null;
+  entries: StyleEntry[];
+};
+
+export type GlossaryTerm = {
+  id: string;
+  term: string;
+  category: string;
+  definition: string;
+  /** "Bilang ke Claude": how to ask for it in a prompt */
+  example: string | null;
+  lessons: {
+    id: string;
+    slug: string;
+    title: string;
+    position: number;
+    module: { position: number };
+  }[];
+  visual?: unknown;
+};
+
+export type BrandProfile = {
+  brandName?: string;
+  sells?: string;
+  audience?: string;
+  impressions?: string[];
+  colors?: { caption?: string; accent?: string; box?: string };
+  captionFont?: string;
+  captionStyle?: string;
+  transitions?: string[];
+  sfx?: string[];
+  music?: string;
+  closingCta?: string;
+  avoid?: string;
+};
+
+/** What a class offers at the member's tier; empty tools are hidden. */
+export type CourseFeatures = {
+  promptCount: number;
+  styleCount: number;
+  glossaryCount: number;
+  downloadCount: number;
+  checklistCount: number;
+  hasBrand: boolean;
+};
+
+export type ChecklistItem = {
+  id: string;
+  label: string;
+  lessonId: string | null;
+  done: boolean;
+};
