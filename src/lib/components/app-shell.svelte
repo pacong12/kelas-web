@@ -4,6 +4,7 @@
 	import { Separator } from '$lib/components/ui/separator/index.js';
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import AppSidebar from '$lib/components/app-sidebar.svelte';
+	import ModeToggle from '$lib/components/mode-toggle.svelte';
 	import VerifyEmailBanner from '$lib/components/verify-email-banner.svelte';
 	import { currentItem, type NavArea } from '$lib/navigation.js';
 	import type { Snippet } from 'svelte';
@@ -34,6 +35,7 @@
 					{/if}
 				</Breadcrumb.List>
 			</Breadcrumb.Root>
+			<div class="ml-auto"><ModeToggle /></div>
 		</header>
 		<div class="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6 [&>*]:min-w-0">
 			<VerifyEmailBanner />
