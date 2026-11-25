@@ -445,20 +445,27 @@
 		}
 	}
 
+	/* Reduced motion: keep things alive but gentle. No sliding panels, and a slow marquee. */
 	@media (prefers-reduced-motion: reduce) {
-		.track,
-		.cut-gap,
-		.cap-word,
-		.broll,
-		.eq,
-		.bar {
-			animation: none !important;
+		.track {
+			animation-duration: 90s;
 		}
-		.broll:first-child {
+		.broll {
 			transform: none;
+			animation-name: swap;
 		}
-		.bar {
-			transform: scaleX(1);
+	}
+	@keyframes swap {
+		0%,
+		100% {
+			opacity: 0;
+		}
+		12%,
+		33% {
+			opacity: 1;
+		}
+		45% {
+			opacity: 0;
 		}
 	}
 </style>
