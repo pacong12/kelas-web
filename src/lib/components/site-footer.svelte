@@ -13,7 +13,7 @@
 				<Logo class="size-10" />
 				<span class="font-display text-3xl font-bold tracking-tight" aria-hidden="true">framix</span>
 			</a>
-			<p class="text-bh-paper/70 max-w-sm text-sm">Bentuk, warna, dan komposisi: kelas visual yang langsung bisa dipraktikkan.</p>
+			<p class="text-bh-paper/70 max-w-sm text-sm">Kelas ngedit video pakai AI. Dari video mentah sampai siap upload, cukup lewat chat.</p>
 		</div>
 		<nav aria-label="Tautan footer" class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
 			<a href="/#katalog" class="decoration-bh-yellow decoration-2 underline-offset-4 hover:underline">Katalog</a>

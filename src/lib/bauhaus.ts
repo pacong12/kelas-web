@@ -1,5 +1,5 @@
 /**
- * Bauhaus building blocks shared by the home page composer, generated course covers and decorations.
+ * Bauhaus building blocks for generated course covers (tile.svelte draws one tile).
  * A composition is a grid of tiles; each tile is a background color with one shape on top.
  */
 
@@ -16,22 +16,6 @@ export type BhShape = 'circle' | 'quarter' | 'half' | 'triangle' | 'square' | 'n
 
 export const SHAPES: BhShape[] = ['circle', 'quarter', 'half', 'triangle', 'square', 'none'];
 export const COLORS: BhColor[] = ['blue', 'red', 'yellow', 'ink', 'paper'];
-
-export const SHAPE_LABEL: Record<BhShape, string> = {
-	circle: 'lingkaran',
-	quarter: 'seperempat lingkaran',
-	half: 'setengah lingkaran',
-	triangle: 'segitiga',
-	square: 'persegi',
-	none: 'kosong'
-};
-export const COLOR_LABEL: Record<BhColor, string> = {
-	blue: 'biru',
-	red: 'merah',
-	yellow: 'kuning',
-	ink: 'hitam',
-	paper: 'krem'
-};
 
 export type Tile = {
 	shape: BhShape;

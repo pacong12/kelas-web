@@ -2,116 +2,132 @@
 	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import LibraryIcon from '@lucide/svelte/icons/library';
+	import * as Accordion from '$lib/components/ui/accordion/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Empty from '$lib/components/ui/empty/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
-	import BhTile from '$lib/components/bauhaus/tile.svelte';
-	import Composer from '$lib/components/bauhaus/composer.svelte';
+	import EditorDemo from '$lib/components/home/editor-demo.svelte';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import SiteContainer from '$lib/components/site-container.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
-	import type { Tile } from '$lib/bauhaus.js';
 	import { duration, rupiah } from '$lib/format.js';
+	import { inview } from '$lib/inview.js';
 	import type { CatalogItem } from '$lib/types.js';
 
 	const catalog = api<CatalogItem[]>('/catalog', { auth: false });
 
 	const owned = (slug: string) => auth.user?.enrollments.some((e) => e.product.slug === slug) ?? false;
 
-	const MARQUEE = ['Materi video', 'Prompt siap pakai', 'Lembar gaya', 'File pendukung', 'Checklist', 'Kamus istilah'];
-	const MARQUEE_TILES: Tile[] = [
-		{ shape: 'circle', turns: 0, bg: 'ink', fg: 'red' },
-		{ shape: 'triangle', turns: 0, bg: 'ink', fg: 'yellow' },
-		{ shape: 'square', turns: 0, bg: 'ink', fg: 'paper' },
-		{ shape: 'half', turns: 0, bg: 'ink', fg: 'blue' }
+	const MARQUEE = ['Jeda dibuang', 'Caption per kata', 'B-roll', 'Sound effect', 'Render 60 fps', 'Tanpa CapCut', 'Tanpa After Effects'];
+	const MARKS = ['bg-bh-red rounded-full', 'bg-bh-yellow [clip-path:polygon(0_100%,100%_0,100%_100%)]', 'bg-bh-paper', 'bg-bh-blue rounded-t-full'];
+
+	const FEATURES = [
+		{ id: 'cut', title: 'Jeda dibuang', body: 'Diam, "eee", dan napas panjang hilang. Videomu jadi padat tanpa potong manual satu per satu.' },
+		{ id: 'caption', title: 'Caption per kata', body: 'Teks muncul kata demi kata mengikuti suara, dengan gaya yang bisa kamu atur lewat prompt.' },
+		{ id: 'broll', title: 'B-roll & overlay', body: 'Sisipkan klip pendukung, teks melayang, dan stiker di momen yang pas.' },
+		{ id: 'sfx', title: 'Sound effect', body: 'Whoosh, pop, dan klik ditempatkan otomatis supaya video terasa hidup.' },
+		{ id: 'render', title: 'Render siap upload', body: 'Hasil akhir 60 fps, rasio vertikal untuk Reels, TikTok, dan Shorts.' }
+	] as const;
+
+	const STEPS = [
+		{ n: '01', title: 'Rekam', body: 'Rekam seperti biasa, dari HP pun bisa. Tidak perlu take sempurna.', tone: 'bg-bh-blue text-white' },
+		{ n: '02', title: 'Ngobrol sama Claude', body: 'Pakai prompt dari kelas, jelaskan hasil yang kamu mau dengan bahasa sehari-hari.', tone: 'bg-bh-red text-white' },
+		{ n: '03', title: 'Render & upload', body: 'Cek hasilnya, minta revisi lewat chat kalau perlu, lalu upload.', tone: 'bg-bh-yellow text-bh-ink' }
 	];
 
-	const FEATURES: { title: string; body: string; tile: Tile; tone: string }[] = [
+	const FAQ = [
 		{
-			title: 'Video yang runtut',
-			body: 'Modul demi modul, dari dasar sampai mahir. Lanjutkan tepat dari pelajaran terakhir.',
-			tile: { shape: 'circle', turns: 0, bg: 'blue', fg: 'red' },
-			tone: 'bg-bh-blue text-white'
+			q: 'Aku pemula banget, bisa ikut?',
+			a: 'Bisa. Materi dimulai dari nol: menyiapkan alat, menulis prompt, sampai render. Tidak perlu pengalaman ngedit maupun coding.'
 		},
 		{
-			title: 'Prompt & gaya siap pakai',
-			body: 'Salin prompt, pakai lembar gaya, dan simpan identitas brand-mu di satu perpustakaan.',
-			tile: { shape: 'quarter', turns: 1, bg: 'red', fg: 'yellow' },
-			tone: 'bg-bh-red text-white'
+			q: 'Butuh perangkat apa saja?',
+			a: 'Laptop atau PC untuk proses edit dan render, plus akun Claude. Merekam videonya boleh pakai HP.'
 		},
 		{
-			title: 'File pendukung',
-			body: 'Preset, template, dan contekan siap unduh untuk langsung dipraktikkan.',
-			tile: { shape: 'triangle', turns: 0, bg: 'yellow', fg: 'blue' },
-			tone: 'bg-bh-yellow text-bh-ink'
+			q: 'Apa bedanya dengan ngedit di CapCut?',
+			a: 'Kamu tidak menggeser klip satu per satu di timeline. Kamu menjelaskan hasil yang diinginkan, AI yang mengerjakan bagian berulangnya.'
+		},
+		{
+			q: 'Bayarnya lewat apa? Setelah bayar gimana?',
+			a: 'Pembayaran lewat DOKU (virtual account bank dan metode lain yang tersedia di halaman bayar). Setelah pembayaran terkonfirmasi, akses kelas langsung aktif di akunmu dan info masuknya dikirim ke email.'
+		},
+		{
+			q: 'Materinya bisa diulang?',
+			a: 'Bisa. Video, prompt, dan file pendukung tersimpan di akunmu; buka lagi kapan saja selama aksesmu aktif.'
 		}
 	];
 
 	function stats(items: CatalogItem[]) {
 		const lessons = items.reduce((n, i) => n + i.lessonCount, 0);
-		const hours = Math.round(items.reduce((n, i) => n + i.totalDurationSec, 0) / 3600);
+		const minutes = Math.round(items.reduce((n, i) => n + i.totalDurationSec, 0) / 60);
 		return [
 			{ value: items.length, label: 'kelas' },
-			{ value: lessons, label: 'pelajaran' },
-			{ value: hours, label: 'jam materi' }
+			{ value: lessons, label: 'video materi' },
+			{ value: minutes >= 120 ? `${Math.round(minutes / 60)}j` : `${minutes}m`, label: 'durasi' }
 		];
 	}
 </script>
 
-<svelte:head><title>framix · kelas visual</title></svelte:head>
+<svelte:head>
+	<title>framix · Kelas ngedit video pakai AI</title>
+	<meta
+		name="description"
+		content="Belajar ngedit video cukup dengan ngobrol sama Claude: jeda dibuang, caption per kata, B-roll, SFX, sampai render siap upload."
+	/>
+</svelte:head>
 
 <SiteContainer class="gap-16 md:gap-24">
 	<!-- Hero -->
-	<section class="relative isolate grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
-		<!-- Decorative shapes -->
-		<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-			<!-- Sun behind the board: only its rim shows around the edges -->
-			<div
-				class="bg-bh-yellow bh-motion absolute top-1/2 -right-40 hidden size-[30rem] -translate-y-1/2 rounded-full opacity-30 [animation:bh-bob_7s_ease-in-out_infinite] lg:block"
-			></div>
+	<section class="relative isolate grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
+		<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden lg:block">
+			<div class="bg-bh-yellow absolute top-1/2 -right-32 size-[26rem] -translate-y-1/2 rounded-full opacity-25"></div>
 		</div>
 
 		<div class="flex flex-col gap-6">
-			<p class="flex items-center gap-2 text-sm font-semibold tracking-[0.2em] uppercase">
-				<span class="bh-stripe inline-block h-2 w-12"></span> Kelas visual framix
+			<p class="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase sm:text-sm">
+				<span class="bh-stripe inline-block h-2 w-10"></span> Kelas ngedit pakai AI
 			</p>
 			<h1 class="text-5xl leading-[0.95] font-bold tracking-tight text-balance sm:text-6xl xl:text-7xl">
-				Belajar
-				<span class="bg-bh-blue inline-block -rotate-2 px-3 pb-1 text-white">berkarya</span>
-				visual, satu
+				Ngedit video cukup
+				<span class="bg-bh-blue inline-block -rotate-2 px-3 pb-1 text-white">ngobrol</span>
+				sama
 				<span class="relative isolate inline-block">
-					bentuk
+					Claude<span class="bg-bh-red ml-1 inline-block size-3.5 rounded-full sm:size-4" aria-hidden="true"></span>
 					<span class="bg-bh-yellow absolute inset-x-0 bottom-1 -z-10 h-4" aria-hidden="true"></span>
 				</span>
-				demi satu bentuk<span
-					class="bg-bh-red ml-1 inline-block size-4 rounded-full align-baseline sm:size-5"
-					aria-hidden="true"
-				></span>
 			</h1>
 			<p class="text-muted-foreground max-w-xl text-lg">
-				Materi video, prompt siap pakai, lembar gaya, dan file pendukung, disusun rapi seperti grid yang
-				baik: jelas, berani, dan langsung bisa dipraktikkan.
+				Dari video mentah sampai siap upload: jeda dibuang, caption per kata, B-roll, dan SFX. Kamu tinggal
+				arahin lewat chat.
 			</p>
+			<ul class="flex flex-wrap gap-2 text-xs font-bold uppercase" aria-label="Tidak perlu">
+				{#each ['Tanpa CapCut', 'Tanpa After Effects', 'Tanpa coding'] as chip (chip)}
+					<li class="border-foreground/70 flex items-center gap-1.5 border-2 px-2 py-1">
+						<span class="bg-bh-red size-2 rounded-full" aria-hidden="true"></span>{chip}
+					</li>
+				{/each}
+			</ul>
 			<div class="flex flex-wrap gap-3">
-				<Button size="lg" href="#katalog" class="px-5">Lihat kelas <ArrowDownIcon /></Button>
+				<Button size="lg" href="#katalog" class="px-5">Lihat kelasnya <ArrowDownIcon /></Button>
 				{#if auth.user}
-					<Button size="lg" variant="secondary" href="/learn" class="px-5">Kelas saya <ArrowRightIcon /></Button>
+					<Button size="lg" variant="secondary" href="/learn" class="px-5">Lanjut belajar <ArrowRightIcon /></Button>
 				{:else}
-					<Button size="lg" variant="secondary" href="/register" class="px-5">Daftar gratis</Button>
+					<Button size="lg" variant="secondary" href="/login" class="px-5">Sudah ikut kelas? Masuk</Button>
 				{/if}
 			</div>
 
 			{#await catalog then items}
 				{#if items.length}
-					<dl class="border-bh-edge dark:border-foreground/30 mt-2 grid max-w-md grid-cols-3 border-2">
+					<dl class="border-bh-edge dark:border-foreground/30 grid max-w-md grid-cols-3 border-2">
 						{#each stats(items) as s, i (s.label)}
-							<div class={['flex flex-col px-4 py-3', i > 0 && 'border-bh-edge dark:border-foreground/30 border-l-2']}>
-								<dt class="text-muted-foreground order-2 text-xs font-semibold uppercase">{s.label}</dt>
-								<dd class="font-display order-1 text-3xl font-bold">{s.value}</dd>
+							<div class={['flex flex-col px-4 py-2.5', i > 0 && 'border-bh-edge dark:border-foreground/30 border-l-2']}>
+								<dt class="text-muted-foreground order-2 text-[11px] font-bold uppercase">{s.label}</dt>
+								<dd class="font-display order-1 text-2xl font-bold">{s.value}</dd>
 							</div>
 						{/each}
 					</dl>
@@ -120,19 +136,19 @@
 		</div>
 
 		<div class="flex justify-center lg:justify-end">
-			<Composer />
+			<EditorDemo />
 		</div>
 	</section>
 </SiteContainer>
 
-<!-- Marquee (full bleed) -->
-<div class="bg-bh-ink text-bh-paper dark:bg-bh-blue my-16 overflow-hidden border-y-4 border-bh-ink py-3 md:my-24" aria-hidden="true">
-	<div class="bh-motion flex w-max [animation:bh-marquee_30s_linear_infinite] hover:[animation-play-state:paused]">
+<!-- Marquee: runs only while visible -->
+<div use:inview class="marquee bg-bh-ink text-bh-paper dark:bg-bh-blue my-16 overflow-hidden py-3 md:my-24" aria-hidden="true">
+	<div class="track flex w-max">
 		{#each [0, 1] as copy (copy)}
 			<div class="flex shrink-0 items-center">
 				{#each MARQUEE as word, i (word)}
 					<span class="font-display px-6 text-2xl font-semibold whitespace-nowrap uppercase md:text-3xl">{word}</span>
-					<span class="size-7 shrink-0"><BhTile tile={MARQUEE_TILES[i % MARQUEE_TILES.length]} /></span>
+					<span class="size-5 shrink-0 {MARKS[i % MARKS.length]}"></span>
 				{/each}
 			</div>
 		{/each}
@@ -140,40 +156,84 @@
 </div>
 
 <SiteContainer class="gap-16 pt-0 md:gap-24">
-	<!-- Features -->
-	<section aria-labelledby="fitur" class="flex flex-col gap-8">
-		<h2 id="fitur" class="text-3xl font-bold tracking-tight md:text-4xl">Semua yang kamu butuhkan, di satu grid.</h2>
-		<div class="grid gap-6 md:grid-cols-3">
-			{#each FEATURES as f, i (f.title)}
+	<!-- What the AI does -->
+	<section use:inview aria-labelledby="fitur" class="features flex flex-col gap-8">
+		<div class="flex max-w-2xl flex-col gap-2">
+			<h2 id="fitur" class="text-3xl font-bold tracking-tight md:text-4xl">Bagian capeknya dikerjain AI.</h2>
+			<p class="text-muted-foreground">Kamu fokus ke cerita dan arahan. Ini yang kamu pelajari cara menyuruhnya:</p>
+		</div>
+		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+			{#each FEATURES as f, i (f.id)}
 				<article
-					class="group bh-shadow border-bh-edge bh-motion flex flex-col gap-4 border-2 p-6 transition-transform hover:-translate-y-1 {f.tone}"
+					class="bg-card border-bh-edge bh-shadow flex flex-col border-2 dark:border-foreground/25 {i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}"
 				>
-					<div class="flex items-start justify-between">
-						<div
-							class="border-bh-ink bh-motion size-14 border-2 transition-transform duration-500 group-hover:rotate-90"
-						>
-							<BhTile tile={f.tile} />
-						</div>
-						<span class="font-display text-5xl leading-none font-bold opacity-40">0{i + 1}</span>
+					<!-- Mini motion illustration -->
+					<div class="viz bg-bh-ink relative flex h-28 items-center justify-center overflow-hidden px-5" aria-hidden="true">
+						{#if f.id === 'cut'}
+							<div class="flex h-8 w-full gap-1">
+								<span class="bg-bh-blue flex-[3]"></span><span class="cut-gap"></span>
+								<span class="bg-bh-blue flex-[4]"></span><span class="cut-gap" style="animation-delay:.15s"></span>
+								<span class="bg-bh-blue flex-[2]"></span>
+							</div>
+						{:else if f.id === 'caption'}
+							<div class="font-display flex gap-1.5 text-lg font-extrabold uppercase sm:text-xl">
+								{#each ['jadi', 'lebih', 'cepat', 'banget'] as w, j (w)}
+									<span class="cap-word px-1" style="animation-delay:{j * 0.5}s">{w}</span>
+								{/each}
+							</div>
+						{:else if f.id === 'broll'}
+							<div class="relative h-16 w-24 overflow-hidden">
+								<span class="broll bg-bh-blue absolute inset-0"></span>
+								<span class="broll bg-bh-red absolute inset-0" style="animation-delay:1s"></span>
+								<span class="broll bg-bh-yellow absolute inset-0" style="animation-delay:2s"></span>
+							</div>
+						{:else if f.id === 'sfx'}
+							<div class="flex h-14 items-end gap-1">
+								{#each [0.2, 0.5, 0.1, 0.7, 0.3, 0.6, 0.15, 0.45, 0.25] as d, j (j)}
+									<span class="eq bg-bh-yellow w-2 origin-bottom" style="animation-delay:-{d}s"></span>
+								{/each}
+							</div>
+						{:else}
+							<div class="flex w-full flex-col gap-2">
+								<div class="flex justify-between font-mono text-xs font-bold text-white/80">
+									<span>render</span><span class="text-bh-yellow">60 FPS</span>
+								</div>
+								<div class="h-2 bg-white/15"><div class="bar bg-bh-red h-full origin-left"></div></div>
+							</div>
+						{/if}
 					</div>
-					<h3 class="text-xl font-bold">{f.title}</h3>
-					<p class="opacity-90">{f.body}</p>
+					<div class="flex flex-col gap-1.5 p-5">
+						<h3 class="text-lg font-bold">{f.title}</h3>
+						<p class="text-muted-foreground text-sm">{f.body}</p>
+					</div>
 				</article>
 			{/each}
 		</div>
 	</section>
 
+	<!-- How it works -->
+	<section aria-labelledby="alur" class="flex flex-col gap-8">
+		<h2 id="alur" class="text-3xl font-bold tracking-tight md:text-4xl">Alurnya cuma tiga langkah.</h2>
+		<ol class="border-bh-edge bh-shadow grid border-2 md:grid-cols-3 dark:border-foreground/25">
+			{#each STEPS as s, i (s.n)}
+				<li
+					class="flex flex-col gap-3 p-6 {s.tone} {i > 0
+						? 'border-bh-edge border-t-2 md:border-t-0 md:border-l-2 dark:border-foreground/25'
+						: ''}"
+				>
+					<span class="font-display text-5xl leading-none font-bold opacity-50">{s.n}</span>
+					<h3 class="text-xl font-bold">{s.title}</h3>
+					<p class="opacity-90">{s.body}</p>
+				</li>
+			{/each}
+		</ol>
+	</section>
+
 	<!-- Catalog -->
 	<section id="katalog" aria-labelledby="katalog-judul" class="flex scroll-mt-20 flex-col gap-8">
-		<div class="flex flex-wrap items-end justify-between gap-4">
-			<div>
-				<h2 id="katalog-judul" class="text-3xl font-bold tracking-tight md:text-4xl">Katalog kelas</h2>
-				<p class="text-muted-foreground">Belajar dari materi video, prompt siap pakai, dan file pendukung.</p>
-			</div>
-			<div class="flex gap-1" aria-hidden="true">
-				<span class="bg-bh-blue size-4"></span><span class="bg-bh-red size-4 rounded-full"></span>
-				<span class="size-4 bg-bh-yellow [clip-path:polygon(0_100%,100%_0,100%_100%)]"></span>
-			</div>
+		<div class="flex flex-col gap-2">
+			<h2 id="katalog-judul" class="text-3xl font-bold tracking-tight md:text-4xl">Pilih kelasnya</h2>
+			<p class="text-muted-foreground">Video materi, prompt siap salin, dan file pendukung dalam satu akses.</p>
 		</div>
 
 		{#await catalog}
@@ -194,22 +254,28 @@
 					{#each items as item (item.slug)}
 						{@const mine = owned(item.slug)}
 						<Card.Root
-							class="group/course bh-motion pt-0 transition-[translate,box-shadow] hover:-translate-x-1 hover:-translate-y-1 hover:bh-shadow-lg"
+							class="group/course pt-0 transition-[translate,box-shadow] hover:-translate-x-1 hover:-translate-y-1 hover:bh-shadow-lg motion-reduce:transition-none"
 						>
-							<a href="/courses/{item.slug}" tabindex="-1" aria-hidden="true" class="border-bh-edge border-b-2 dark:border-foreground/25">
+							<a
+								href="/courses/{item.slug}"
+								tabindex="-1"
+								aria-hidden="true"
+								class="border-bh-edge border-b-2 dark:border-foreground/25"
+							>
 								<CourseCover title={item.title} coverUrl={item.coverUrl} />
 							</a>
 							<Card.Header>
 								<Card.Title class="line-clamp-2 text-lg leading-snug">
-									<a href="/courses/{item.slug}" class="decoration-bh-yellow decoration-4 underline-offset-4 hover:underline"
-										>{item.title}</a
+									<a
+										href="/courses/{item.slug}"
+										class="decoration-bh-yellow decoration-4 underline-offset-4 hover:underline">{item.title}</a
 									>
 								</Card.Title>
 								{#if item.description}<Card.Description class="line-clamp-2">{item.description}</Card.Description>{/if}
 							</Card.Header>
 							<Card.Content class="mt-auto flex flex-col gap-3">
 								<p class="text-muted-foreground text-sm">
-									{item.moduleCount} modul · {item.lessonCount} pelajaran{#if item.totalDurationSec}&nbsp;· {duration(
+									{item.moduleCount} modul · {item.lessonCount} video{#if item.totalDurationSec}&nbsp;· {duration(
 											item.totalDurationSec
 										)}{/if}
 								</p>
@@ -231,7 +297,7 @@
 									<Button href="/courses/{item.slug}" variant="outline">Detail</Button>
 								{:else}
 									<Button href="/courses/{item.slug}" class="w-full">
-										Lihat kelas <ArrowRightIcon class="transition-transform group-hover/course:translate-x-1" />
+										Lihat kelasnya <ArrowRightIcon class="transition-transform group-hover/course:translate-x-1" />
 									</Button>
 								{/if}
 							</Card.Footer>
@@ -244,27 +310,155 @@
 		{/await}
 	</section>
 
+	<!-- FAQ -->
+	<section aria-labelledby="faq" class="grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+		<div class="flex flex-col gap-2">
+			<h2 id="faq" class="text-3xl font-bold tracking-tight md:text-4xl">Masih ragu?</h2>
+			<p class="text-muted-foreground">Pertanyaan yang paling sering ditanyakan sebelum ikut kelas.</p>
+		</div>
+		<Accordion.Root type="single" class="border-bh-edge bg-card bh-shadow border-2 dark:border-foreground/25">
+			{#each FAQ as item, i (item.q)}
+				<Accordion.Item value="q{i}" class="px-5">
+					<Accordion.Trigger class="text-base font-semibold">{item.q}</Accordion.Trigger>
+					<Accordion.Content class="text-muted-foreground">{item.a}</Accordion.Content>
+				</Accordion.Item>
+			{/each}
+		</Accordion.Root>
+	</section>
+
 	<!-- Closing band (guests) -->
 	{#if !auth.user}
-		<section
-			class="bg-bh-blue border-bh-edge bh-shadow-lg relative grid overflow-hidden border-2 text-white md:grid-cols-[1fr_auto]"
-		>
-			<div class="relative z-10 flex flex-col gap-4 p-8 md:p-12">
-				<h2 class="text-3xl font-bold tracking-tight md:text-4xl">Siap menyusun karya pertamamu?</h2>
-				<p class="max-w-lg text-white/85">Buat akun gratis, lalu pilih kelas yang cocok. Aksesnya tersimpan di akunmu.</p>
+		<section class="bg-bh-blue border-bh-edge bh-shadow-lg relative isolate overflow-hidden border-2 text-white">
+			<div aria-hidden="true" class="absolute inset-y-0 right-0 -z-10 hidden w-64 md:block">
+				<div class="bg-bh-red absolute top-6 right-28 size-24 rounded-full"></div>
+				<div class="bg-bh-yellow absolute right-0 bottom-0 size-40 [clip-path:polygon(0_100%,100%_0,100%_100%)]"></div>
+			</div>
+			<div class="flex flex-col gap-4 p-8 md:p-12">
+				<h2 class="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">Video berikutnya, kamu edit sambil ngobrol.</h2>
+				<p class="max-w-lg text-white/85">Buat akun gratis, pilih kelasnya, dan mulai dari video pertama hari ini.</p>
 				<div class="flex flex-wrap gap-3">
-					<Button size="lg" variant="secondary" href="/register" class="px-5">Daftar gratis</Button>
-					<Button size="lg" variant="ghost" href="/login" class="px-5 text-white hover:bg-white/10 hover:text-white"
-						>Sudah punya akun? Masuk</Button
+					<Button size="lg" variant="secondary" href="#katalog" class="px-5">Pilih kelas</Button>
+					<Button size="lg" variant="ghost" href="/register" class="px-5 text-white hover:bg-white/10 hover:text-white"
+						>Daftar gratis</Button
 					>
 				</div>
-			</div>
-			<div class="hidden grid-cols-2 md:grid" aria-hidden="true">
-				<div class="size-28"><BhTile tile={{ shape: 'circle', turns: 0, bg: 'blue', fg: 'red' }} /></div>
-				<div class="size-28"><BhTile tile={{ shape: 'quarter', turns: 1, bg: 'yellow', fg: 'ink' }} /></div>
-				<div class="size-28"><BhTile tile={{ shape: 'half', turns: 2, bg: 'paper', fg: 'blue' }} /></div>
-				<div class="size-28"><BhTile tile={{ shape: 'triangle', turns: 0, bg: 'blue', fg: 'yellow' }} /></div>
 			</div>
 		</section>
 	{/if}
 </SiteContainer>
+
+<style>
+	/* Looping illustrations run only while their section is on screen (data-inview, see inview.ts) */
+	.marquee .track,
+	.features .viz * {
+		animation-play-state: paused !important;
+	}
+	.marquee:global([data-inview]) .track,
+	.features:global([data-inview]) .viz * {
+		animation-play-state: running !important;
+	}
+
+	.track {
+		animation: marquee 32s linear infinite;
+	}
+	.cut-gap {
+		flex: 1.5 1 0;
+		background: repeating-linear-gradient(-45deg, var(--bh-red) 0 3px, transparent 3px 7px);
+		animation: cut 3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+	}
+	.cap-word {
+		color: rgb(242 233 220 / 0.3);
+		animation: word 2s steps(1) infinite;
+	}
+	.broll {
+		transform: translateX(140%);
+		animation: slide 3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+	}
+	.eq {
+		height: 100%;
+		animation: eq 0.9s ease-in-out infinite alternate;
+	}
+	.bar {
+		animation: render 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+	}
+
+	@keyframes marquee {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@keyframes cut {
+		0%,
+		30% {
+			flex-grow: 1.5;
+			opacity: 1;
+		}
+		55%,
+		85% {
+			flex-grow: 0;
+			opacity: 0;
+		}
+		100% {
+			flex-grow: 1.5;
+			opacity: 1;
+		}
+	}
+	@keyframes word {
+		0% {
+			background: var(--bh-yellow);
+			color: var(--bh-ink);
+		}
+		25%,
+		100% {
+			background: transparent;
+			color: rgb(242 233 220 / 0.3);
+		}
+	}
+	@keyframes slide {
+		0% {
+			transform: translateX(140%);
+		}
+		15%,
+		33% {
+			transform: translateX(0);
+		}
+		48%,
+		100% {
+			transform: translateX(-140%);
+		}
+	}
+	@keyframes eq {
+		from {
+			transform: scaleY(0.15);
+		}
+		to {
+			transform: scaleY(1);
+		}
+	}
+	@keyframes render {
+		from {
+			transform: scaleX(0);
+		}
+		80%,
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.track,
+		.cut-gap,
+		.cap-word,
+		.broll,
+		.eq,
+		.bar {
+			animation: none !important;
+		}
+		.broll:first-child {
+			transform: none;
+		}
+		.bar {
+			transform: scaleX(1);
+		}
+	}
+</style>
