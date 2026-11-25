@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import PauseIcon from '@lucide/svelte/icons/pause';
+	import PlayIcon from '@lucide/svelte/icons/play';
 	import SparklesIcon from '@lucide/svelte/icons/sparkles';
 
 	/**
 	 * Hero motion graphic: a mock editor where a prompt is sent to Claude, the pauses in the timeline
 	 * are cut, word captions pop on the phone preview, SFX markers appear and the video renders.
-	 * One cheap timer drives the whole loop; it stops while off screen or in a hidden tab, and shows
-	 * the finished state without motion for prefers-reduced-motion.
+	 * One cheap timer drives the whole loop; it stops while off screen, in a hidden tab, or when the
+	 * visitor presses pause. With prefers-reduced-motion it keeps playing (the changes are small and
+	 * in place) but pops become fades.
 	 */
 
 	const PROMPT = 'edit video mentah ini: buang jeda, kasih caption per kata + SFX';
@@ -30,6 +33,7 @@
 	const T = { typed: 2400, think: 3200, cut: 3300, steps: 3700, stepGap: 850, captions: 4600, sfx: 5500, render: 6400, done: 8600 };
 
 	let t = $state(0);
+	let paused = $state(false);
 	let root: HTMLElement;
 
 	const typed = $derived(PROMPT.slice(0, Math.min(PROMPT.length, Math.floor((t / T.typed) * PROMPT.length))));
@@ -45,17 +49,13 @@
 	const done = $derived(t >= T.done);
 
 	onMount(() => {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			t = T.done + 1;
-			return;
-		}
 		let visible = false;
 		let last = performance.now();
 		const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
 		io.observe(root);
 		const id = setInterval(() => {
 			const now = performance.now();
-			if (visible && !document.hidden) t = (t + (now - last)) % CYCLE;
+			if (visible && !paused && !document.hidden) t = (t + (now - last)) % CYCLE;
 			last = now;
 		}, 60);
 		return () => {
@@ -65,26 +65,35 @@
 	});
 </script>
 
-<div
+<figure
 	bind:this={root}
 	class="bg-card border-bh-edge bh-shadow-lg w-full max-w-xl border-2 text-left text-sm dark:border-foreground/30"
-	role="img"
 	aria-label="Animasi: prompt dikirim ke Claude, jeda video dibuang, caption per kata dan SFX ditambahkan, lalu video dirender 60 fps."
 >
 	<!-- Window bar -->
 	<div class="border-bh-edge bg-bh-ink text-bh-paper flex items-center gap-2 border-b-2 px-3 py-2 dark:border-foreground/30">
-		<span class="bg-bh-blue size-2.5"></span>
-		<span class="bg-bh-red size-2.5 rounded-full"></span>
-		<span class="bg-bh-yellow size-2.5 [clip-path:polygon(0_100%,100%_0,100%_100%)]"></span>
-		<span class="ml-2 truncate font-mono text-xs opacity-80">video-mentah.mp4</span>
+		<span class="bg-bh-blue size-2.5" aria-hidden="true"></span>
+		<span class="bg-bh-red size-2.5 rounded-full" aria-hidden="true"></span>
+		<span class="bg-bh-yellow size-2.5 [clip-path:polygon(0_100%,100%_0,100%_100%)]" aria-hidden="true"></span>
+		<span class="ml-2 truncate font-mono text-xs opacity-80" aria-hidden="true">video-mentah.mp4</span>
 		<span
+			aria-hidden="true"
 			class="ml-auto px-1.5 font-mono text-[10px] font-bold transition-colors {done ? 'bg-bh-yellow text-bh-ink' : 'bg-white/10'}"
 		>
 			{done ? 'SIAP UPLOAD' : cut ? 'MENGEDIT…' : 'MENTAH'}
 		</span>
+		<button
+			type="button"
+			onclick={() => (paused = !paused)}
+			aria-label={paused ? 'Putar animasi' : 'Jeda animasi'}
+			title={paused ? 'Putar' : 'Jeda'}
+			class="hover:bg-bh-paper hover:text-bh-ink focus-visible:ring-bh-yellow grid size-5 place-items-center outline-none focus-visible:ring-2"
+		>
+			{#if paused}<PlayIcon class="size-3" />{:else}<PauseIcon class="size-3" />{/if}
+		</button>
 	</div>
 
-	<div class="grid grid-cols-[1fr_auto] gap-3 p-3 sm:gap-4 sm:p-4">
+	<div class="grid grid-cols-[1fr_auto] gap-3 p-3 sm:gap-4 sm:p-4" class:frozen={paused} aria-hidden="true">
 		<!-- Chat -->
 		<div class="flex min-w-0 flex-col gap-2.5">
 			<div class="flex items-center gap-1.5 text-xs font-bold">
@@ -146,7 +155,7 @@
 	</div>
 
 	<!-- Timeline -->
-	<div class="border-bh-edge flex flex-col gap-1.5 border-t-2 px-3 py-3 dark:border-foreground/30 sm:px-4">
+	<div class="border-bh-edge flex flex-col gap-1.5 border-t-2 px-3 py-3 dark:border-foreground/30 sm:px-4" class:frozen={paused} aria-hidden="true">
 		<div class="relative h-3">
 			{#if sfx}
 				{#each SFX_AT as x, i (x)}
@@ -179,7 +188,7 @@
 			<span>{done ? 'render selesai' : render > 0 ? `render ${Math.round(render)}%` : cut ? 'jeda dibuang' : 'durasi mentah'}</span>
 		</div>
 	</div>
-</div>
+</figure>
 
 <style>
 	.clip {
@@ -244,15 +253,22 @@
 			transform: translateY(2px) rotate(-3deg);
 		}
 	}
+	/* Pause also stops the CSS loops (playhead, talking head, caret) */
+	.frozen :global(*) {
+		animation-play-state: paused !important;
+	}
+	/* Reduced motion: keep the story playing, but swap scale pops and nodding for plain fades */
 	@media (prefers-reduced-motion: reduce) {
-		.clip,
-		.playhead.run,
-		.caret,
-		.dot,
-		.pop,
+		.pop {
+			animation-name: fade;
+		}
 		.head.talk {
 			animation: none;
-			transition: none;
+		}
+	}
+	@keyframes fade {
+		from {
+			opacity: 0;
 		}
 	}
 </style>
