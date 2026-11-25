@@ -154,6 +154,23 @@
 	}
 }
 
+/* Theme switch: the new theme is revealed as a circle (see mode-toggle.svelte), so the default
+   cross-fade of the view transition is turned off */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+/* Fallback for browsers without view transitions: a short color fade instead of a hard flip */
+html.theme-fading,
+html.theme-fading * {
+	transition:
+		background-color 0.4s ease,
+		color 0.4s ease,
+		border-color 0.4s ease,
+		fill 0.4s ease !important;
+}
+
 /* ── Bauhaus helpers ── */
 @utility bh-shadow {
 	box-shadow: 4px 4px 0 0 var(--bh-edge);

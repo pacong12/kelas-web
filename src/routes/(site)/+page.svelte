@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import LibraryIcon from '@lucide/svelte/icons/library';
@@ -11,6 +12,7 @@
 	import EditorDemo from '$lib/components/home/editor-demo.svelte';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
+	import Logo from '$lib/components/logo.svelte';
 	import SiteContainer from '$lib/components/site-container.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
@@ -23,7 +25,21 @@
 	const owned = (slug: string) => auth.user?.enrollments.some((e) => e.product.slug === slug) ?? false;
 
 	const MARQUEE = ['Jeda dibuang', 'Caption per kata', 'B-roll', 'Sound effect', 'Render 60 fps', 'Tanpa CapCut', 'Tanpa After Effects'];
-	const MARKS = ['bg-bh-red rounded-full', 'bg-bh-yellow [clip-path:polygon(0_100%,100%_0,100%_100%)]', 'bg-bh-paper', 'bg-bh-blue rounded-t-full'];
+
+	// Hero verb in the blue block: swaps every few seconds (only while the tab is visible)
+	const VERBS = ['ngobrol', 'chat', 'curhat'];
+	let verb = $state(0);
+	let prevVerb = $state(-1);
+	// Measured word widths, so the blue block resizes to the current word
+	let verbWidths = $state<number[]>([]);
+	onMount(() => {
+		const id = setInterval(() => {
+			if (document.hidden) return;
+			prevVerb = verb;
+			verb = (verb + 1) % VERBS.length;
+		}, 2600);
+		return () => clearInterval(id);
+	});
 
 	const FEATURES = [
 		{ id: 'cut', title: 'Jeda dibuang', body: 'Diam, "eee", dan napas panjang hilang. Videomu jadi padat tanpa potong manual satu per satu.' },
@@ -89,30 +105,43 @@
 		</div>
 
 		<div class="flex flex-col gap-6">
-			<p class="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase sm:text-sm">
+			<p class="rise flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase sm:text-sm">
 				<span class="bh-stripe inline-block h-2 w-10"></span> Kelas ngedit pakai AI
 			</p>
-			<h1 class="text-5xl leading-[0.95] font-bold tracking-tight text-balance sm:text-6xl xl:text-7xl">
+			<h1 class="rise text-5xl leading-[0.95] font-bold tracking-tight text-balance sm:text-6xl xl:text-7xl" style="--d:80ms">
 				Ngedit video cukup
-				<span class="bg-bh-blue inline-block -rotate-2 px-3 pb-1 text-white">ngobrol</span>
+				<span class="sr-only">ngobrol</span>
+				<span
+					class="verb-box bg-bh-blue inline-grid overflow-hidden px-3 pb-1 text-white"
+					style="rotate:{verb % 2 ? '1.5deg' : '-2deg'}; {verbWidths[verb] ? `width:calc(${verbWidths[verb]}px + 1.5rem)` : ''}"
+					aria-hidden="true"
+				>
+					{#each VERBS as v, i (v)}
+						<span
+							class="verb col-start-1 row-start-1 justify-self-start"
+							class:on={i === verb}
+							class:out={i === prevVerb}
+							bind:offsetWidth={verbWidths[i]}>{v}</span
+						>
+					{/each}
+				</span>
 				sama
 				<span class="relative isolate inline-block">
-					Claude<span class="bg-bh-red ml-1 inline-block size-3.5 rounded-full sm:size-4" aria-hidden="true"></span>
-					<span class="bg-bh-yellow absolute inset-x-0 bottom-1 -z-10 h-4" aria-hidden="true"></span>
+					Claude
+					{#key verb}<span class="marker bg-bh-yellow absolute inset-x-0 bottom-1 -z-10 h-4" aria-hidden="true"></span>{/key}
 				</span>
 			</h1>
-			<p class="text-muted-foreground max-w-xl text-lg">
+			<p class="rise text-muted-foreground max-w-xl text-lg" style="--d:160ms">
 				Dari video mentah sampai siap upload: jeda dibuang, caption per kata, B-roll, dan SFX. Kamu tinggal
 				arahin lewat chat.
 			</p>
-			<ul class="flex flex-wrap gap-2 text-xs font-bold uppercase" aria-label="Tidak perlu">
-				{#each ['Tanpa CapCut', 'Tanpa After Effects', 'Tanpa coding'] as chip (chip)}
-					<li class="border-foreground/70 flex items-center gap-1.5 border-2 px-2 py-1">
-						<span class="bg-bh-red size-2 rounded-full" aria-hidden="true"></span>{chip}
-					</li>
+			<p class="rise flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm font-bold uppercase" style="--d:240ms">
+				<span class="text-muted-foreground">Tanpa</span>
+				{#each ['CapCut', 'After Effects', 'coding'] as w, i (w)}
+					<span class="strike relative" style="--s:{900 + i * 300}ms">{w}</span>
 				{/each}
-			</ul>
-			<div class="flex flex-wrap gap-3">
+			</p>
+			<div class="rise flex flex-wrap gap-3" style="--d:320ms">
 				<Button size="lg" href="#katalog" class="px-5">Lihat kelasnya <ArrowDownIcon /></Button>
 				{#if auth.user}
 					<Button size="lg" variant="secondary" href="/learn" class="px-5">Lanjut belajar <ArrowRightIcon /></Button>
@@ -123,7 +152,7 @@
 
 			{#await catalog then items}
 				{#if items.length}
-					<dl class="border-bh-edge dark:border-foreground/30 grid max-w-md grid-cols-3 border-2">
+					<dl class="rise border-bh-edge dark:border-foreground/30 grid max-w-md grid-cols-3 border-2" style="--d:400ms">
 						{#each stats(items) as s, i (s.label)}
 							<div class={['flex flex-col px-4 py-2.5', i > 0 && 'border-bh-edge dark:border-foreground/30 border-l-2']}>
 								<dt class="text-muted-foreground order-2 text-[11px] font-bold uppercase">{s.label}</dt>
@@ -135,7 +164,7 @@
 			{/await}
 		</div>
 
-		<div class="flex justify-center lg:justify-end">
+		<div class="rise flex justify-center lg:justify-end" style="--d:200ms">
 			<EditorDemo />
 		</div>
 	</section>
@@ -146,9 +175,9 @@
 	<div class="track flex w-max">
 		{#each [0, 1] as copy (copy)}
 			<div class="flex shrink-0 items-center">
-				{#each MARQUEE as word, i (word)}
+				{#each MARQUEE as word (word)}
 					<span class="font-display px-6 text-2xl font-semibold whitespace-nowrap uppercase md:text-3xl">{word}</span>
-					<span class="size-5 shrink-0 {MARKS[i % MARKS.length]}"></span>
+					<Logo class="size-6" title="" />
 				{/each}
 			</div>
 		{/each}
@@ -361,6 +390,47 @@
 	.track {
 		animation: marquee 32s linear infinite;
 	}
+
+	/* Hero entrance: lines rise in one after another */
+	.rise {
+		animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+	}
+	/* Rotating verb: the new word slides up into the block, the old one leaves through the top */
+	.verb-box {
+		transition:
+			rotate 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
+			width 550ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+	.verb {
+		transform: translateY(110%);
+	}
+	.verb.on,
+	.verb.out {
+		transition: transform 550ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+	.verb.on {
+		transform: translateY(0);
+	}
+	.verb.out:not(.on) {
+		transform: translateY(-110%);
+	}
+	/* Highlighter under "Claude", redrawn whenever the verb changes */
+	.marker {
+		transform-origin: left;
+		animation: draw 700ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
+	}
+	/* "Tanpa CapCut / After Effects / coding": each word gets struck through in turn */
+	.strike::after {
+		content: '';
+		position: absolute;
+		inset-inline: -3px;
+		top: 50%;
+		height: 3px;
+		background: var(--bh-red);
+		transform-origin: left;
+		transform: scaleX(0) rotate(-4deg);
+		animation: strike 450ms cubic-bezier(0.65, 0, 0.35, 1) var(--s) forwards;
+	}
 	.cut-gap {
 		flex: 1.5 1 0;
 		background: repeating-linear-gradient(-45deg, var(--bh-red) 0 3px, transparent 3px 7px);
@@ -382,6 +452,22 @@
 		animation: render 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 	}
 
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(18px);
+		}
+	}
+	@keyframes draw {
+		from {
+			transform: scaleX(0);
+		}
+	}
+	@keyframes strike {
+		to {
+			transform: scaleX(1) rotate(-4deg);
+		}
+	}
 	@keyframes marquee {
 		to {
 			transform: translateX(-50%);
