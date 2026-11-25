@@ -16,7 +16,8 @@
 	<title>framix</title>
 </svelte:head>
 
-<ModeWatcher />
+<!-- Transitions stay on: the theme toggle animates the switch itself (mode-toggle.svelte) -->
+<ModeWatcher disableTransitions={false} />
 <Toaster richColors />
 
 {@render children()}
