@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { AspectRatio } from '$lib/components/ui/aspect-ratio/index.js';
+	import BhTile from '$lib/components/bauhaus/tile.svelte';
+	import { hash, randomComposition, rng } from '$lib/bauhaus.js';
 	import { cn } from '$lib/utils.js';
 
 	/**
-	 * Course cover image, or a neutral tile with the course initials when there is none. 16:9 by default;
+	 * Course cover image, or a Bauhaus composition generated from the title (same title → same cover)
+	 * with the course initials when there is none. 16:9 by default;
 	 * `fill` drops the ratio so the cover fills a box sized by its parent instead.
 	 */
 	let {
@@ -21,17 +24,23 @@
 			.map((w) => w[0]?.toUpperCase())
 			.join('')
 	);
+	// 4 square columns; 3 rows overflow a 16:9 box and are cropped
+	const tiles = $derived(randomComposition(12, rng(hash(title))));
 </script>
 
 {#snippet cover()}
 	{#if coverUrl}
 		<img src={coverUrl} alt="" class="size-full object-cover" loading="lazy" />
 	{:else}
-		<div
-			class="from-muted to-accent text-muted-foreground grid size-full place-items-center bg-gradient-to-br text-3xl font-semibold tracking-tight"
-			aria-hidden="true"
-		>
-			{initials}
+		<div class="@container relative size-full overflow-hidden" aria-hidden="true">
+			<div class="grid grid-cols-4">
+				{#each tiles as tile, i (i)}<BhTile {tile} class="aspect-square h-auto" />{/each}
+			</div>
+			<span
+				class="bg-bh-paper text-bh-ink border-bh-ink font-display absolute bottom-[6%] left-[4%] border-2 px-1.5 text-xs font-bold tracking-tight @[14rem]:px-2 @[14rem]:py-0.5 @[14rem]:text-xl"
+			>
+				{initials}
+			</span>
 		</div>
 	{/if}
 {/snippet}
