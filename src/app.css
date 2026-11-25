@@ -7,6 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+	--brand-cream: #f3ede2;
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.145 0 0);
 	--card: oklch(1 0 0);
@@ -43,6 +44,7 @@
 }
 
 .dark {
+	--brand-cream: oklch(0.17 0.01 260);
 	--background: oklch(0.145 0 0);
 	--foreground: oklch(0.985 0 0);
 	--card: oklch(0.205 0 0);
@@ -77,6 +79,12 @@
 }
 
 @theme inline {
+	/* framix brand (logo) colors: fixed, used by the landing page and brand accents */
+	--color-brand-blue: #1e3f8f;
+	--color-brand-red: #d72b1f;
+	--color-brand-yellow: #f2b705;
+	--color-brand-ink: #141414;
+	--color-brand-cream: var(--brand-cream);
 	--font-sans: 'Inter Variable', sans-serif;
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
