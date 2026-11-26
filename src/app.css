@@ -7,77 +7,95 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
-	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.145 0 0);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
-	--primary-foreground: oklch(0.985 0 0);
-	--secondary: oklch(0.97 0 0);
-	--secondary-foreground: oklch(0.205 0 0);
-	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.556 0 0);
-	--accent: oklch(0.97 0 0);
-	--accent-foreground: oklch(0.205 0 0);
-	/* Darker than shadcn's 0.577 so red text on the light-red destructive button passes WCAG AA */
-	--destructive: oklch(0.52 0.22 27.325);
-	--border: oklch(0.922 0 0);
-	--input: oklch(0.922 0 0);
-	--ring: oklch(0.708 0 0);
-	--chart-1: oklch(0.87 0 0);
-	--chart-2: oklch(0.556 0 0);
-	--chart-3: oklch(0.439 0 0);
-	--chart-4: oklch(0.371 0 0);
-	--chart-5: oklch(0.269 0 0);
-	--radius: 0.625rem;
-	--sidebar: oklch(0.985 0 0);
-	--sidebar-foreground: oklch(0.145 0 0);
-	--sidebar-primary: oklch(0.205 0 0);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.97 0 0);
-	--sidebar-accent-foreground: oklch(0.205 0 0);
-	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.708 0 0);
+	/* framix brand (from the logo): Bauhaus primaries on warm paper */
+	--bh-blue: #1e3f8f;
+	--bh-red: #d72b1f;
+	--bh-yellow: #f2b705;
+	--bh-ink: #141414;
+	--bh-paper: #f2e9dc;
+
+	--background: var(--bh-paper);
+	--foreground: var(--bh-ink);
+	--card: #fbf7f0;
+	--card-foreground: var(--bh-ink);
+	--popover: #fbf7f0;
+	--popover-foreground: var(--bh-ink);
+	--primary: var(--bh-blue);
+	--primary-foreground: #ffffff;
+	--secondary: var(--bh-yellow);
+	--secondary-foreground: var(--bh-ink);
+	--muted: #e7dccb;
+	--muted-foreground: #5b5348;
+	--accent: #eadfcd;
+	--accent-foreground: var(--bh-ink);
+	/* Darker than the logo red so red text on the light-red destructive button passes WCAG AA */
+	--destructive: #b3221a;
+	--border: color-mix(in oklab, var(--bh-ink) 22%, transparent);
+	--input: color-mix(in oklab, var(--bh-ink) 45%, transparent);
+	--ring: var(--bh-blue);
+	/* Hard offset shadow, the Bauhaus "print" look */
+	--bh-edge: var(--bh-ink);
+	--chart-1: var(--bh-blue);
+	--chart-2: var(--bh-red);
+	--chart-3: var(--bh-yellow);
+	--chart-4: var(--bh-ink);
+	--chart-5: #8a7f70;
+	--radius: 0rem;
+	--sidebar: #ebe1d1;
+	--sidebar-foreground: var(--bh-ink);
+	--sidebar-primary: var(--bh-blue);
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #dfd2bd;
+	--sidebar-accent-foreground: var(--bh-ink);
+	--sidebar-border: color-mix(in oklab, var(--bh-ink) 22%, transparent);
+	--sidebar-ring: var(--bh-blue);
 }
 
 .dark {
-	--background: oklch(0.145 0 0);
-	--foreground: oklch(0.985 0 0);
-	--card: oklch(0.205 0 0);
-	--card-foreground: oklch(0.985 0 0);
-	--popover: oklch(0.205 0 0);
-	--popover-foreground: oklch(0.985 0 0);
-	--primary: oklch(0.922 0 0);
-	--primary-foreground: oklch(0.205 0 0);
-	--secondary: oklch(0.269 0 0);
-	--secondary-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.269 0 0);
-	--muted-foreground: oklch(0.708 0 0);
-	--accent: oklch(0.269 0 0);
-	--accent-foreground: oklch(0.985 0 0);
-	--destructive: oklch(0.704 0.191 22.216);
-	--border: oklch(1 0 0 / 10%);
-	--input: oklch(1 0 0 / 15%);
-	--ring: oklch(0.556 0 0);
-	--chart-1: oklch(0.87 0 0);
-	--chart-2: oklch(0.556 0 0);
-	--chart-3: oklch(0.439 0 0);
-	--chart-4: oklch(0.371 0 0);
-	--chart-5: oklch(0.269 0 0);
-	--sidebar: oklch(0.205 0 0);
-	--sidebar-foreground: oklch(0.985 0 0);
-	--sidebar-primary: oklch(0.488 0.243 264.376);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.269 0 0);
-	--sidebar-accent-foreground: oklch(0.985 0 0);
-	--sidebar-border: oklch(1 0 0 / 10%);
-	--sidebar-ring: oklch(0.556 0 0);
+	--background: #17150f;
+	--foreground: var(--bh-paper);
+	--card: #211e17;
+	--card-foreground: var(--bh-paper);
+	--popover: #211e17;
+	--popover-foreground: var(--bh-paper);
+	/* The logo blue is too dark for text on a dark page: a lighter blue with ink text instead */
+	--primary: #7392e3;
+	--primary-foreground: var(--bh-ink);
+	--secondary: var(--bh-yellow);
+	--secondary-foreground: var(--bh-ink);
+	--muted: #2c2820;
+	--muted-foreground: #b3a893;
+	--accent: #2f2a21;
+	--accent-foreground: var(--bh-paper);
+	--destructive: #f0705f;
+	--border: color-mix(in oklab, var(--bh-paper) 18%, transparent);
+	--input: color-mix(in oklab, var(--bh-paper) 35%, transparent);
+	--ring: #7392e3;
+	--bh-edge: #000000;
+	--chart-1: #7392e3;
+	--chart-2: #f0705f;
+	--chart-3: var(--bh-yellow);
+	--chart-4: var(--bh-paper);
+	--chart-5: #8a7f70;
+	--sidebar: #1c1a14;
+	--sidebar-foreground: var(--bh-paper);
+	--sidebar-primary: #7392e3;
+	--sidebar-primary-foreground: var(--bh-ink);
+	--sidebar-accent: #2f2a21;
+	--sidebar-accent-foreground: var(--bh-paper);
+	--sidebar-border: color-mix(in oklab, var(--bh-paper) 18%, transparent);
+	--sidebar-ring: #7392e3;
 }
 
 @theme inline {
 	--font-sans: 'Inter Variable', sans-serif;
+	--font-display: 'Jost', 'Inter Variable', sans-serif;
+	--color-bh-blue: var(--bh-blue);
+	--color-bh-red: var(--bh-red);
+	--color-bh-yellow: var(--bh-yellow);
+	--color-bh-ink: var(--bh-ink);
+	--color-bh-paper: var(--bh-paper);
+	--color-bh-edge: var(--bh-edge);
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -127,6 +145,71 @@
 	}
 	html {
 		@apply font-sans;
+	}
+	h1,
+	h2,
+	h3,
+	[data-slot='card-title'] {
+		font-family: var(--font-display);
+	}
+}
+
+/* Theme switch: the new theme is revealed as a circle (see mode-toggle.svelte), so the default
+   cross-fade of the view transition is turned off */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+/* Fallback for browsers without view transitions: a short color fade instead of a hard flip */
+html.theme-fading,
+html.theme-fading * {
+	transition:
+		background-color 0.4s ease,
+		color 0.4s ease,
+		border-color 0.4s ease,
+		fill 0.4s ease !important;
+}
+
+/* ── Bauhaus helpers ── */
+@utility bh-shadow {
+	box-shadow: 4px 4px 0 0 var(--bh-edge);
+}
+@utility bh-shadow-sm {
+	box-shadow: 3px 3px 0 0 var(--bh-edge);
+}
+@utility bh-shadow-lg {
+	box-shadow: 8px 8px 0 0 var(--bh-edge);
+}
+/* Tricolor rule: blue · red · yellow, as in the logo */
+@utility bh-stripe {
+	background: linear-gradient(
+		90deg,
+		var(--bh-blue) 0 33.33%,
+		var(--bh-red) 33.33% 66.66%,
+		var(--bh-yellow) 66.66% 100%
+	);
+}
+
+@keyframes bh-marquee {
+	to {
+		transform: translateX(-50%);
+	}
+}
+@keyframes bh-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@keyframes bh-bob {
+	50% {
+		transform: translateY(-10px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.bh-motion {
+		animation: none !important;
+		transition: none !important;
 	}
 }
 

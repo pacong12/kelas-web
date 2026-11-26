@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import AppShell from '$lib/components/app-shell.svelte';
+	import SiteFooter from '$lib/components/site-footer.svelte';
 	import SiteHeader from '$lib/components/site-header.svelte';
 	import { auth } from '$lib/auth.svelte.js';
 	import { loadOwnedCourses } from '$lib/learning.svelte.js';
@@ -28,4 +29,5 @@
 	<main class="min-h-[calc(100svh-3.5rem)]">
 		{@render children()}
 	</main>
+	{#if !authPage}<SiteFooter />{/if}
 {/if}
