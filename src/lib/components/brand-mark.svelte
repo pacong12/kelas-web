@@ -1,13 +1,23 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import { cn } from '$lib/utils.js';
 
 	/**
-	 * Interactive framix logo for the header: the red sun and yellow triangle lean toward the cursor
-	 * (anywhere on the page, like eyes), hovering makes the sun hop and the wordmark wave, and a click
-	 * spins the mark. Pointer tracking is throttled to one update per animation frame.
+	 * Interactive framix logo (site header, app sidebar): the red sun and yellow triangle lean toward
+	 * the cursor (anywhere on the page, like eyes), hovering makes the sun hop and the wordmark wave,
+	 * and a click spins the mark. Pointer tracking is throttled to one update per animation frame.
+	 * `subtitle` adds a second line under the wordmark; other attributes (e.g. the sidebar menu
+	 * button's props) are passed to the link.
 	 */
-	let { href = '/', class: className }: { href?: string; class?: string } = $props();
+	let {
+		href = '/',
+		class: className,
+		subtitle,
+		textClass,
+		onclick,
+		...rest
+	}: HTMLAnchorAttributes & { subtitle?: string; textClass?: string } = $props();
 
 	const LETTERS = [...'framix'];
 	let mark: SVGSVGElement;
@@ -42,15 +52,19 @@
 </script>
 
 <a
+	aria-label={subtitle ? `framix — ${subtitle}` : 'framix — beranda'}
+	{...rest}
 	{href}
 	class={cn('brand flex items-center gap-2 outline-none', className)}
-	aria-label="framix — beranda"
-	onclick={() => spins++}
+	onclick={(e) => {
+		spins++;
+		onclick?.(e);
+	}}
 >
 	<svg
 		bind:this={mark}
 		viewBox="0 0 100 100"
-		class="mark size-8 shrink-0"
+		class="mark size-8! shrink-0"
 		style="--mx:{mx}; --my:{my}; rotate:{spins * 360}deg"
 		aria-hidden="true"
 	>
@@ -59,9 +73,18 @@
 		<path class="tri" d="M100 51.5V100H51.5Z" fill="#F2B705" />
 		<path d="M48.2 0h3.6v100h-3.6zM0 48.2h100v3.6H0z" fill="#141414" />
 	</svg>
-	<span class="word font-display text-2xl font-bold tracking-tight" aria-hidden="true">
-		{#each LETTERS as ch, i (i)}<span style="--i:{i}">{ch}</span>{/each}
-	</span>
+	{#if subtitle}
+		<span class={cn('grid flex-1 text-left leading-tight', textClass)} aria-hidden="true">
+			<span class="word font-display truncate text-lg font-bold tracking-tight">
+				{#each LETTERS as ch, i (i)}<span style="--i:{i}">{ch}</span>{/each}
+			</span>
+			<span class="text-muted-foreground truncate text-xs">{subtitle}</span>
+		</span>
+	{:else}
+		<span class={cn('word font-display text-2xl font-bold tracking-tight', textClass)} aria-hidden="true">
+			{#each LETTERS as ch, i (i)}<span style="--i:{i}">{ch}</span>{/each}
+		</span>
+	{/if}
 </a>
 
 <style>
