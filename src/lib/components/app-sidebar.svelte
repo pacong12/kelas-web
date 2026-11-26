@@ -2,7 +2,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import Logo from '$lib/components/logo.svelte';
+	import BrandMark from '$lib/components/brand-mark.svelte';
 	import NavUser from '$lib/components/nav-user.svelte';
 	import { isActive, type NavArea } from '$lib/navigation.js';
 
@@ -21,14 +21,13 @@
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton size="lg">
 					{#snippet child({ props })}
-						<a href={area.home} {...props}>
-							<!-- `!` beats the menu button's [&_svg]:size-4; 32px also fits the collapsed (icon) button exactly -->
-							<Logo class="size-8!" />
-							<div class="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-								<span class="font-display truncate text-lg font-bold tracking-tight">framix</span>
-								<span class="text-muted-foreground truncate text-xs">{area.name}</span>
-							</div>
-						</a>
+						<!-- Mark is 32px (size-8!), which also fits the collapsed (icon) button exactly -->
+						<BrandMark
+							{...props}
+							href={area.home}
+							subtitle={area.name}
+							textClass="group-data-[collapsible=icon]:hidden"
+						/>
 					{/snippet}
 				</Sidebar.MenuButton>
 			</Sidebar.MenuItem>
