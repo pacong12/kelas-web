@@ -64,3 +64,44 @@ export function tilt(node: HTMLElement, max = 6) {
 		}
 	};
 }
+
+/**
+ * Count up from 0 to `value` the first time the node scrolls into view (≈0.9 s, ease-out).
+ * `format` turns the running number into text (e.g. rupiah); the final text is exact.
+ */
+export function countUp(node: HTMLElement, opts: { value: number; format?: (n: number) => string; delay?: number }) {
+	let { value, format = (n: number) => String(Math.round(n)), delay = 0 } = opts;
+	let raf = 0;
+	let started = false;
+	node.textContent = format(value); // correct text before JS animation (and for screen readers)
+	const run = () => {
+		started = true;
+		const t0 = performance.now() + delay;
+		const step = (now: number) => {
+			const k = Math.min(1, Math.max(0, (now - t0) / 900));
+			const eased = 1 - (1 - k) ** 3;
+			node.textContent = k >= 1 ? format(value) : format(value * eased);
+			if (k < 1) raf = requestAnimationFrame(step);
+		};
+		raf = requestAnimationFrame(step);
+	};
+	const io = new IntersectionObserver(([e]) => {
+		if (!e.isIntersecting || started) return;
+		io.disconnect();
+		node.textContent = format(0);
+		run();
+	});
+	io.observe(node);
+	return {
+		update(next: typeof opts) {
+			value = next.value;
+			format = next.format ?? format;
+			delay = next.delay ?? 0;
+			if (!started) node.textContent = format(value);
+		},
+		destroy() {
+			cancelAnimationFrame(raf);
+			io.disconnect();
+		}
+	};
+}
