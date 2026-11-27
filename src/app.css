@@ -191,6 +191,72 @@ html.theme-fading * {
 	);
 }
 
+/* ── Scroll & pointer motion (see src/lib/motion.ts) ── */
+/* Reveal: rises in the first time it scrolls into view; --d staggers siblings */
+[data-reveal] {
+	opacity: 0;
+	transform: translateY(32px);
+	transition:
+		opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+		transform 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
+}
+[data-reveal][data-shown] {
+	opacity: 1;
+	transform: none;
+}
+/* Highlighter swept under a key word once its block is revealed */
+.hl {
+	position: relative;
+	isolation: isolate;
+	white-space: nowrap;
+}
+.hl::before {
+	content: '';
+	position: absolute;
+	inset: auto -0.12em 0.08em;
+	height: 0.42em;
+	z-index: -1;
+	background: var(--bh-yellow);
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 800ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--d, 0ms) + 350ms);
+}
+[data-shown] .hl::before,
+.hl[data-shown]::before {
+	transform: scaleX(1);
+}
+/* 3D tilt toward the pointer */
+.tilt {
+	transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+	transition:
+		transform 250ms ease-out,
+		translate 200ms ease-out,
+		box-shadow 200ms ease-out;
+}
+.tilt:hover {
+	will-change: transform;
+}
+/* Reading progress under the header (scroll-driven, no JS; hidden where unsupported) */
+.scroll-progress {
+	display: none;
+}
+@supports (animation-timeline: scroll()) {
+	.scroll-progress {
+		display: block;
+		transform-origin: left;
+		animation: bh-grow linear both;
+		animation-timeline: scroll(root);
+	}
+}
+@keyframes bh-grow {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+
 @keyframes bh-marquee {
 	to {
 		transform: translateX(-50%);

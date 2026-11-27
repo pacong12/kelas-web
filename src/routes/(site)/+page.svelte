@@ -3,6 +3,9 @@
 	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import LibraryIcon from '@lucide/svelte/icons/library';
+	import MessageSquareTextIcon from '@lucide/svelte/icons/message-square-text';
+	import UploadIcon from '@lucide/svelte/icons/upload';
+	import VideoIcon from '@lucide/svelte/icons/video';
 	import * as Accordion from '$lib/components/ui/accordion/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -18,6 +21,7 @@
 	import { auth } from '$lib/auth.svelte.js';
 	import { duration, rupiah } from '$lib/format.js';
 	import { inview } from '$lib/inview.js';
+	import { reveal, tilt } from '$lib/motion.js';
 	import type { CatalogItem } from '$lib/types.js';
 
 	const catalog = api<CatalogItem[]>('/catalog', { auth: false });
@@ -50,10 +54,29 @@
 	] as const;
 
 	const STEPS = [
-		{ n: '01', title: 'Rekam', body: 'Rekam seperti biasa, dari HP pun bisa. Tidak perlu take sempurna.', tone: 'bg-bh-blue text-white' },
-		{ n: '02', title: 'Ngobrol sama Claude', body: 'Pakai prompt dari kelas, jelaskan hasil yang kamu mau dengan bahasa sehari-hari.', tone: 'bg-bh-red text-white' },
-		{ n: '03', title: 'Render & upload', body: 'Cek hasilnya, minta revisi lewat chat kalau perlu, lalu upload.', tone: 'bg-bh-yellow text-bh-ink' }
+		{ n: '01', title: 'Rekam', body: 'Rekam seperti biasa, dari HP pun bisa. Tidak perlu take sempurna.', tone: 'bg-bh-blue text-white', icon: VideoIcon },
+		{ n: '02', title: 'Ngobrol sama Claude', body: 'Pakai prompt dari kelas, jelaskan hasil yang kamu mau dengan bahasa sehari-hari.', tone: 'bg-bh-red text-white', icon: MessageSquareTextIcon },
+		{ n: '03', title: 'Render & upload', body: 'Cek hasilnya, minta revisi lewat chat kalau perlu, lalu upload.', tone: 'bg-bh-yellow text-bh-ink', icon: UploadIcon }
 	];
+
+	// "Alurnya" stepper: advances on its own while visible; hovering a step selects it and holds
+	const STEP_MS = 2800;
+	let step = $state(0);
+	let stepHold = $state(false);
+	let stepsEl = $state<HTMLElement>();
+	$effect(() => {
+		if (!stepsEl) return;
+		let visible = false;
+		const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+		io.observe(stepsEl);
+		const id = setInterval(() => {
+			if (visible && !stepHold && !document.hidden) step = (step + 1) % STEPS.length;
+		}, STEP_MS);
+		return () => {
+			clearInterval(id);
+			io.disconnect();
+		};
+	});
 
 	const FAQ = [
 		{
@@ -187,14 +210,16 @@
 <SiteContainer class="gap-16 pt-0 md:gap-24">
 	<!-- What the AI does -->
 	<section use:inview aria-labelledby="fitur" class="features flex flex-col gap-8">
-		<div class="flex max-w-2xl flex-col gap-2">
-			<h2 id="fitur" class="text-3xl font-bold tracking-tight md:text-4xl">Bagian capeknya dikerjain AI.</h2>
+		<div use:reveal class="flex max-w-2xl flex-col gap-2">
+			<h2 id="fitur" class="text-3xl font-bold tracking-tight md:text-4xl">Bagian <span class="hl">capeknya</span> dikerjain AI.</h2>
 			<p class="text-muted-foreground">Kamu fokus ke cerita dan arahan. Ini yang kamu pelajari cara menyuruhnya:</p>
 		</div>
 		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
 			{#each FEATURES as f, i (f.id)}
+				<div use:reveal style="--d:{i * 90}ms" class="flex {i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}">
 				<article
-					class="bg-card border-bh-edge bh-shadow flex flex-col border-2 dark:border-foreground/25 {i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}"
+					use:tilt
+					class="group/feat bg-card border-bh-edge bh-shadow flex flex-1 flex-col border-2 hover:-translate-y-1.5 hover:bh-shadow-lg dark:border-foreground/25"
 				>
 					<!-- Mini motion illustration -->
 					<div class="viz bg-bh-ink relative flex h-28 items-center justify-center overflow-hidden px-5" aria-hidden="true">
@@ -232,27 +257,53 @@
 						{/if}
 					</div>
 					<div class="flex flex-col gap-1.5 p-5">
-						<h3 class="text-lg font-bold">{f.title}</h3>
+						<h3 class="flex items-center gap-2 text-lg font-bold">
+							<span class="bg-bh-red inline-block h-3 w-0 transition-[width] duration-300 group-hover/feat:w-3" aria-hidden="true"></span>
+							{f.title}
+						</h3>
 						<p class="text-muted-foreground text-sm">{f.body}</p>
 					</div>
 				</article>
+				</div>
 			{/each}
 		</div>
 	</section>
 
-	<!-- How it works -->
+	<!-- How it works: auto-advancing stepper -->
 	<section aria-labelledby="alur" class="flex flex-col gap-8">
-		<h2 id="alur" class="text-3xl font-bold tracking-tight md:text-4xl">Alurnya cuma tiga langkah.</h2>
-		<ol class="border-bh-edge bh-shadow grid border-2 md:grid-cols-3 dark:border-foreground/25">
+		<h2 use:reveal id="alur" class="text-3xl font-bold tracking-tight md:text-4xl">
+			Alurnya cuma <span class="hl">tiga langkah</span>.
+		</h2>
+		<ol
+			bind:this={stepsEl}
+			use:reveal
+			style="--d:120ms"
+			class="grid gap-4 md:grid-cols-3 md:gap-5"
+			onpointerleave={() => (stepHold = false)}
+		>
 			{#each STEPS as s, i (s.n)}
+				{@const active = i === step}
 				<li
-					class="flex flex-col gap-3 p-6 {s.tone} {i > 0
-						? 'border-bh-edge border-t-2 md:border-t-0 md:border-l-2 dark:border-foreground/25'
-						: ''}"
+					class="step border-bh-edge relative flex cursor-default flex-col gap-3 overflow-hidden border-2 p-6 dark:border-foreground/25 {s.tone}"
+					class:active
+					aria-current={active ? 'step' : undefined}
+					onpointerenter={() => {
+						step = i;
+						stepHold = true;
+					}}
 				>
-					<span class="font-display text-5xl leading-none font-bold opacity-50">{s.n}</span>
+					<div class="flex items-start justify-between">
+						<span class="step-num font-display text-5xl leading-none font-bold">{s.n}</span>
+						<span class="step-icon border-current/40 grid size-11 place-items-center border-2"><s.icon class="size-5" /></span>
+					</div>
 					<h3 class="text-xl font-bold">{s.title}</h3>
 					<p class="opacity-90">{s.body}</p>
+					<!-- Time left on this step -->
+					<span class="absolute inset-x-0 bottom-0 h-1.5 bg-black/15" aria-hidden="true">
+						{#if active}
+							{#key step}<span class="step-bar block h-full bg-current" class:held={stepHold} style="--ms:{STEP_MS}ms"></span>{/key}
+						{/if}
+					</span>
 				</li>
 			{/each}
 		</ol>
@@ -260,8 +311,8 @@
 
 	<!-- Catalog -->
 	<section id="katalog" aria-labelledby="katalog-judul" class="flex scroll-mt-20 flex-col gap-8">
-		<div class="flex flex-col gap-2">
-			<h2 id="katalog-judul" class="text-3xl font-bold tracking-tight md:text-4xl">Pilih kelasnya</h2>
+		<div use:reveal class="flex flex-col gap-2">
+			<h2 id="katalog-judul" class="text-3xl font-bold tracking-tight md:text-4xl">Pilih <span class="hl">kelasnya</span></h2>
 			<p class="text-muted-foreground">Video materi, prompt siap salin, dan file pendukung dalam satu akses.</p>
 		</div>
 
@@ -280,10 +331,12 @@
 				</Empty.Root>
 			{:else}
 				<div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
-					{#each items as item (item.slug)}
+					{#each items as item, i (item.slug)}
 						{@const mine = owned(item.slug)}
+						<div use:reveal style="--d:{i * 110}ms" class="flex">
+						<div use:tilt={4} class="flex flex-1">
 						<Card.Root
-							class="group/course pt-0 transition-[translate,box-shadow] hover:-translate-x-1 hover:-translate-y-1 hover:bh-shadow-lg motion-reduce:transition-none"
+							class="group/course flex-1 pt-0 transition-[translate,box-shadow] hover:-translate-x-1 hover:-translate-y-1 hover:bh-shadow-lg"
 						>
 							<a
 								href="/courses/{item.slug}"
@@ -291,7 +344,11 @@
 								aria-hidden="true"
 								class="border-bh-edge border-b-2 dark:border-foreground/25"
 							>
-								<CourseCover title={item.title} coverUrl={item.coverUrl} />
+								<CourseCover
+									title={item.title}
+									coverUrl={item.coverUrl}
+									class="*:transition-transform *:duration-700 *:ease-[cubic-bezier(.22,1,.36,1)] group-hover/course:*:scale-[1.07]"
+								/>
 							</a>
 							<Card.Header>
 								<Card.Title class="line-clamp-2 text-lg leading-snug">
@@ -331,6 +388,8 @@
 								{/if}
 							</Card.Footer>
 						</Card.Root>
+						</div>
+						</div>
 					{/each}
 				</div>
 			{/if}
@@ -341,26 +400,46 @@
 
 	<!-- FAQ -->
 	<section aria-labelledby="faq" class="grid gap-8 lg:grid-cols-[1fr_1.6fr]">
-		<div class="flex flex-col gap-2">
-			<h2 id="faq" class="text-3xl font-bold tracking-tight md:text-4xl">Masih ragu?</h2>
+		<div use:reveal class="flex flex-col gap-2">
+			<h2 id="faq" class="text-3xl font-bold tracking-tight md:text-4xl">Masih <span class="hl">ragu?</span></h2>
 			<p class="text-muted-foreground">Pertanyaan yang paling sering ditanyakan sebelum ikut kelas.</p>
+			<!-- Floating Bauhaus cluster -->
+			<div use:inview class="faq-art relative mt-8 hidden h-48 w-48 lg:block" aria-hidden="true">
+				<span class="f-sq bg-bh-blue border-bh-ink absolute top-6 left-6 size-24 border-2"></span>
+				<span class="f-ci bg-bh-red border-bh-ink absolute top-0 left-24 size-16 rounded-full border-2"></span>
+				<span class="f-tr bg-bh-yellow absolute top-24 left-20 size-20 [clip-path:polygon(0_100%,100%_0,100%_100%)]"></span>
+			</div>
 		</div>
-		<Accordion.Root type="single" class="border-bh-edge bg-card bh-shadow border-2 dark:border-foreground/25">
-			{#each FAQ as item, i (item.q)}
-				<Accordion.Item value="q{i}" class="px-5">
-					<Accordion.Trigger class="text-base font-semibold">{item.q}</Accordion.Trigger>
-					<Accordion.Content class="text-muted-foreground">{item.a}</Accordion.Content>
-				</Accordion.Item>
-			{/each}
-		</Accordion.Root>
+		<div use:reveal style="--d:120ms">
+			<Accordion.Root type="single" class="border-bh-edge bg-card bh-shadow border-2 dark:border-foreground/25">
+				{#each FAQ as item, i (item.q)}
+					<Accordion.Item
+						value="q{i}"
+						class="faq-item px-5 transition-colors duration-200 hover:bg-accent/60 data-[state=open]:bg-accent/40"
+						style="--d:{200 + i * 70}ms"
+					>
+						<Accordion.Trigger
+							class="text-base font-semibold transition-[padding] duration-200 hover:no-underline hover:pl-1.5 data-[state=open]:pl-1.5"
+							>{item.q}</Accordion.Trigger
+						>
+						<Accordion.Content class="text-muted-foreground">{item.a}</Accordion.Content>
+					</Accordion.Item>
+				{/each}
+			</Accordion.Root>
+		</div>
 	</section>
 
 	<!-- Closing band (guests) -->
 	{#if !auth.user}
-		<section class="bg-bh-blue border-bh-edge bh-shadow-lg relative isolate overflow-hidden border-2 text-white">
-			<div aria-hidden="true" class="absolute inset-y-0 right-0 -z-10 hidden w-64 md:block">
-				<div class="bg-bh-red absolute top-6 right-28 size-24 rounded-full"></div>
-				<div class="bg-bh-yellow absolute right-0 bottom-0 size-40 [clip-path:polygon(0_100%,100%_0,100%_100%)]"></div>
+		<section
+			use:reveal
+			use:inview
+			class="cta bg-bh-blue border-bh-edge bh-shadow-lg relative isolate overflow-hidden border-2 text-white"
+		>
+			<div aria-hidden="true" class="absolute inset-y-0 right-0 -z-10 hidden w-72 md:block">
+				<div class="c-ci bg-bh-red absolute top-6 right-32 size-24 rounded-full"></div>
+				<div class="c-sq border-bh-paper/40 absolute top-1/2 right-56 size-14 border-4"></div>
+				<div class="c-tr bg-bh-yellow absolute right-0 bottom-0 size-40 [clip-path:polygon(0_100%,100%_0,100%_100%)]"></div>
 			</div>
 			<div class="flex flex-col gap-4 p-8 md:p-12">
 				<h2 class="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">Video berikutnya, kamu edit sambil ngobrol.</h2>
@@ -452,6 +531,112 @@
 		animation: render 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 	}
 
+	/* ── Stepper ── */
+	.step {
+		box-shadow: 4px 4px 0 0 var(--bh-edge);
+		transition:
+			translate 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+			box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.step.active {
+		translate: 0 -8px;
+		box-shadow: 9px 9px 0 0 var(--bh-edge);
+	}
+	.step-num {
+		opacity: 0.4;
+		transform-origin: left bottom;
+		transition:
+			opacity 300ms,
+			scale 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	.step.active .step-num {
+		opacity: 0.95;
+		scale: 1.15;
+	}
+	.step.active .step-icon {
+		animation: icon-pop 650ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	.step-bar {
+		transform-origin: left;
+		animation: fill var(--ms) linear both;
+	}
+	.step-bar.held {
+		animation-play-state: paused;
+	}
+
+	/* ── Floating shapes (FAQ art, closing band): only while on screen ── */
+	.f-sq,
+	.c-sq {
+		animation: spin-slow 16s linear infinite;
+	}
+	.f-ci,
+	.c-ci {
+		animation: float 4s ease-in-out infinite;
+	}
+	.f-tr,
+	.c-tr {
+		transform-origin: 100% 100%;
+		animation: swing 5s ease-in-out infinite;
+	}
+	.faq-art > *,
+	.cta :global(.c-ci),
+	.cta :global(.c-sq),
+	.cta :global(.c-tr),
+	.cta::after {
+		animation-play-state: paused;
+	}
+	.faq-art:global([data-inview]) > *,
+	.cta:global([data-inview]) :global(.c-ci),
+	.cta:global([data-inview]) :global(.c-sq),
+	.cta:global([data-inview]) :global(.c-tr),
+	.cta:global([data-inview])::after {
+		animation-play-state: running;
+	}
+	/* Light sweep across the closing band every few seconds */
+	.cta::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.2) 50%, transparent 65%);
+		transform: translateX(-110%);
+		animation: shine 6s ease-in-out 1s infinite;
+	}
+
+	@keyframes fill {
+		from {
+			transform: scaleX(0);
+		}
+	}
+	@keyframes icon-pop {
+		40% {
+			transform: scale(1.25) rotate(-10deg);
+		}
+	}
+	@keyframes spin-slow {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@keyframes float {
+		50% {
+			transform: translateY(-14px);
+		}
+	}
+	@keyframes swing {
+		50% {
+			transform: rotate(-12deg);
+		}
+	}
+	@keyframes shine {
+		0% {
+			transform: translateX(-110%);
+		}
+		30%,
+		100% {
+			transform: translateX(110%);
+		}
+	}
 	@keyframes rise {
 		from {
 			opacity: 0;

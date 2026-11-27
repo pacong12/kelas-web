@@ -63,4 +63,6 @@
 			{/if}
 		</div>
 	</div>
+	<!-- Reading progress: grows with the page scroll (CSS scroll timeline) -->
+	<div class="scroll-progress bh-stripe absolute inset-x-0 -bottom-0.5 h-1" aria-hidden="true"></div>
 </header>
