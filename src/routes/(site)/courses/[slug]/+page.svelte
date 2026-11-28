@@ -12,6 +12,7 @@
 	import * as Empty from '$lib/components/ui/empty/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import Aura from '$lib/components/aura.svelte';
+	import HighlightTitle from '$lib/components/highlight-title.svelte';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import LessonThumb from '$lib/components/learn/lesson-thumb.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
@@ -90,9 +91,7 @@
 		<section class="mt-8 grid grid-cols-1 items-center gap-12 md:grid-cols-2 lg:gap-16">
 			<div class="order-last flex min-w-0 flex-col gap-6 md:order-first">
 				<p class="rise eyebrow">Kelas framix</p>
-				<h1 class="display text-[clamp(2.5rem,5.2vw,4.25rem)] text-balance">
-					{#each course.title.split(' ') as word, i (i)}<span class="word" style="--d:{60 + i * 60}ms">{word}</span>{' '}{/each}
-				</h1>
+				<HighlightTitle tag="h1" lines={[course.title.split(' ')]} class="text-[clamp(2.5rem,5.2vw,4.25rem)]" />
 				{#if course.description}
 					<p class="rise text-muted-foreground max-w-lg text-lg leading-relaxed" style="--d:260ms">{course.description}</p>
 				{/if}
@@ -152,7 +151,11 @@
 			<section id="paket" class="mt-24 scroll-mt-24 md:mt-32">
 				<div use:reveal>
 					<p class="eyebrow">Paket</p>
-					<h2 class="display mt-5 text-[clamp(2.25rem,5vw,3.75rem)]">Bayar sekali,<br /><span class="dim">akses sesuai paket.</span></h2>
+					<HighlightTitle
+						lines={[['Bayar', 'sekali,'], ['akses', 'sesuai', 'paket.']]}
+						stops={[1, 4]}
+						class="mt-5 text-[clamp(2.25rem,5vw,3.75rem)]"
+					/>
 				</div>
 				<div class={cn('mt-12 grid items-stretch gap-5 md:grid-cols-2', course.plans.length > 2 && 'lg:grid-cols-3')}>
 					{#each course.plans as plan, i (plan.code)}
@@ -216,9 +219,11 @@
 		<section class="mt-24 md:mt-32">
 			<div use:reveal>
 				<p class="eyebrow">Materi</p>
-				<h2 class="display mt-5 text-[clamp(2.25rem,5vw,3.75rem)]">
-					{course.moduleCount} modul,<br /><span class="dim">{course.lessonCount} pelajaran.</span>
-				</h2>
+				<HighlightTitle
+					lines={[[String(course.moduleCount), 'modul,'], [String(course.lessonCount), 'pelajaran.']]}
+					stops={[1, 3]}
+					class="mt-5 text-[clamp(2.25rem,5vw,3.75rem)]"
+				/>
 			</div>
 			<div use:reveal style="--d:100ms" class="mt-12">
 				<Accordion.Root type="multiple" value={course.curriculum.map((_, i) => String(i))} class="border-border border-t">
@@ -281,10 +286,6 @@
 	.rise {
 		animation: rise 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
 	}
-	.word {
-		display: inline-block;
-		animation: word 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
-	}
 	/* Soft pulse on the free-preview play icon */
 	.play::after {
 		content: '';
@@ -330,13 +331,7 @@
 			transform: translateY(18px);
 		}
 	}
-	@keyframes word {
-		from {
-			opacity: 0;
-			transform: translateY(0.5em);
-			filter: blur(6px);
-		}
-	}
+
 	@keyframes ping {
 		75%,
 		100% {
