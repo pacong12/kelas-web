@@ -8,6 +8,7 @@
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import EditorDemo from '$lib/components/home/editor-demo.svelte';
 	import FlowHero from '$lib/components/home/flow-hero.svelte';
+	import BigWordmark from '$lib/components/home/big-wordmark.svelte';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import { api } from '$lib/api.js';
@@ -342,6 +343,9 @@
 			</div>
 		</div>
 	</section>
+
+	<!-- Giant playable wordmark -->
+	<BigWordmark />
 </div>
 
 <style>
