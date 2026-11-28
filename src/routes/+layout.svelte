@@ -4,6 +4,7 @@
 	import { onNavigate } from '$app/navigation';
 	import favicon from '$lib/assets/favicon.svg';
 	import { Toaster } from '$lib/components/ui/sonner/index.js';
+	import Backdrop from '$lib/components/backdrop.svelte';
 	import { restoreSession } from '$lib/auth.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -33,5 +34,7 @@
 <!-- Transitions stay on: the theme toggle animates the switch itself (mode-toggle.svelte) -->
 <ModeWatcher disableTransitions={false} defaultMode="dark" />
 <Toaster richColors />
+<!-- Layered, animated background behind every page (no flat backgrounds) -->
+<Backdrop />
 
 {@render children()}
