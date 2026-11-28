@@ -60,7 +60,7 @@
 							stroke="currentColor"
 							stroke-width="3"
 							stroke-linecap="round"
-							class="ring-fill {pct === 1 ? 'text-emerald-500' : 'text-foreground'}"
+							class="ring-fill {pct === 1 ? 'text-emerald-500' : 'text-primary'}"
 							style="--full:{RING}; stroke-dasharray:{RING}; stroke-dashoffset:{RING * (1 - pct)}"
 						/>
 					</svg>

@@ -124,7 +124,7 @@
 							<div class="flex shrink-0 items-center">
 								{#each TICKER as word (word)}
 									<span class="text-muted-foreground px-6 text-sm whitespace-nowrap">{word}</span>
-									<span class="text-dim">/</span>
+									<span class="text-hot">/</span>
 								{/each}
 							</div>
 						{/each}
@@ -154,9 +154,9 @@
 					<div class="viz border-border relative grid h-40 place-items-center overflow-hidden border-b px-8" aria-hidden="true">
 						{#if f.id === 'cut'}
 							<div class="flex h-7 w-full max-w-64 gap-1">
-								<span class="bg-foreground/80 flex-[3] rounded-sm"></span><span class="cut-gap rounded-sm"></span>
-								<span class="bg-foreground/80 flex-[4] rounded-sm"></span><span class="cut-gap rounded-sm" style="animation-delay:.15s"></span>
-								<span class="bg-foreground/80 flex-[2] rounded-sm"></span>
+								<span class="bg-primary flex-[3] rounded-sm"></span><span class="cut-gap rounded-sm"></span>
+								<span class="bg-primary flex-[4] rounded-sm"></span><span class="cut-gap rounded-sm" style="animation-delay:.15s"></span>
+								<span class="bg-primary flex-[2] rounded-sm"></span>
 							</div>
 						{:else if f.id === 'caption'}
 							<div class="flex gap-1.5 text-lg font-semibold tracking-tight">
@@ -167,7 +167,7 @@
 						{:else if f.id === 'sfx'}
 							<div class="flex h-14 items-end gap-1">
 								{#each [0.2, 0.5, 0.1, 0.7, 0.3, 0.6, 0.15, 0.45, 0.25, 0.55, 0.05] as d, j (j)}
-									<span class="eq bg-foreground/80 w-1.5 origin-bottom rounded-full" style="animation-delay:-{d}s"></span>
+									<span class="eq bg-bh-yellow w-1.5 origin-bottom rounded-full" style="animation-delay:-{d}s"></span>
 								{/each}
 							</div>
 						{:else if f.id === 'broll'}
@@ -178,9 +178,9 @@
 							</div>
 						{:else}
 							<div class="flex w-full max-w-72 flex-col gap-2 font-mono text-xs">
-								<div class="text-muted-foreground flex justify-between"><span>render</span><span class="text-foreground">60 fps</span></div>
+								<div class="text-muted-foreground flex justify-between"><span>render</span><span class="text-hot">60 fps</span></div>
 								<div class="bg-foreground/10 h-1.5 overflow-hidden rounded-full">
-									<div class="bar bg-foreground h-full origin-left rounded-full"></div>
+									<div class="bar bg-primary h-full origin-left rounded-full"></div>
 								</div>
 							</div>
 						{/if}
@@ -387,11 +387,11 @@
 	}
 	.cut-gap {
 		flex: 1.4 1 0;
-		background: repeating-linear-gradient(-45deg, #e5604f 0 2px, transparent 2px 6px);
+		background: repeating-linear-gradient(-45deg, var(--hot) 0 2px, transparent 2px 6px);
 		animation: cut 3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 	}
 	.cap-word {
-		color: var(--dim);
+		color: var(--muted-foreground);
 		animation: word 1.8s steps(1) infinite;
 	}
 	.broll {
@@ -423,13 +423,13 @@
 	}
 	@keyframes word {
 		0% {
-			background: var(--foreground);
-			color: var(--background);
+			background: var(--bh-yellow);
+			color: #141414;
 		}
 		33%,
 		100% {
 			background: transparent;
-			color: var(--dim);
+			color: var(--muted-foreground);
 		}
 	}
 	@keyframes slide {

@@ -194,7 +194,7 @@
 		<span class="text-muted-foreground ml-2 truncate font-mono text-xs" aria-hidden="true">video-mentah.mp4</span>
 		<span
 			aria-hidden="true"
-			class="ml-auto rounded-full px-2 py-0.5 font-mono text-[10px] font-bold transition-colors duration-300 {done ? 'bg-foreground text-background' : 'bg-foreground/10'}"
+			class="ml-auto rounded-full px-2 py-0.5 font-mono text-[10px] font-bold transition-colors duration-300 {done ? 'bg-secondary text-secondary-foreground' : 'bg-foreground/10'}"
 		>
 			{done ? 'SIAP UPLOAD' : cut ? 'MENGEDIT…' : showBrand ? 'MEMUAT…' : 'MENTAH'}
 		</span>
@@ -227,8 +227,8 @@
 					<div class="flex items-center gap-1.5 text-xs font-bold">
 						<SparklesIcon class="text-bh-red size-3.5" /> Claude
 					</div>
-					<div class="bg-foreground text-background ml-4 min-h-9 self-end rounded-2xl rounded-br-md px-3.5 py-2 text-xs leading-relaxed sm:text-[13px]">
-						{typed}{#if typing}<span class="caret bg-background ml-px inline-block h-3.5 w-0.5 translate-y-0.5"></span>{/if}
+					<div class="bg-primary text-primary-foreground ml-4 min-h-9 self-end rounded-2xl rounded-br-md px-3.5 py-2 text-xs leading-relaxed sm:text-[13px]">
+						{typed}{#if typing}<span class="caret bg-primary-foreground ml-px inline-block h-3.5 w-0.5 translate-y-0.5"></span>{/if}
 					</div>
 					{#if thinking}
 						<div class="bg-muted flex w-fit gap-1 rounded-2xl rounded-bl-md px-3.5 py-2.5">
@@ -242,7 +242,7 @@
 									<li class="flex items-center gap-1.5 transition-opacity duration-300 {i < stepsDone ? 'opacity-100' : 'opacity-30'}">
 										<span
 											class="grid size-3.5 shrink-0 place-items-center rounded-full transition-colors duration-300 {i < stepsDone
-												? 'bg-foreground text-background'
+												? 'bg-primary text-primary-foreground'
 												: 'border-foreground/40 border'}"
 										>
 											{#if i < stepsDone}<CheckIcon class="tick size-2.5" strokeWidth={4} />{/if}
@@ -309,7 +309,7 @@
 					>
 				</div>
 				<div class="bg-foreground/10 h-1 overflow-hidden rounded-full">
-					<div class="bg-foreground h-full origin-left" style="transform:scaleX({render})"></div>
+					<div class="bg-primary h-full origin-left" style="transform:scaleX({render})"></div>
 				</div>
 				<div class="text-muted-foreground flex justify-between font-mono text-[10px]">
 					<span>{cut ? '00:41' : '00:58'}</span>

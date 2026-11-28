@@ -14,82 +14,82 @@
 	--bh-ink: #141210;
 	--bh-paper: #f2e9dc;
 
-	/* Light theme: warm paper, ink text, hairlines */
-	--background: #f4efe6;
-	--foreground: #15130f;
-	--card: #fbf8f2;
-	--card-foreground: #15130f;
-	--popover: #fbf8f2;
-	--popover-foreground: #15130f;
-	--primary: #15130f;
-	--primary-foreground: #f4efe6;
-	--secondary: #e9e2d6;
-	--secondary-foreground: #15130f;
-	--muted: #ebe4d8;
-	--muted-foreground: #6e675c;
-	--accent: #e7e0d3;
-	--accent-foreground: #15130f;
+	/* Light theme: the logo's cream paper, ink text; blue/red/yellow from the logo as UI colors */
+	--background: #f2e9dc;
+	--foreground: #141414;
+	--card: #f8f2e8;
+	--card-foreground: #141414;
+	--popover: #f8f2e8;
+	--popover-foreground: #141414;
+	--primary: #1e3f8f;
+	--primary-foreground: #ffffff;
+	--secondary: #f2b705;
+	--secondary-foreground: #141414;
+	--muted: #e9decd;
+	--muted-foreground: #5f574b;
+	--accent: #e6dac6;
+	--accent-foreground: #141414;
 	--destructive: #b3221a;
-	--border: rgb(21 19 15 / 0.1);
-	--input: rgb(21 19 15 / 0.16);
-	--ring: rgb(21 19 15 / 0.35);
+	--border: rgb(20 20 20 / 0.12);
+	--input: rgb(20 20 20 / 0.18);
+	--ring: #1e3f8f;
 	/* Legacy "edge" (was the hard Bauhaus outline) is now a hairline */
 	--bh-edge: var(--border);
-	/* Second, dimmed line of two-tone headings */
-	--dim: #a39b8e;
+	/* Second line of two-tone headings: the logo blue */
+	--dim: #1e3f8f;
 	/* Hot accent for small labels (eyebrows, "continue here") */
-	--hot: #c8321f;
+	--hot: #d72b1f;
 	--chart-1: var(--bh-blue);
 	--chart-2: var(--bh-red);
 	--chart-3: var(--bh-yellow);
-	--chart-4: #15130f;
+	--chart-4: #141414;
 	--chart-5: #8a8275;
 	--radius: 0.875rem;
-	--sidebar: #efe9df;
-	--sidebar-foreground: #15130f;
-	--sidebar-primary: #15130f;
-	--sidebar-primary-foreground: #f4efe6;
-	--sidebar-accent: #e5ddcf;
-	--sidebar-accent-foreground: #15130f;
-	--sidebar-border: rgb(21 19 15 / 0.1);
-	--sidebar-ring: rgb(21 19 15 / 0.35);
+	--sidebar: #eee3d3;
+	--sidebar-foreground: #141414;
+	--sidebar-primary: #1e3f8f;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #e4d7c2;
+	--sidebar-accent-foreground: #141414;
+	--sidebar-border: rgb(20 20 20 / 0.1);
+	--sidebar-ring: #1e3f8f;
 }
 
 .dark {
-	/* Dark theme (default): near-black, warm cream text */
-	--background: #0c0b0a;
-	--foreground: #f0e6d6;
-	--card: #131210;
-	--card-foreground: #f0e6d6;
-	--popover: #171513;
-	--popover-foreground: #f0e6d6;
-	--primary: #f0e6d6;
-	--primary-foreground: #0c0b0a;
-	--secondary: #1c1a17;
-	--secondary-foreground: #f0e6d6;
-	--muted: #1a1815;
-	--muted-foreground: #8b8478;
-	--accent: #1f1c19;
-	--accent-foreground: #f0e6d6;
+	/* Dark theme (default): the logo's ink, cream text, brand primaries */
+	--background: #141414;
+	--foreground: #f2e9dc;
+	--card: #1b1a19;
+	--card-foreground: #f2e9dc;
+	--popover: #1e1d1b;
+	--popover-foreground: #f2e9dc;
+	--primary: #3358c4;
+	--primary-foreground: #ffffff;
+	--secondary: #f2b705;
+	--secondary-foreground: #141414;
+	--muted: #211f1d;
+	--muted-foreground: #a39a8c;
+	--accent: #262422;
+	--accent-foreground: #f2e9dc;
 	--destructive: #e5604f;
-	--border: rgb(240 230 214 / 0.1);
-	--input: rgb(240 230 214 / 0.15);
-	--ring: rgb(240 230 214 / 0.4);
-	--dim: #6b655c;
-	--hot: #ef6a55;
-	--chart-1: #7392e3;
+	--border: rgb(242 233 220 / 0.1);
+	--input: rgb(242 233 220 / 0.16);
+	--ring: #7392e3;
+	--dim: #7392e3;
+	--hot: #ef5a46;
+	--chart-1: #5b7fe0;
 	--chart-2: #e5604f;
 	--chart-3: var(--bh-yellow);
 	--chart-4: #f0e6d6;
 	--chart-5: #6b655c;
-	--sidebar: #0f0e0c;
-	--sidebar-foreground: #f0e6d6;
-	--sidebar-primary: #f0e6d6;
-	--sidebar-primary-foreground: #0c0b0a;
-	--sidebar-accent: #1c1a17;
-	--sidebar-accent-foreground: #f0e6d6;
-	--sidebar-border: rgb(240 230 214 / 0.08);
-	--sidebar-ring: rgb(240 230 214 / 0.4);
+	--sidebar: #171716;
+	--sidebar-foreground: #f2e9dc;
+	--sidebar-primary: #3358c4;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #232120;
+	--sidebar-accent-foreground: #f2e9dc;
+	--sidebar-border: rgb(242 233 220 / 0.08);
+	--sidebar-ring: #7392e3;
 }
 
 @theme inline {
@@ -207,7 +207,7 @@ html.theme-fading * {
 	font-weight: 500;
 	letter-spacing: 0.22em;
 	text-transform: uppercase;
-	color: var(--muted-foreground);
+	color: var(--hot);
 }
 .dim {
 	color: var(--dim);

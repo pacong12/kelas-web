@@ -7,11 +7,12 @@
 	 * fillRect calls, capped at 60 fps, paused off screen / in a hidden tab. Colors follow the theme.
 	 */
 
+	// Each result streams out in one of the logo colors (rgb for the canvas, css for the label)
 	const OUTPUTS = [
-		{ title: 'Jeda dibuang', sub: 'diam & "eee" hilang', accent: true },
-		{ title: 'Caption per kata', sub: 'mengikuti suara' },
-		{ title: 'Sound effect', sub: 'pas di momennya' },
-		{ title: 'Render 60 fps', sub: 'siap upload' }
+		{ title: 'Jeda dibuang', sub: 'diam & "eee" hilang', rgb: '220,52,38', css: 'var(--hot)' },
+		{ title: 'Caption per kata', sub: 'mengikuti suara', rgb: '242,183,5', css: '#e0a800' },
+		{ title: 'Sound effect', sub: 'pas di momennya', rgb: '70,110,220', css: 'var(--dim)' },
+		{ title: 'Render 60 fps', sub: 'siap upload', rgb: '', css: '' }
 	];
 
 	let wrap: HTMLDivElement;
@@ -23,7 +24,7 @@
 	let hub = $state({ left: 50, size: 0 });
 
 	type Pt = { x: number; y: number };
-	type Curve = { p0: Pt; p1: Pt; p2: Pt; p3: Pt; inflow: boolean; accent: boolean };
+	type Curve = { p0: Pt; p1: Pt; p2: Pt; p3: Pt; inflow: boolean; color: string };
 	type Particle = { c: number; u: number; v: number; off: number; size: number };
 
 	const bez = (c: Curve, t: number): Pt => {
@@ -49,7 +50,6 @@
 		let curves: Curve[] = [];
 		let parts: Particle[] = [];
 		let ink = '240,230,214';
-		const accent = '229,96,79';
 
 		const readColor = () => {
 			const m = getComputedStyle(canvas).color.match(/\d+(\.\d+)?/g);
@@ -83,7 +83,7 @@
 					p2: { x: end.x - R * 1.2, y: end.y },
 					p3: end,
 					inflow: true,
-					accent: false
+					color: ''
 				});
 			});
 			// Outflows: from the right side of the circle to the labels
@@ -100,7 +100,7 @@
 					p2: { x: end.x - (end.x - start.x) * 0.45, y: end.y },
 					p3: end,
 					inflow: false,
-					accent: !!OUTPUTS[i].accent
+					color: OUTPUTS[i].rgb
 				});
 			});
 
@@ -151,7 +151,7 @@
 				let alpha = cv.inflow ? 0.25 + 0.6 * t : 0.85 - 0.45 * t;
 				if (cv.inflow && t > 0.93) alpha *= (1 - t) / 0.07;
 				if (!cv.inflow && t < 0.05) alpha *= t / 0.05;
-				ctx.fillStyle = `rgba(${cv.accent && t > 0.35 ? accent : ink},${alpha.toFixed(3)})`;
+				ctx.fillStyle = `rgba(${cv.color && t > 0.25 ? cv.color : ink},${alpha.toFixed(3)})`;
 				ctx.fillRect(x, y, p.size, p.size);
 			}
 		};
@@ -218,7 +218,7 @@
 		{#each OUTPUTS as o, i (o.title)}
 			{#if labelPos[i]}
 				<div class="absolute -translate-y-1/2 pl-3" style="left:{labelPos[i].x}%; top:{labelPos[i].y}%" aria-hidden="true">
-					<p class="text-[15px] font-semibold {o.accent ? 'text-[#e5604f]' : ''}">{o.title}</p>
+					<p class="text-[15px] font-semibold" style:color={o.css || null}>{o.title}</p>
 					<p class="text-muted-foreground text-xs">{o.sub}</p>
 				</div>
 			{/if}
@@ -230,7 +230,7 @@
 	<ul class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3" aria-hidden="true">
 		{#each OUTPUTS as o (o.title)}
 			<li>
-				<p class="text-sm font-semibold {o.accent ? 'text-[#e5604f]' : ''}">{o.title}</p>
+				<p class="text-sm font-semibold" style:color={o.css || null}>{o.title}</p>
 				<p class="text-muted-foreground text-xs">{o.sub}</p>
 			</li>
 		{/each}
