@@ -10,6 +10,10 @@
 	 *
 	 * `lines`: words per line (lines from `dimFrom` on use the dimmed second-line color).
 	 * `stops`: word indices (across all lines) to visit; by default the longest words.
+	 * `auto`: false = the highlighter only moves on hover.
+	 * `roll`: one word slot that sits in a permanent highlight box and flips (3D roll) through
+	 *   `words`; the box is as wide as the longest word so nothing reflows, and its color changes
+	 *   on every flip.
 	 */
 	let {
 		lines,
@@ -17,6 +21,8 @@
 		dimFrom = 1,
 		stops,
 		interval = 2400,
+		auto = true,
+		roll,
 		class: className
 	}: {
 		lines: string[][];
@@ -24,6 +30,8 @@
 		dimFrom?: number;
 		stops?: number[];
 		interval?: number;
+		auto?: boolean;
+		roll?: { at: number; words: string[]; every?: number };
 		class?: string;
 	} = $props();
 
@@ -52,6 +60,9 @@
 	let turn = 0;
 	let shown = $state(false);
 	let hovering = false;
+	// Rolling slot: current and previous word (the previous one flips out)
+	let rollIdx = $state(0);
+	let rollPrev = $state(-1);
 
 	function light(i: number) {
 		if (i === active) return;
@@ -67,17 +78,25 @@
 			visible = e.isIntersecting;
 			if (visible && !shown) {
 				shown = true;
-				setTimeout(() => route.length && light(route[0]), 700);
+				if (auto) setTimeout(() => route.length && light(route[0]), 700);
 			}
 		});
 		io.observe(el!);
 		const timer = setInterval(() => {
-			if (!visible || hovering || document.hidden || !route.length || !shown) return;
+			if (!auto || !visible || hovering || document.hidden || !route.length || !shown) return;
 			stop = (stop + 1) % route.length;
 			light(route[stop]);
 		}, interval);
+		const rollTimer = roll
+			? setInterval(() => {
+					if (!visible || document.hidden || !shown) return;
+					rollPrev = rollIdx;
+					rollIdx = (rollIdx + 1) % roll.words.length;
+				}, roll.every ?? 2200)
+			: undefined;
 		return () => {
 			clearInterval(timer);
+			clearInterval(rollTimer);
 			io.disconnect();
 		};
 	});
@@ -96,6 +115,16 @@
 		{#each words as w, wi (wi)}
 			{#if wi > 0 && w.line !== words[wi - 1].line}<br />{/if}
 			{@const c = HL[colorOf[wi] ?? 0]}
+			{#if roll && roll.at === wi}
+				{@const rc = HL[rollIdx % HL.length]}
+				<span class="roller relative inline-grid align-bottom" style="--d:{wi * 55}ms; --hl:{rc.bg}; --hl-fg:{rc.fg}">
+					{#each roll.words as rw, ri (ri)}
+						<span class="rw col-start-1 row-start-1 text-center" class:cur={ri === rollIdx} class:out={ri === rollPrev}
+							>{rw}</span
+						>
+					{/each}
+				</span>{#if !w.last}{' '}{/if}
+			{:else}
 			<span
 				class="word relative inline-block"
 				class:dim={w.line >= dimFrom}
@@ -107,6 +136,7 @@
 					light(wi);
 				}}>{w.text}</span
 			>{#if !w.last}{' '}{/if}
+			{/if}
 		{/each}
 	</span>
 </svelte:element>
@@ -124,6 +154,48 @@
 			opacity: 0;
 			transform: translateY(0.35em);
 		}
+	}
+	/* Rolling slot: a fixed highlight box; words flip through it (transform/opacity only) */
+	.go .roller {
+		animation: word-in 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
+	}
+	.hltitle:not(.go) .roller {
+		opacity: 0;
+	}
+	.roller {
+		color: var(--hl-fg);
+		padding-inline: 0.1em;
+		perspective: 600px;
+		clip-path: inset(0.06em -0.1em 0 -0.1em round 0.14em);
+	}
+	.roller::before {
+		content: '';
+		position: absolute;
+		inset: 0.1em 0 0.02em;
+		z-index: -1;
+		border-radius: 0.12em;
+		background: var(--hl);
+		transition: background-color 450ms;
+	}
+	.rw {
+		transform: rotateX(-90deg) translateY(0.4em);
+		opacity: 0;
+		backface-visibility: hidden;
+		transform-origin: 50% 50% -0.4em;
+	}
+	.rw.cur,
+	.rw.out {
+		transition:
+			transform 600ms cubic-bezier(0.65, 0, 0.35, 1),
+			opacity 400ms;
+	}
+	.rw.cur {
+		transform: none;
+		opacity: 1;
+	}
+	.rw.out:not(.cur) {
+		transform: rotateX(90deg) translateY(-0.4em);
+		opacity: 0;
 	}
 	/* Each word's own highlighter: sweeps in from the left, out to the right */
 	.word {

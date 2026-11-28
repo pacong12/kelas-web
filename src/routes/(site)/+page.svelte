@@ -90,8 +90,8 @@
 		<HighlightTitle
 			tag="h1"
 			lines={[['Ngedit', 'video', 'cukup', 'ngobrol'], ['sama', 'Claude.']]}
-			stops={[3, 5, 0]}
-			interval={2200}
+			auto={false}
+			roll={{ at: 3, words: ['ngobrol', 'chat', 'curhat', 'ngetik'], every: 2200 }}
 			class="mt-5 text-[clamp(2.6rem,6.6vw,5rem)]"
 		/>
 		<div class="rise mt-8 flex flex-wrap items-center gap-3" style="--d:180ms">

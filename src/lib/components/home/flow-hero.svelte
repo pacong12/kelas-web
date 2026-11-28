@@ -25,8 +25,18 @@
 
 	type Pt = { x: number; y: number };
 	type Curve = { p0: Pt; p1: Pt; p2: Pt; p3: Pt; inflow: boolean; color: string };
-	type Particle = { c: number; u: number; v: number; off: number; size: number };
+	/** A curve ready to draw: a lookup table of points + unit normals, and its particles. */
+	type Stream = {
+		lut: Float32Array; // [x, y, nx, ny] × SAMPLES
+		inflow: boolean;
+		color: string; // '' = theme ink
+		u: Float32Array; // position along the curve (0–1)
+		v: Float32Array; // speed
+		off: Float32Array; // offset across the curve
+		big: Uint8Array; // 1 = 2px dot
+	};
 
+	const SAMPLES = 96;
 	const bez = (c: Curve, t: number): Pt => {
 		const m = 1 - t;
 		const a = m * m * m,
@@ -40,27 +50,45 @@
 	};
 	const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
+	/** Sample a curve once: positions and normals, so drawing needs no Bézier math per frame. */
+	function sample(c: Curve) {
+		const lut = new Float32Array(SAMPLES * 4);
+		for (let i = 0; i < SAMPLES; i++) {
+			const t = i / (SAMPLES - 1);
+			const p = bez(c, t);
+			const q = bez(c, Math.min(1, t + 0.01));
+			const r = t >= 0.99 ? bez(c, t - 0.01) : p;
+			const dx = t >= 0.99 ? p.x - r.x : q.x - p.x;
+			const dy = t >= 0.99 ? p.y - r.y : q.y - p.y;
+			const l = Math.hypot(dx, dy) || 1;
+			lut.set([p.x, p.y, -dy / l, dx / l], i * 4);
+		}
+		return lut;
+	}
+
 	onMount(() => {
-		const ctx = canvas.getContext('2d')!;
+		const ctx = canvas.getContext('2d', { alpha: true })!;
 		let W = 0,
 			H = 0,
 			R = 0,
 			cx = 0,
 			cy = 0;
-		let curves: Curve[] = [];
-		let parts: Particle[] = [];
-		let ink = '240,230,214';
+		let streams: Stream[] = [];
+		let perCurve = 0;
+		// How many particles per curve are drawn right now (lowered if frames get slow)
+		let active = 0;
+		let ink = 'rgb(240,230,214)';
 
 		const readColor = () => {
 			const m = getComputedStyle(canvas).color.match(/\d+(\.\d+)?/g);
-			if (m) ink = m.slice(0, 3).join(',');
+			if (m) ink = `rgb(${m.slice(0, 3).join(',')})`;
 		};
 
 		const layout = () => {
 			const r = wrap.getBoundingClientRect();
 			W = r.width;
 			H = r.height;
-			const dpr = Math.min(2, devicePixelRatio || 1);
+			const dpr = Math.min(1.5, devicePixelRatio || 1);
 			canvas.width = Math.round(W * dpr);
 			canvas.height = Math.round(H * dpr);
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -70,21 +98,14 @@
 			R = Math.min(H * 0.3, W * (narrow ? 0.2 : 0.13));
 			hub = { left: (cx / W) * 100, size: 2 * R };
 
-			curves = [];
+			const curves: Curve[] = [];
 			// Inflows: from the left edge into the left side of the circle
 			const ins = narrow ? [0.2, 0.5, 0.8] : [0.08, 0.3, 0.52, 0.78, 0.96];
 			ins.forEach((fy, i) => {
 				const ang = Math.PI + (i - (ins.length - 1) / 2) * 0.32;
 				const end = { x: cx + Math.cos(ang) * R, y: cy + Math.sin(ang) * R };
 				const start = { x: -10, y: H * fy };
-				curves.push({
-					p0: start,
-					p1: { x: (end.x - start.x) * 0.5, y: start.y },
-					p2: { x: end.x - R * 1.2, y: end.y },
-					p3: end,
-					inflow: true,
-					color: ''
-				});
+				curves.push({ p0: start, p1: { x: (end.x - start.x) * 0.5, y: start.y }, p2: { x: end.x - R * 1.2, y: end.y }, p3: end, inflow: true, color: '' });
 			});
 			// Outflows: from the right side of the circle to the labels
 			const endX = narrow ? W * 0.97 : W * 0.8;
@@ -100,22 +121,29 @@
 					p2: { x: end.x - (end.x - start.x) * 0.45, y: end.y },
 					p3: end,
 					inflow: false,
-					color: OUTPUTS[i].rgb
+					color: OUTPUTS[i].rgb ? `rgb(${OUTPUTS[i].rgb})` : ''
 				});
 			});
 
-			const perCurve = Math.round((narrow ? 110 : 170) * Math.min(1.2, W / 1200 + 0.4));
-			parts = [];
-			curves.forEach((_, c) => {
+			perCurve = Math.round((narrow ? 55 : 95) * Math.min(1.15, W / 1200 + 0.4));
+			active = perCurve;
+			streams = curves.map((c) => {
+				const st: Stream = {
+					lut: sample(c),
+					inflow: c.inflow,
+					color: c.color,
+					u: new Float32Array(perCurve),
+					v: new Float32Array(perCurve),
+					off: new Float32Array(perCurve),
+					big: new Uint8Array(perCurve)
+				};
 				for (let i = 0; i < perCurve; i++) {
-					parts.push({
-						c,
-						u: Math.random(),
-						v: 0.06 + Math.random() * 0.08,
-						off: gauss(),
-						size: Math.random() < 0.85 ? 1.2 : 2
-					});
+					st.u[i] = Math.random();
+					st.v[i] = 0.06 + Math.random() * 0.08;
+					st.off[i] = gauss();
+					st.big[i] = Math.random() < 0.15 ? 1 : 0;
 				}
+				return st;
 			});
 		};
 
@@ -123,37 +151,63 @@
 		let last = 0;
 		let visible = false;
 		const FRAME = 1000 / 60;
+		// Adaptive load: average frame time over ~1 s; drop particles if the device struggles
+		let slowAvg = FRAME;
+
+		/** Draw one stream's particles whose color matches `colored` (two passes = few fillStyle changes). */
+		const pass = (st: Stream, colored: boolean, step: number, move: boolean) => {
+			const lut = st.lut;
+			for (let i = 0; i < active; i++) {
+				if (move) {
+					let u = st.u[i] + st.v[i] * step;
+					if (u > 1) {
+						u -= 1;
+						st.off[i] = gauss();
+					}
+					st.u[i] = u;
+				}
+				const t = st.u[i];
+				const isColored = !!st.color && t > 0.25;
+				if (isColored !== colored) continue;
+				const f = t * (SAMPLES - 1);
+				const k = f | 0;
+				const j = (Math.min(k, SAMPLES - 2)) * 4;
+				const fr = f - k;
+				const x0 = lut[j] + (lut[j + 4] - lut[j]) * fr;
+				const y0 = lut[j + 1] + (lut[j + 5] - lut[j + 1]) * fr;
+				// Spread: wide and noisy far from the hub, tight close to it
+				const spread = st.inflow ? 26 * (1 - t) * Math.sqrt(1 - t) + 1.5 : 3 + 12 * t * t;
+				const o = st.off[i] * spread;
+				let a = st.inflow ? 0.25 + 0.6 * t : 0.85 - 0.45 * t;
+				if (st.inflow && t > 0.93) a *= (1 - t) / 0.07;
+				if (!st.inflow && t < 0.05) a *= t / 0.05;
+				ctx.globalAlpha = a;
+				const sz = st.big[i] ? 2 : 1.2;
+				ctx.fillRect(x0 + lut[j + 2] * o, y0 + lut[j + 3] * o, sz, sz);
+			}
+		};
 
 		const draw = (now: number) => {
 			raf = requestAnimationFrame(draw);
 			const dt = now - last;
 			if (dt < FRAME - 1.5) return;
 			last = now;
+			slowAvg = slowAvg * 0.95 + Math.min(dt, 100) * 0.05;
+			if (slowAvg > 26 && active > perCurve * 0.4) {
+				active = Math.floor(active * 0.8);
+				slowAvg = FRAME;
+			}
 			const step = Math.min(dt, 50) / 1000;
 			ctx.clearRect(0, 0, W, H);
-			for (const p of parts) {
-				const cv = curves[p.c];
-				p.u += p.v * step;
-				if (p.u > 1) {
-					p.u -= 1;
-					p.off = gauss();
+			for (const st of streams) {
+				ctx.fillStyle = ink;
+				pass(st, false, step, true);
+				if (st.color) {
+					ctx.fillStyle = st.color;
+					pass(st, true, step, false);
 				}
-				const t = p.u;
-				const pt = bez(cv, t);
-				// Spread: wide and noisy far from the hub, tight close to it
-				const spread = cv.inflow ? 26 * (1 - t) ** 1.6 + 1.5 : 3 + 12 * t * t;
-				const a = bez(cv, Math.min(1, t + 0.01));
-				const nx = -(a.y - pt.y),
-					ny = a.x - pt.x;
-				const nl = Math.hypot(nx, ny) || 1;
-				const x = pt.x + (nx / nl) * p.off * spread;
-				const y = pt.y + (ny / nl) * p.off * spread;
-				let alpha = cv.inflow ? 0.25 + 0.6 * t : 0.85 - 0.45 * t;
-				if (cv.inflow && t > 0.93) alpha *= (1 - t) / 0.07;
-				if (!cv.inflow && t < 0.05) alpha *= t / 0.05;
-				ctx.fillStyle = `rgba(${cv.color && t > 0.25 ? cv.color : ink},${alpha.toFixed(3)})`;
-				ctx.fillRect(x, y, p.size, p.size);
 			}
+			ctx.globalAlpha = 1;
 		};
 
 		const start = () => {

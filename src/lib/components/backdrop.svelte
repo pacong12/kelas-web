@@ -1,12 +1,12 @@
 <script lang="ts">
 	/**
 	 * Site-wide background, so no page sits on a flat color:
-	 *  1. soft glows in the logo colors, drifting slowly;
+	 *  1. soft glows in the logo colors (static: huge animated layers cost a lot of GPU fill);
 	 *  2. a hairline grid that fades out toward the edges;
 	 *  3. outlined Bauhaus shapes floating, with a little parallax while scrolling;
 	 *  4. a fine grain, so the colors read like printed paper.
-	 * Fixed behind everything, never interactive. Only transform/opacity animate (no blur filters);
-	 * the grain is a static tile rendered once.
+	 * Fixed behind everything, never interactive. Only the small outlined shapes animate
+	 * (transform); the grain is a static tile with no blend mode, so nothing full-screen repaints.
 	 */
 </script>
 
@@ -49,7 +49,6 @@
 		position: absolute;
 		border-radius: 50%;
 		opacity: var(--glow-a);
-		will-change: transform;
 	}
 	.g1 {
 		top: -25vmax;
@@ -57,7 +56,6 @@
 		width: 70vmax;
 		height: 70vmax;
 		background: radial-gradient(circle, rgb(30 63 143 / 0.55) 0%, rgb(30 63 143 / 0) 62%);
-		animation: drift1 26s ease-in-out infinite alternate;
 	}
 	.g2 {
 		top: 10vh;
@@ -65,7 +63,6 @@
 		width: 60vmax;
 		height: 60vmax;
 		background: radial-gradient(circle, rgb(215 43 31 / 0.32) 0%, rgb(215 43 31 / 0) 62%);
-		animation: drift2 32s ease-in-out infinite alternate;
 	}
 	.g3 {
 		bottom: -30vmax;
@@ -73,24 +70,7 @@
 		width: 65vmax;
 		height: 65vmax;
 		background: radial-gradient(circle, rgb(242 183 5 / 0.3) 0%, rgb(242 183 5 / 0) 62%);
-		animation: drift3 28s ease-in-out infinite alternate;
 	}
-	@keyframes drift1 {
-		to {
-			transform: translate(12vw, 10vh) scale(1.1);
-		}
-	}
-	@keyframes drift2 {
-		to {
-			transform: translate(-14vw, 16vh) scale(0.9);
-		}
-	}
-	@keyframes drift3 {
-		to {
-			transform: translate(10vw, -14vh) scale(1.15);
-		}
-	}
-
 	/* 2. Hairline grid, strongest at the top center */
 	.grid-lines {
 		position: absolute;
@@ -184,11 +164,10 @@
 	.grain {
 		position: absolute;
 		inset: 0;
-		opacity: 0.07;
+		opacity: 0.035;
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-		mix-blend-mode: overlay;
 	}
 	:global(.dark) .grain {
-		opacity: 0.1;
+		opacity: 0.05;
 	}
 </style>
