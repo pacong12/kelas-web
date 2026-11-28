@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import HubReel from '$lib/components/home/hub-reel.svelte';
 
 	/**
 	 * Hero visual: raw footage streams in from the left as particles, passes through the framix mark,
@@ -254,15 +255,11 @@
 		style="left:{hub.left}%; top:50%; width:{hub.size}px"
 		aria-hidden="true"
 	>
-		<svg class="orbit absolute inset-[-1px] size-[calc(100%+2px)]" viewBox="0 0 100 100">
+		<svg class="orbit absolute inset-[-1px] z-10 size-[calc(100%+2px)]" viewBox="0 0 100 100">
 			<circle cx="50" cy="50" r="49.5" fill="none" stroke="currentColor" stroke-width="0.4" stroke-dasharray="1 3" class="text-foreground/40" />
 		</svg>
-		<svg viewBox="0 0 100 100" class="mark w-[42%] rounded-[8%]">
-			<rect width="100" height="100" fill="#1E3F8F" />
-			<circle cx="28.5" cy="28.5" r="20.5" fill="#D72B1F" />
-			<path d="M100 51.5V100H51.5Z" fill="#F2B705" />
-			<path d="M48.2 0h3.6v100h-3.6zM0 48.2h100v3.6H0z" fill="#141414" />
-		</svg>
+		<!-- A tiny edited video plays inside the hub -->
+		<HubReel />
 	</div>
 
 	<span class="eyebrow absolute top-3 left-0 hidden sm:block" aria-hidden="true">video mentah</span>
@@ -295,17 +292,9 @@
 	.orbit {
 		animation: spin 40s linear infinite;
 	}
-	.mark {
-		animation: breathe 5s ease-in-out infinite;
-	}
 	@keyframes spin {
 		to {
 			transform: rotate(360deg);
-		}
-	}
-	@keyframes breathe {
-		50% {
-			transform: scale(1.06) rotate(-3deg);
 		}
 	}
 </style>
