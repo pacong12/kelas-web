@@ -12,8 +12,8 @@
 	 * `stops`: word indices (across all lines) to visit; by default the longest words.
 	 * `auto`: false = the highlighter only moves on hover.
 	 * `roll`: one word slot that sits in a permanent highlight box and flips (3D roll) through
-	 *   `words`; the box is as wide as the longest word so nothing reflows, and its color changes
-	 *   on every flip.
+	 *   `words`; the box resizes to each word (measured once, CSS width transition) and its color
+	 *   changes on every flip.
 	 */
 	let {
 		lines,
@@ -63,6 +63,8 @@
 	// Rolling slot: current and previous word (the previous one flips out)
 	let rollIdx = $state(0);
 	let rollPrev = $state(-1);
+	// Natural width of each rolling word, so the box can fit the current one
+	let rollWidths = $state<number[]>([]);
 
 	function light(i: number) {
 		if (i === active) return;
@@ -117,10 +119,17 @@
 			{@const c = HL[colorOf[wi] ?? 0]}
 			{#if roll && roll.at === wi}
 				{@const rc = HL[rollIdx % HL.length]}
-				<span class="roller relative inline-grid align-bottom" style="--d:{wi * 55}ms; --hl:{rc.bg}; --hl-fg:{rc.fg}">
+				{@const rwW = rollWidths[rollIdx]}
+				<span
+					class="roller relative inline-grid grid-cols-[100%] justify-items-center align-bottom"
+					style="--d:{wi * 55}ms; --hl:{rc.bg}; --hl-fg:{rc.fg}; {rwW ? `width:calc(${rwW}px + 0.2em)` : ''}"
+				>
 					{#each roll.words as rw, ri (ri)}
-						<span class="rw col-start-1 row-start-1 text-center" class:cur={ri === rollIdx} class:out={ri === rollPrev}
-							>{rw}</span
+						<span
+							class="rw col-start-1 row-start-1 whitespace-nowrap"
+							class:cur={ri === rollIdx}
+							class:out={ri === rollPrev}
+							bind:offsetWidth={rollWidths[ri]}>{rw}</span
 						>
 					{/each}
 				</span>{#if !w.last}{' '}{/if}
@@ -166,7 +175,9 @@
 		color: var(--hl-fg);
 		padding-inline: 0.1em;
 		perspective: 600px;
-		clip-path: inset(0.06em -0.1em 0 -0.1em round 0.14em);
+		/* Clip the roll vertically only: a longer word leaving may overhang the narrower box */
+		clip-path: inset(0.06em -2em 0 -2em);
+		transition: width 550ms cubic-bezier(0.65, 0, 0.35, 1);
 	}
 	.roller::before {
 		content: '';
