@@ -17,7 +17,7 @@
 </svelte:head>
 
 <!-- Transitions stay on: the theme toggle animates the switch itself (mode-toggle.svelte) -->
-<ModeWatcher disableTransitions={false} />
+<ModeWatcher disableTransitions={false} defaultMode="dark" />
 <Toaster richColors />
 
 {@render children()}

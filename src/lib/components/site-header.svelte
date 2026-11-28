@@ -18,10 +18,15 @@
 	}
 </script>
 
-<header class="bg-background/90 border-bh-edge dark:border-foreground/25 sticky top-0 z-20 border-b-2 backdrop-blur">
-	<div class="bh-stripe h-1" aria-hidden="true"></div>
-	<div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
+<header class="bg-background/75 border-border sticky top-0 z-20 border-b backdrop-blur-xl">
+	<div class="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
 		<BrandMark />
+
+		<nav aria-label="Menu utama" class="hidden items-center gap-7 text-sm md:flex">
+			{#each [{ href: '/#cara-kerja', label: 'Cara kerja' }, { href: '/#katalog', label: 'Kelas' }, { href: '/#faq', label: 'FAQ' }] as link (link.href)}
+				<a href={link.href} class="text-muted-foreground hover:text-foreground transition-colors">{link.label}</a>
+			{/each}
+		</nav>
 
 		<div class="ml-auto flex items-center gap-2">
 			<ModeToggle />
@@ -57,12 +62,11 @@
 					</DropdownMenu.Content>
 				</DropdownMenu.Root>
 			{:else}
-				<Button variant="ghost" size="sm" href="/#katalog" class="hidden sm:inline-flex">Katalog</Button>
-				<Button variant="ghost" size="sm" href="/login">Masuk</Button>
-				<Button size="sm" href="/register">Daftar</Button>
+				<Button variant="outline" href="/login">Masuk</Button>
+				<Button href="/register">Daftar</Button>
 			{/if}
 		</div>
 	</div>
 	<!-- Reading progress: grows with the page scroll (CSS scroll timeline) -->
-	<div class="scroll-progress bh-stripe absolute inset-x-0 -bottom-0.5 h-1" aria-hidden="true"></div>
+	<div class="scroll-progress bg-foreground/50 absolute inset-x-0 -bottom-px h-px" aria-hidden="true"></div>
 </header>

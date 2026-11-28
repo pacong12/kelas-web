@@ -64,7 +64,7 @@
 	<svg
 		bind:this={mark}
 		viewBox="0 0 100 100"
-		class="mark size-8! shrink-0"
+		class="mark size-7! shrink-0 rounded-[6px]"
 		style="--mx:{mx}; --my:{my}; rotate:{spins * 360}deg"
 		aria-hidden="true"
 	>
@@ -81,7 +81,7 @@
 			<span class="text-muted-foreground truncate text-xs">{subtitle}</span>
 		</span>
 	{:else}
-		<span class={cn('word font-display text-2xl font-bold tracking-tight', textClass)} aria-hidden="true">
+		<span class={cn('word font-display text-xl font-semibold tracking-[-0.04em]', textClass)} aria-hidden="true">
 			{#each LETTERS as ch, i (i)}<span style="--i:{i}">{ch}</span>{/each}
 		</span>
 	{/if}

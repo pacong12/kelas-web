@@ -1,27 +1,51 @@
 <script lang="ts">
-	import Logo from '$lib/components/logo.svelte';
+	import BrandMark from '$lib/components/brand-mark.svelte';
 
 	/** Footer for public pages seen by guests (signed-in visitors browse inside the sidebar shell). */
 	const year = new Date().getFullYear();
+
+	const COLUMNS = [
+		{
+			title: 'Belajar',
+			links: [
+				{ href: '/#katalog', label: 'Semua kelas' },
+				{ href: '/#cara-kerja', label: 'Cara kerja' },
+				{ href: '/#faq', label: 'FAQ' }
+			]
+		},
+		{
+			title: 'Akun',
+			links: [
+				{ href: '/login', label: 'Masuk' },
+				{ href: '/register', label: 'Daftar' },
+				{ href: '/forgot-password', label: 'Lupa password' }
+			]
+		}
+	];
 </script>
 
-<footer class="bg-bh-ink text-bh-paper mt-24 dark:bg-black">
-	<div class="bh-stripe h-2" aria-hidden="true"></div>
-	<div class="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 md:flex-row md:items-end md:justify-between">
-		<div class="flex flex-col gap-3">
-			<a href="/" class="flex items-center gap-3" aria-label="framix — beranda">
-				<Logo class="size-10" />
-				<span class="font-display text-3xl font-bold tracking-tight" aria-hidden="true">framix</span>
-			</a>
-			<p class="text-bh-paper/70 max-w-sm text-sm">Kelas ngedit video pakai AI. Dari video mentah sampai siap upload, cukup lewat chat.</p>
+<footer class="border-border border-t">
+	<div class="mx-auto grid max-w-6xl gap-12 px-4 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
+		<div class="flex flex-col gap-4">
+			<BrandMark />
+			<p class="max-w-xs text-lg font-semibold tracking-tight">Ngedit video, cukup lewat obrolan.</p>
+			<p class="text-muted-foreground max-w-xs text-sm leading-relaxed">
+				Kelas ngedit video pakai AI: dari video mentah sampai siap upload, tanpa CapCut dan tanpa coding.
+			</p>
 		</div>
-		<nav aria-label="Tautan footer" class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-			<a href="/#katalog" class="decoration-bh-yellow decoration-2 underline-offset-4 hover:underline">Katalog</a>
-			<a href="/login" class="decoration-bh-yellow decoration-2 underline-offset-4 hover:underline">Masuk</a>
-			<a href="/register" class="decoration-bh-yellow decoration-2 underline-offset-4 hover:underline">Daftar</a>
-		</nav>
+		{#each COLUMNS as col (col.title)}
+			<nav aria-label={col.title} class="flex flex-col gap-3">
+				<p class="eyebrow mb-1">{col.title}</p>
+				{#each col.links as link (link.href)}
+					<a href={link.href} class="text-muted-foreground hover:text-foreground w-fit text-sm transition-colors">{link.label}</a>
+				{/each}
+			</nav>
+		{/each}
 	</div>
-	<div class="border-bh-paper/15 border-t">
-		<p class="text-bh-paper/60 mx-auto max-w-6xl px-4 py-4 text-xs">© {year} framix</p>
+	<div class="border-border border-t">
+		<div class="text-muted-foreground mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-6 text-xs">
+			<span>© {year} framix</span>
+			<span>Nama alat dan logo pihak lain adalah milik pemiliknya masing-masing.</span>
+		</div>
 	</div>
 </footer>

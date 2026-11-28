@@ -51,7 +51,7 @@
 	aria-pressed={dark}
 	title={dark ? 'Mode terang' : 'Mode gelap'}
 	class={cn(
-		'border-foreground/60 hover:bg-accent focus-visible:ring-ring relative grid size-9 shrink-0 place-items-center overflow-hidden border-2 outline-none transition-[background-color,scale] focus-visible:ring-3 active:scale-90',
+		'border-foreground/15 hover:bg-foreground/5 hover:border-foreground/25 focus-visible:ring-ring relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border outline-none transition-[background-color,border-color,scale] focus-visible:ring-3 active:scale-90',
 		className
 	)}
 >

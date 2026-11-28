@@ -183,18 +183,18 @@
 
 <figure
 	bind:this={root}
-	class="bg-card border-bh-edge bh-shadow-lg w-full max-w-xl border-2 text-left text-sm dark:border-foreground/30"
+	class="bg-card border-border w-full max-w-xl overflow-hidden rounded-2xl border text-left text-sm shadow-[0_40px_120px_-60px_rgb(0_0_0/0.6)]"
 	aria-label="Animasi: logo framix tersusun, lalu prompt dikirim ke Claude, jeda video dibuang, caption per kata dan SFX ditambahkan, dan video dirender 60 fps."
 >
 	<!-- Window bar -->
-	<div class="border-bh-edge bg-bh-ink text-bh-paper relative z-20 flex items-center gap-2 border-b-2 px-3 py-2 dark:border-foreground/30">
+	<div class="border-border bg-muted/50 relative z-20 flex items-center gap-2 border-b px-4 py-2.5">
 		<span class="bg-bh-blue size-2.5" aria-hidden="true"></span>
 		<span class="bg-bh-red size-2.5 rounded-full" aria-hidden="true"></span>
 		<span class="bg-bh-yellow size-2.5 [clip-path:polygon(0_100%,100%_0,100%_100%)]" aria-hidden="true"></span>
-		<span class="ml-2 truncate font-mono text-xs opacity-80" aria-hidden="true">video-mentah.mp4</span>
+		<span class="text-muted-foreground ml-2 truncate font-mono text-xs" aria-hidden="true">video-mentah.mp4</span>
 		<span
 			aria-hidden="true"
-			class="ml-auto px-1.5 font-mono text-[10px] font-bold transition-colors duration-300 {done ? 'bg-bh-yellow text-bh-ink' : 'bg-white/10'}"
+			class="ml-auto rounded-full px-2 py-0.5 font-mono text-[10px] font-bold transition-colors duration-300 {done ? 'bg-foreground text-background' : 'bg-foreground/10'}"
 		>
 			{done ? 'SIAP UPLOAD' : cut ? 'MENGEDIT…' : showBrand ? 'MEMUAT…' : 'MENTAH'}
 		</span>
@@ -203,7 +203,7 @@
 			onclick={replay}
 			aria-label="Putar ulang animasi"
 			title="Putar ulang"
-			class="hover:bg-bh-paper hover:text-bh-ink focus-visible:ring-bh-yellow grid size-5 place-items-center outline-none transition-[background-color,rotate] duration-300 hover:-rotate-90 focus-visible:ring-2 active:scale-90"
+			class="text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring grid size-6 place-items-center rounded-full outline-none transition-[background-color,rotate,color] duration-300 hover:-rotate-90 focus-visible:ring-2 active:scale-90"
 		>
 			<RotateCcwIcon class="size-3" />
 		</button>
@@ -212,7 +212,7 @@
 			onclick={() => (paused = !paused)}
 			aria-label={paused ? 'Putar animasi' : 'Jeda animasi'}
 			title={paused ? 'Putar' : 'Jeda'}
-			class="hover:bg-bh-paper hover:text-bh-ink focus-visible:ring-bh-yellow grid size-5 place-items-center outline-none transition-colors focus-visible:ring-2 active:scale-90"
+			class="text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring grid size-6 place-items-center rounded-full outline-none transition-colors focus-visible:ring-2 active:scale-90"
 		>
 			{#if paused}<PlayIcon class="size-3" />{:else}<PauseIcon class="size-3" />{/if}
 		</button>
@@ -227,22 +227,22 @@
 					<div class="flex items-center gap-1.5 text-xs font-bold">
 						<SparklesIcon class="text-bh-red size-3.5" /> Claude
 					</div>
-					<div class="bg-bh-blue ml-4 min-h-9 self-end px-3 py-2 text-xs leading-relaxed text-white sm:text-[13px]">
-						{typed}{#if typing}<span class="caret ml-px inline-block h-3.5 w-0.5 translate-y-0.5 bg-white"></span>{/if}
+					<div class="bg-foreground text-background ml-4 min-h-9 self-end rounded-2xl rounded-br-md px-3.5 py-2 text-xs leading-relaxed sm:text-[13px]">
+						{typed}{#if typing}<span class="caret bg-background ml-px inline-block h-3.5 w-0.5 translate-y-0.5"></span>{/if}
 					</div>
 					{#if thinking}
-						<div class="bg-muted flex w-fit gap-1 px-3 py-2.5">
+						<div class="bg-muted flex w-fit gap-1 rounded-2xl rounded-bl-md px-3.5 py-2.5">
 							{#each [0, 1, 2] as i (i)}<span class="dot bg-foreground/60 size-1.5 rounded-full" style="animation-delay:{i * 120}ms"></span>{/each}
 						</div>
 					{:else if replied}
-						<div class="enter bg-muted mr-2 flex flex-col gap-1.5 px-3 py-2 text-xs sm:text-[13px]">
+						<div class="enter bg-muted mr-2 flex flex-col gap-1.5 rounded-2xl rounded-bl-md px-3.5 py-2.5 text-xs sm:text-[13px]">
 							<span>Siap, aku kerjain ya:</span>
 							<ul class="flex flex-col gap-1">
 								{#each STEPS as step, i (step)}
 									<li class="flex items-center gap-1.5 transition-opacity duration-300 {i < stepsDone ? 'opacity-100' : 'opacity-30'}">
 										<span
-											class="grid size-3.5 shrink-0 place-items-center transition-colors duration-300 {i < stepsDone
-												? 'bg-bh-ink text-bh-yellow dark:bg-bh-yellow dark:text-bh-ink'
+											class="grid size-3.5 shrink-0 place-items-center rounded-full transition-colors duration-300 {i < stepsDone
+												? 'bg-foreground text-background'
 												: 'border-foreground/40 border'}"
 										>
 											{#if i < stepsDone}<CheckIcon class="tick size-2.5" strokeWidth={4} />{/if}
@@ -256,7 +256,7 @@
 				</div>
 
 				<!-- Phone preview (9:16) -->
-				<div class="border-bh-ink bg-bh-blue relative aspect-[9/16] w-28 overflow-hidden border-[3px] sm:w-36">
+				<div class="border-foreground/15 bg-bh-blue relative aspect-[9/16] w-28 overflow-hidden rounded-xl border sm:w-36">
 					<div class="sun bg-bh-yellow absolute top-[8%] -right-6 size-16 rounded-full opacity-90"></div>
 					<div class="absolute inset-x-0 bottom-0 flex flex-col items-center">
 						<div class="head bg-bh-paper size-12 rounded-full sm:size-16" class:talk={cut && !done}></div>
@@ -284,7 +284,7 @@
 			</div>
 
 			<!-- Timeline -->
-			<div class="border-bh-edge flex flex-col gap-1.5 border-t-2 px-3 py-3 dark:border-foreground/30 sm:px-4">
+			<div class="border-border flex flex-col gap-1.5 border-t px-3 py-3 sm:px-4">
 				<div class="relative h-3">
 					{#if sfx}
 						{#each SFX_AT as x, i (x)}
@@ -295,7 +295,7 @@
 						{/each}
 					{/if}
 				</div>
-				<div class="relative flex h-9 gap-px overflow-hidden">
+				<div class="relative flex h-9 gap-px overflow-hidden rounded-md">
 					{#each CLIPS as clip, i (i)}
 						<div
 							class="clip h-full {clip.gap ? 'gap-hatch' : 'bg-bh-blue'}"
@@ -308,8 +308,8 @@
 						><span class="bg-bh-red absolute inset-y-0 left-0 w-0.5"></span></span
 					>
 				</div>
-				<div class="bg-muted h-1.5 overflow-hidden">
-					<div class="bg-bh-red h-full origin-left" style="transform:scaleX({render})"></div>
+				<div class="bg-foreground/10 h-1 overflow-hidden rounded-full">
+					<div class="bg-foreground h-full origin-left" style="transform:scaleX({render})"></div>
 				</div>
 				<div class="text-muted-foreground flex justify-between font-mono text-[10px]">
 					<span>{cut ? '00:41' : '00:58'}</span>

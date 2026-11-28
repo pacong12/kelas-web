@@ -7,89 +7,93 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-	/* framix brand (from the logo): Bauhaus primaries on warm paper */
+	/* framix brand colors: kept as accents (logo, course covers, product visuals) */
 	--bh-blue: #1e3f8f;
 	--bh-red: #d72b1f;
 	--bh-yellow: #f2b705;
-	--bh-ink: #141414;
+	--bh-ink: #141210;
 	--bh-paper: #f2e9dc;
 
-	--background: var(--bh-paper);
-	--foreground: var(--bh-ink);
-	--card: #fbf7f0;
-	--card-foreground: var(--bh-ink);
-	--popover: #fbf7f0;
-	--popover-foreground: var(--bh-ink);
-	--primary: var(--bh-blue);
-	--primary-foreground: #ffffff;
-	--secondary: var(--bh-yellow);
-	--secondary-foreground: var(--bh-ink);
-	--muted: #e7dccb;
-	--muted-foreground: #5b5348;
-	--accent: #eadfcd;
-	--accent-foreground: var(--bh-ink);
-	/* Darker than the logo red so red text on the light-red destructive button passes WCAG AA */
+	/* Light theme: warm paper, ink text, hairlines */
+	--background: #f4efe6;
+	--foreground: #15130f;
+	--card: #fbf8f2;
+	--card-foreground: #15130f;
+	--popover: #fbf8f2;
+	--popover-foreground: #15130f;
+	--primary: #15130f;
+	--primary-foreground: #f4efe6;
+	--secondary: #e9e2d6;
+	--secondary-foreground: #15130f;
+	--muted: #ebe4d8;
+	--muted-foreground: #6e675c;
+	--accent: #e7e0d3;
+	--accent-foreground: #15130f;
 	--destructive: #b3221a;
-	--border: color-mix(in oklab, var(--bh-ink) 22%, transparent);
-	--input: color-mix(in oklab, var(--bh-ink) 45%, transparent);
-	--ring: var(--bh-blue);
-	/* Hard offset shadow, the Bauhaus "print" look */
-	--bh-edge: var(--bh-ink);
+	--border: rgb(21 19 15 / 0.1);
+	--input: rgb(21 19 15 / 0.16);
+	--ring: rgb(21 19 15 / 0.35);
+	/* Legacy "edge" (was the hard Bauhaus outline) is now a hairline */
+	--bh-edge: var(--border);
+	/* Second, dimmed line of two-tone headings */
+	--dim: #a39b8e;
 	--chart-1: var(--bh-blue);
 	--chart-2: var(--bh-red);
 	--chart-3: var(--bh-yellow);
-	--chart-4: var(--bh-ink);
-	--chart-5: #8a7f70;
-	--radius: 0rem;
-	--sidebar: #ebe1d1;
-	--sidebar-foreground: var(--bh-ink);
-	--sidebar-primary: var(--bh-blue);
-	--sidebar-primary-foreground: #ffffff;
-	--sidebar-accent: #dfd2bd;
-	--sidebar-accent-foreground: var(--bh-ink);
-	--sidebar-border: color-mix(in oklab, var(--bh-ink) 22%, transparent);
-	--sidebar-ring: var(--bh-blue);
+	--chart-4: #15130f;
+	--chart-5: #8a8275;
+	--radius: 0.875rem;
+	--sidebar: #efe9df;
+	--sidebar-foreground: #15130f;
+	--sidebar-primary: #15130f;
+	--sidebar-primary-foreground: #f4efe6;
+	--sidebar-accent: #e5ddcf;
+	--sidebar-accent-foreground: #15130f;
+	--sidebar-border: rgb(21 19 15 / 0.1);
+	--sidebar-ring: rgb(21 19 15 / 0.35);
 }
 
 .dark {
-	--background: #17150f;
-	--foreground: var(--bh-paper);
-	--card: #211e17;
-	--card-foreground: var(--bh-paper);
-	--popover: #211e17;
-	--popover-foreground: var(--bh-paper);
-	/* The logo blue is too dark for text on a dark page: a lighter blue with ink text instead */
-	--primary: #7392e3;
-	--primary-foreground: var(--bh-ink);
-	--secondary: var(--bh-yellow);
-	--secondary-foreground: var(--bh-ink);
-	--muted: #2c2820;
-	--muted-foreground: #b3a893;
-	--accent: #2f2a21;
-	--accent-foreground: var(--bh-paper);
-	--destructive: #f0705f;
-	--border: color-mix(in oklab, var(--bh-paper) 18%, transparent);
-	--input: color-mix(in oklab, var(--bh-paper) 35%, transparent);
-	--ring: #7392e3;
-	--bh-edge: #000000;
+	/* Dark theme (default): near-black, warm cream text */
+	--background: #0c0b0a;
+	--foreground: #f0e6d6;
+	--card: #131210;
+	--card-foreground: #f0e6d6;
+	--popover: #171513;
+	--popover-foreground: #f0e6d6;
+	--primary: #f0e6d6;
+	--primary-foreground: #0c0b0a;
+	--secondary: #1c1a17;
+	--secondary-foreground: #f0e6d6;
+	--muted: #1a1815;
+	--muted-foreground: #8b8478;
+	--accent: #1f1c19;
+	--accent-foreground: #f0e6d6;
+	--destructive: #e5604f;
+	--border: rgb(240 230 214 / 0.1);
+	--input: rgb(240 230 214 / 0.15);
+	--ring: rgb(240 230 214 / 0.4);
+	--dim: #6b655c;
 	--chart-1: #7392e3;
-	--chart-2: #f0705f;
+	--chart-2: #e5604f;
 	--chart-3: var(--bh-yellow);
-	--chart-4: var(--bh-paper);
-	--chart-5: #8a7f70;
-	--sidebar: #1c1a14;
-	--sidebar-foreground: var(--bh-paper);
-	--sidebar-primary: #7392e3;
-	--sidebar-primary-foreground: var(--bh-ink);
-	--sidebar-accent: #2f2a21;
-	--sidebar-accent-foreground: var(--bh-paper);
-	--sidebar-border: color-mix(in oklab, var(--bh-paper) 18%, transparent);
-	--sidebar-ring: #7392e3;
+	--chart-4: #f0e6d6;
+	--chart-5: #6b655c;
+	--sidebar: #0f0e0c;
+	--sidebar-foreground: #f0e6d6;
+	--sidebar-primary: #f0e6d6;
+	--sidebar-primary-foreground: #0c0b0a;
+	--sidebar-accent: #1c1a17;
+	--sidebar-accent-foreground: #f0e6d6;
+	--sidebar-border: rgb(240 230 214 / 0.08);
+	--sidebar-ring: rgb(240 230 214 / 0.4);
 }
 
 @theme inline {
-	--font-sans: 'Inter Variable', sans-serif;
-	--font-display: 'Jost', 'Inter Variable', sans-serif;
+	--font-sans: 'Geist', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Geist', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono', ui-monospace, monospace;
+	--color-dim: var(--dim);
 	--color-bh-blue: var(--bh-blue);
 	--color-bh-red: var(--bh-red);
 	--color-bh-yellow: var(--bh-yellow);
@@ -151,6 +155,11 @@
 	h3,
 	[data-slot='card-title'] {
 		font-family: var(--font-display);
+		letter-spacing: -0.03em;
+	}
+	body {
+		-webkit-font-smoothing: antialiased;
+		font-feature-settings: 'ss01';
 	}
 }
 
@@ -172,14 +181,32 @@ html.theme-fading * {
 }
 
 /* ── Bauhaus helpers ── */
+/* Former hard "print" shadows, now soft and quiet */
 @utility bh-shadow {
-	box-shadow: 4px 4px 0 0 var(--bh-edge);
+	box-shadow: none;
 }
 @utility bh-shadow-sm {
-	box-shadow: 3px 3px 0 0 var(--bh-edge);
+	box-shadow: none;
 }
 @utility bh-shadow-lg {
-	box-shadow: 8px 8px 0 0 var(--bh-edge);
+	box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.45);
+}
+/* Display headline: big, tight, two-tone (wrap the second part in .dim) */
+@utility display {
+	font-family: var(--font-display);
+	font-weight: 600;
+	letter-spacing: -0.045em;
+	line-height: 0.95;
+}
+@utility eyebrow {
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--muted-foreground);
+}
+.dim {
+	color: var(--dim);
 }
 /* Tricolor rule: blue · red · yellow, as in the logo */
 @utility bh-stripe {
