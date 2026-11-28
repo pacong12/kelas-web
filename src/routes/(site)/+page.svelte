@@ -9,6 +9,7 @@
 	import EditorDemo from '$lib/components/home/editor-demo.svelte';
 	import FlowHero from '$lib/components/home/flow-hero.svelte';
 	import BigWordmark from '$lib/components/home/big-wordmark.svelte';
+	import HeroTitle from '$lib/components/home/hero-title.svelte';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import { api } from '$lib/api.js';
@@ -86,9 +87,7 @@
 	<!-- ── Hero ── -->
 	<section class="mx-auto max-w-6xl px-4 pt-14 md:pt-20">
 		<p class="rise eyebrow">Kelas ngedit pakai AI</p>
-		<h1 class="rise display mt-5 text-[clamp(2.6rem,6.6vw,5rem)]" style="--d:80ms">
-			Ngedit video cukup ngobrol<br /><span class="dim">sama Claude.</span>
-		</h1>
+		<div class="mt-5"><HeroTitle /></div>
 		<div class="rise mt-8 flex flex-wrap items-center gap-3" style="--d:180ms">
 			<Button size="lg" href="#katalog">Lihat kelasnya</Button>
 			{#if auth.user}
