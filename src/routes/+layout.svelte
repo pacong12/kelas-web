@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { ModeWatcher } from 'mode-watcher';
+	import { onNavigate } from '$app/navigation';
 	import favicon from '$lib/assets/favicon.svg';
 	import { Toaster } from '$lib/components/ui/sonner/index.js';
 	import { restoreSession } from '$lib/auth.svelte.js';
@@ -9,6 +10,19 @@
 	let { children }: LayoutProps = $props();
 
 	restoreSession();
+
+	// Smooth page changes (View Transitions API): only the element named `page` animates (app.css).
+	// Same-page updates (filters, query params) stay instant.
+	onNavigate((nav) => {
+		if (!document.startViewTransition) return;
+		if (nav.from?.url.pathname === nav.to?.url.pathname) return;
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await nav.complete;
+			});
+		});
+	});
 </script>
 
 <svelte:head>

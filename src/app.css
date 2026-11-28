@@ -218,6 +218,127 @@ html.theme-fading * {
 	);
 }
 
+/* ── App motion (member area & admin) ── */
+/* Page change: the content area slides/fades (root stays still; see onNavigate in +layout.svelte) */
+::view-transition-old(page) {
+	animation: page-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(page) {
+	animation: page-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* The theme toggle has its own circle reveal: keep the content still during it */
+html.theme-switch::view-transition-old(page),
+html.theme-switch::view-transition-new(page) {
+	animation: none;
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+/* Cards rise in when a page opens, a few at a time */
+.app-content [data-slot='card'] {
+	animation: card-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	transition:
+		border-color 250ms,
+		translate 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-content [data-slot='card']:hover {
+	border-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+.app-content :nth-child(2 of [data-slot='card']) {
+	animation-delay: 50ms;
+}
+.app-content :nth-child(3 of [data-slot='card']) {
+	animation-delay: 100ms;
+}
+.app-content :nth-child(4 of [data-slot='card']) {
+	animation-delay: 150ms;
+}
+.app-content :nth-child(n + 5 of [data-slot='card']) {
+	animation-delay: 200ms;
+}
+@keyframes card-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+/* Progress bars fill up instead of appearing full */
+[data-slot='progress-indicator'] {
+	transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+	animation: progress-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+@keyframes progress-in {
+	from {
+		transform: translateX(-100%);
+	}
+}
+/* Table rows appear in sequence */
+.app-content [data-slot='table-body'] > [data-slot='table-row'] {
+	animation: row-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(2) { animation-delay: 30ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(3) { animation-delay: 60ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(4) { animation-delay: 90ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(5) { animation-delay: 120ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(6) { animation-delay: 150ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(7) { animation-delay: 180ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(n + 8) { animation-delay: 210ms; }
+@keyframes row-in {
+	from {
+		opacity: 0;
+		transform: translateX(-6px);
+	}
+}
+/* Sidebar: icons nudge on hover, the active item gets a bar that grows in */
+[data-sidebar='menu-button'] {
+	position: relative;
+	transition:
+		background-color 200ms,
+		color 200ms;
+}
+[data-sidebar='menu-button'] > svg {
+	transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-sidebar='menu-button']:hover > svg {
+	transform: translateX(2px) scale(1.08);
+}
+[data-sidebar='menu-button'][data-active='true']::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 22%;
+	bottom: 22%;
+	width: 2px;
+	border-radius: 2px;
+	background: var(--sidebar-foreground);
+	animation: bar-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bar-in {
+	from {
+		transform: scaleY(0);
+	}
+}
+/* Bar charts grow from the baseline */
+.app-content [data-slot='chart'] rect {
+	transform-box: fill-box;
+	transform-origin: bottom;
+	animation: grow-up 800ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+@keyframes grow-up {
+	from {
+		transform: scaleY(0);
+	}
+}
+
 /* ── Scroll & pointer motion (see src/lib/motion.ts) ── */
 /* Reveal: rises in the first time it scrolls into view; --d staggers siblings */
 [data-reveal] {

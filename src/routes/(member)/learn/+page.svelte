@@ -61,14 +61,18 @@
 			<Empty.Content><Button href="/">Lihat katalog</Button></Empty.Content>
 		</Empty.Root>
 	{:else}
-		<h2 class="text-lg font-semibold tracking-tight">Kelas saya</h2>
+		<h2 class="text-xl font-semibold tracking-[-0.03em]">Kelas saya</h2>
 		<div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
 			{#each list as course (course.id)}
 				{@const started = course.completedCount > 0}
 				{@const finished = course.lessonCount > 0 && course.completedCount === course.lessonCount}
-				<Card.Root class="overflow-hidden pt-0">
+				<Card.Root class="group/course overflow-hidden pt-0 hover:-translate-y-1">
 					<a href="/learn/{course.slug}" tabindex="-1" aria-hidden="true">
-						<CourseCover title={course.title} coverUrl={course.coverUrl} />
+						<CourseCover
+							title={course.title}
+							coverUrl={course.coverUrl}
+							class="*:transition-transform *:duration-700 *:ease-[cubic-bezier(.22,1,.36,1)] group-hover/course:*:scale-[1.04]"
+						/>
 					</a>
 					<Card.Header>
 						<Card.Title class="line-clamp-2 leading-snug">
