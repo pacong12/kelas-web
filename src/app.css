@@ -37,6 +37,8 @@
 	--bh-edge: var(--border);
 	/* Second, dimmed line of two-tone headings */
 	--dim: #a39b8e;
+	/* Hot accent for small labels (eyebrows, "continue here") */
+	--hot: #c8321f;
 	--chart-1: var(--bh-blue);
 	--chart-2: var(--bh-red);
 	--chart-3: var(--bh-yellow);
@@ -74,6 +76,7 @@
 	--input: rgb(240 230 214 / 0.15);
 	--ring: rgb(240 230 214 / 0.4);
 	--dim: #6b655c;
+	--hot: #ef6a55;
 	--chart-1: #7392e3;
 	--chart-2: #e5604f;
 	--chart-3: var(--bh-yellow);
@@ -94,6 +97,7 @@
 	--font-display: 'Geist', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'Geist Mono', ui-monospace, monospace;
 	--color-dim: var(--dim);
+	--color-hot: var(--hot);
 	--color-bh-blue: var(--bh-blue);
 	--color-bh-red: var(--bh-red);
 	--color-bh-yellow: var(--bh-yellow);
