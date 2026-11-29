@@ -52,7 +52,7 @@
 	<Card.Content>
 		{#if enrollments.length === 0}
 			<p class="text-muted-foreground text-sm">
-				Belum ada akses kelas. <Button variant="link" class="h-auto p-0" href="/">Lihat katalog</Button>
+				Belum ada akses kelas. <Button variant="link" class="h-auto p-0" href="/courses">Lihat katalog</Button>
 			</p>
 		{:else}
 			<Item.Group class="gap-3">

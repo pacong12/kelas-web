@@ -8,7 +8,7 @@
 		{
 			title: 'Belajar',
 			links: [
-				{ href: '/#katalog', label: 'Semua kelas' },
+				{ href: '/courses', label: 'Semua kelas' },
 				{ href: '/#cara-kerja', label: 'Cara kerja' },
 				{ href: '/#faq', label: 'FAQ' }
 			]

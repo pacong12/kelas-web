@@ -44,7 +44,7 @@
 						<Empty.Title>Belum ada pembelian</Empty.Title>
 						<Empty.Description>Kelas yang kamu beli akan muncul di sini.</Empty.Description>
 					</Empty.Header>
-					<Empty.Content><Button href="/">Lihat katalog</Button></Empty.Content>
+					<Empty.Content><Button href="/courses">Lihat katalog</Button></Empty.Content>
 				</Empty.Root>
 			{:else}
 				<!-- Phones: stacked list (a 4-column table doesn't fit 390px) -->

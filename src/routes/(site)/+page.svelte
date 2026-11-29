@@ -10,7 +10,7 @@
 	import FlowHero from '$lib/components/home/flow-hero.svelte';
 	import BigWordmark from '$lib/components/home/big-wordmark.svelte';
 	import HighlightTitle from '$lib/components/highlight-title.svelte';
-	import CourseCover from '$lib/components/learn/course-cover.svelte';
+	import CourseCard from '$lib/components/catalog/course-card.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
@@ -255,52 +255,13 @@
 					</Empty.Root>
 				{:else}
 					<div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-						{#each items as item, i (item.slug)}
-							{@const mine = owned(item.slug)}
-							<article
-								use:reveal
-								style="--d:{i * 90}ms"
-								class="group bg-card border-border hover:border-foreground/20 relative flex flex-col overflow-hidden rounded-2xl border transition-colors"
-							>
-								<div class="border-border overflow-hidden border-b">
-									<CourseCover
-										title={item.title}
-										coverUrl={item.coverUrl}
-										class="*:transition-transform *:duration-700 *:ease-[cubic-bezier(.22,1,.36,1)] group-hover:*:scale-[1.04]"
-									/>
-								</div>
-								<div class="flex flex-1 flex-col gap-3 p-6">
-									<p class="text-muted-foreground font-mono text-xs">
-										{item.moduleCount} modul · {item.lessonCount} video{#if item.totalDurationSec}&nbsp;· {duration(item.totalDurationSec)}{/if}
-									</p>
-									<h3 class="text-xl leading-snug font-semibold">
-										<a href="/courses/{item.slug}" class="after:absolute after:inset-0">{item.title}</a>
-									</h3>
-									{#if item.description}<p class="text-muted-foreground line-clamp-2 text-sm leading-relaxed">{item.description}</p>{/if}
-									<div class="mt-auto flex items-end justify-between gap-3 pt-4">
-										{#if mine}
-											<span class="text-sm font-medium">Sudah kamu miliki</span>
-										{:else if item.startingPrice !== null}
-											<div>
-												<p class="text-muted-foreground text-xs">Mulai</p>
-												<p class="flex items-baseline gap-2">
-													<span class="text-2xl font-semibold tracking-tight">{rupiah(item.startingPrice)}</span>
-													{#if item.compareAtPrice && item.compareAtPrice > item.startingPrice}
-														<span class="text-muted-foreground text-sm line-through">{rupiah(item.compareAtPrice)}</span>
-													{/if}
-												</p>
-											</div>
-										{/if}
-										<span
-											class="border-foreground/15 group-hover:bg-primary group-hover:text-primary-foreground grid size-10 shrink-0 place-items-center rounded-full border transition-[background-color,color,border-color]"
-											aria-hidden="true"
-										>
-											<ArrowRightIcon class="size-4 transition-transform duration-300 group-hover:-rotate-45" />
-										</span>
-									</div>
-								</div>
-							</article>
-						{/each}
+						{#each items.slice(0, 3) as item, i (item.slug)}<CourseCard {item} index={i} />{/each}
+					</div>
+					<div class="mt-10 flex justify-center">
+						<Button size="lg" variant="outline" href="/courses" class="group/all">
+							Lihat semua kelas{#if items.length > 3}&nbsp;({items.length}){/if}
+							<ArrowRightIcon class="transition-transform group-hover/all:translate-x-1" />
+						</Button>
 					</div>
 				{/if}
 			{:catch err}

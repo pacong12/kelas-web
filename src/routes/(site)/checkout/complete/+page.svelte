@@ -71,7 +71,7 @@
 					<Empty.Description>Periksa tautan dari halaman pembayaran, atau lihat riwayat pembelian.</Empty.Description>
 				</Empty.Header>
 				<Empty.Content>
-					<Button href={auth.user ? '/account/orders' : '/'}>{auth.user ? 'Riwayat pembelian' : 'Ke katalog'}</Button>
+					<Button href={auth.user ? '/account/orders' : '/courses'}>{auth.user ? 'Riwayat pembelian' : 'Ke katalog'}</Button>
 				</Empty.Content>
 			</Empty.Root>
 		{:else if error}
@@ -147,7 +147,7 @@
 						<br /><span class="text-xs">Order {orderNo}</span>
 					</Empty.Description>
 				</Empty.Header>
-				<Empty.Content><Button href="/">Ke katalog</Button></Empty.Content>
+				<Empty.Content><Button href="/courses">Ke katalog</Button></Empty.Content>
 			</Empty.Root>
 		{/if}
 	</div>

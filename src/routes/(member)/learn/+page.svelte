@@ -58,7 +58,7 @@
 				<Empty.Title>Belum ada kelas</Empty.Title>
 				<Empty.Description>Kelas yang kamu beli akan muncul di sini.</Empty.Description>
 			</Empty.Header>
-			<Empty.Content><Button href="/">Lihat katalog</Button></Empty.Content>
+			<Empty.Content><Button href="/courses">Lihat katalog</Button></Empty.Content>
 		</Empty.Root>
 	{:else}
 		<h2 class="text-xl font-semibold tracking-[-0.03em]">Kelas saya</h2>

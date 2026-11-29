@@ -1,0 +1,204 @@
+<script lang="ts">
+	import LibraryIcon from '@lucide/svelte/icons/library';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import SearchXIcon from '@lucide/svelte/icons/search-x';
+	import LayersIcon from '@lucide/svelte/icons/layers';
+	import LockOpenIcon from '@lucide/svelte/icons/lock-open';
+	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { Button } from '$lib/components/ui/button/index.js';
+	import * as Empty from '$lib/components/ui/empty/index.js';
+	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
+	import CourseCard from '$lib/components/catalog/course-card.svelte';
+	import OtherProducts from '$lib/components/catalog/other-products.svelte';
+	import HighlightTitle from '$lib/components/highlight-title.svelte';
+	import ErrorAlert from '$lib/components/error-alert.svelte';
+	import { api } from '$lib/api.js';
+	import { auth } from '$lib/auth.svelte.js';
+	import { reveal } from '$lib/motion.js';
+	import { OTHER_PRODUCTS } from '$lib/other-products.js';
+	import type { CatalogItem } from '$lib/types.js';
+
+	/**
+	 * The catalog: every class with its plans (each plan unlocks more modules), a search and a sort
+	 * kept in the URL (?q=&urut=) so a filtered link can be shared, how plans work, then other products.
+	 */
+	const SORTS = [
+		{ id: 'pilihan', label: 'Pilihan kami' },
+		{ id: 'termurah', label: 'Termurah' },
+		{ id: 'terlengkap', label: 'Materi terbanyak' }
+	] as const;
+	type SortId = (typeof SORTS)[number]['id'];
+
+	let items = $state<CatalogItem[] | null>(null);
+	let error = $state<unknown>(null);
+	api<CatalogItem[]>('/catalog', { auth: false }).then(
+		(r) => (items = r),
+		(e) => (error = e)
+	);
+
+	let q = $state(page.url.searchParams.get('q') ?? '');
+	let sort = $state<SortId>((SORTS.find((s) => s.id === page.url.searchParams.get('urut'))?.id ?? 'pilihan') as SortId);
+	let mineOnly = $state(false);
+
+	// Keep the filters in the URL without adding history entries
+	$effect(() => {
+		const url = new URL(page.url.href);
+		q.trim() ? url.searchParams.set('q', q.trim()) : url.searchParams.delete('q');
+		sort !== 'pilihan' ? url.searchParams.set('urut', sort) : url.searchParams.delete('urut');
+		if (url.search !== page.url.search) replaceState(url, page.state);
+	});
+
+	const owns = (slug: string) => auth.user?.enrollments.some((e) => e.product.slug === slug) ?? false;
+
+	const shown = $derived.by(() => {
+		if (!items) return [];
+		const needle = q.trim().toLowerCase();
+		const list = items.filter(
+			(c) => (!needle || `${c.title} ${c.description ?? ''}`.toLowerCase().includes(needle)) && (!mineOnly || owns(c.slug))
+		);
+		if (sort === 'termurah') list.sort((a, b) => (a.startingPrice ?? Infinity) - (b.startingPrice ?? Infinity));
+		if (sort === 'terlengkap') list.sort((a, b) => b.lessonCount - a.lessonCount);
+		return list;
+	});
+
+	const totals = $derived({
+		classes: items?.length ?? 0,
+		modules: items?.reduce((t, c) => t + c.moduleCount, 0) ?? 0,
+		lessons: items?.reduce((t, c) => t + c.lessonCount, 0) ?? 0
+	});
+
+	const HOW = [
+		{ icon: LayersIcon, title: 'Satu kelas, banyak modul', body: 'Tiap kelas dibagi per modul, dari dasar sampai teknik lanjutan.' },
+		{ icon: LockOpenIcon, title: 'Paket membuka modul', body: 'Paket lebih tinggi membuka lebih banyak modul. Yang belum terbuka tetap kelihatan, tapi terkunci.' },
+		{ icon: ArrowUpIcon, title: 'Upgrade bayar selisih', body: 'Sudah punya paket dasar? Naik paket cukup bayar selisih harganya, progres tetap tersimpan.' }
+	];
+</script>
+
+<svelte:head>
+	<title>Semua kelas · framix</title>
+	<meta name="description" content="Kelas ngedit video dengan AI dari framix. Pilih paket sesuai kebutuhan, upgrade kapan saja cukup bayar selisih." />
+</svelte:head>
+
+<div class="mx-auto w-full max-w-6xl px-4 pt-14 pb-24 md:pt-20">
+	<!-- ── Header ── -->
+	<header class="grid items-end gap-8 md:grid-cols-[1.4fr_1fr]">
+		<div>
+			<p class="eyebrow">Katalog</p>
+			<HighlightTitle
+				tag="h1"
+				lines={[['Semua', 'kelas', 'framix.'], ['Pilih', 'paketnya.']]}
+				stops={[1, 4]}
+				class="mt-5 text-[clamp(2.6rem,6vw,4.75rem)]"
+			/>
+		</div>
+		<dl class="border-border grid grid-cols-3 border-y md:border-y-0 md:border-l" aria-label="Isi katalog">
+			{#each [{ v: totals.classes, l: 'Kelas' }, { v: totals.modules, l: 'Modul' }, { v: totals.lessons, l: 'Video' }] as s, i (s.l)}
+				<div class="flex flex-col gap-1 py-5 {i > 0 ? 'border-border border-l' : ''} pl-5">
+					<dd class="display text-3xl tabular-nums">{items ? s.v : '–'}</dd>
+					<dt class="text-muted-foreground text-xs">{s.l}</dt>
+				</div>
+			{/each}
+		</dl>
+	</header>
+
+	<!-- ── Filters ── -->
+	<div class="border-border mt-12 flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
+		<label class="border-border focus-within:border-foreground/40 flex h-11 items-center gap-2 rounded-full border px-4 transition-colors sm:w-80">
+			<SearchIcon class="text-muted-foreground size-4 shrink-0" />
+			<span class="sr-only">Cari kelas</span>
+			<input bind:value={q} type="search" placeholder="Cari kelas…" class="placeholder:text-muted-foreground h-full w-full bg-transparent text-sm outline-none" />
+		</label>
+		<div class="flex flex-wrap gap-2" role="group" aria-label="Urutkan">
+			{#each SORTS as s (s.id)}
+				<button
+					type="button"
+					aria-pressed={sort === s.id}
+					onclick={() => (sort = s.id)}
+					class="border-border hover:border-foreground/30 aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:border-foreground h-9 rounded-full border px-4 text-sm transition-colors active:scale-95"
+				>
+					{s.label}
+				</button>
+			{/each}
+			{#if auth.user?.enrollments.length}
+				<button
+					type="button"
+					aria-pressed={mineOnly}
+					onclick={() => (mineOnly = !mineOnly)}
+					class="border-border hover:border-foreground/30 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:border-primary h-9 rounded-full border px-4 text-sm transition-colors active:scale-95"
+				>
+					Punyaku
+				</button>
+			{/if}
+		</div>
+	</div>
+
+	<!-- ── Classes ── -->
+	<section class="mt-8" aria-label="Daftar kelas">
+		{#if error}
+			<ErrorAlert {error} />
+		{:else if !items}
+			<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{#each [1, 2, 3] as i (i)}<Skeleton class="h-[28rem] rounded-2xl" />{/each}
+			</div>
+		{:else if items.length === 0}
+			<Empty.Root class="border-border rounded-2xl border border-dashed">
+				<Empty.Header>
+					<Empty.Media variant="icon"><LibraryIcon /></Empty.Media>
+					<Empty.Title>Belum ada kelas</Empty.Title>
+					<Empty.Description>Kelas baru akan segera hadir.</Empty.Description>
+				</Empty.Header>
+			</Empty.Root>
+		{:else if shown.length === 0}
+			<Empty.Root class="border-border rounded-2xl border border-dashed">
+				<Empty.Header>
+					<Empty.Media variant="icon"><SearchXIcon /></Empty.Media>
+					<Empty.Title>Tidak ada yang cocok</Empty.Title>
+					<Empty.Description>Coba kata kunci lain.</Empty.Description>
+				</Empty.Header>
+				<Empty.Content>
+					<Button variant="outline" onclick={() => ((q = ''), (mineOnly = false))}>Hapus filter</Button>
+				</Empty.Content>
+			</Empty.Root>
+		{:else if shown.length === 1}
+			<!-- A single class gets a wide card instead of a lonely grid cell -->
+			<CourseCard item={shown[0]} wide />
+		{:else}
+			<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{#each shown as item, i (item.slug)}<CourseCard {item} index={i} />{/each}
+			</div>
+		{/if}
+	</section>
+
+	<!-- ── How plans work ── -->
+	<section class="mt-24" aria-labelledby="cara-paket">
+		<h2 id="cara-paket" class="sr-only">Cara kerja paket</h2>
+		<ol class="border-border grid border-y md:grid-cols-3">
+			{#each HOW as h, i (h.title)}
+				<li use:reveal style="--d:{i * 90}ms" class="flex gap-4 py-8 md:px-8 {i > 0 ? 'border-border border-t md:border-t-0 md:border-l' : 'md:pl-0'}">
+					<span class="text-hot font-mono text-xs">{String(i + 1).padStart(2, '0')}</span>
+					<div class="flex flex-col gap-2">
+						<h3 class="flex items-center gap-2 font-semibold"><h.icon class="text-dim size-4" />{h.title}</h3>
+						<p class="text-muted-foreground text-sm leading-relaxed">{h.body}</p>
+					</div>
+				</li>
+			{/each}
+		</ol>
+	</section>
+
+	<!-- ── Other products ── -->
+	{#if OTHER_PRODUCTS.length}
+		<section class="mt-24" aria-labelledby="produk-lain">
+			<div use:reveal class="flex flex-wrap items-end justify-between gap-4">
+				<div>
+					<p class="eyebrow">Produk lain</p>
+					<h2 id="produk-lain" class="display mt-4 text-[clamp(2rem,4.5vw,3.25rem)]">
+						Pelengkap ngedit<br /><span class="dim">biar makin ngebut.</span>
+					</h2>
+				</div>
+			</div>
+			<div class="mt-10"><OtherProducts /></div>
+		</section>
+	{/if}
+</div>

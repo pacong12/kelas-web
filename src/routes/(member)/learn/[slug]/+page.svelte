@@ -65,7 +65,7 @@
 			<Empty.Title>{(error as ApiError).status === 404 ? 'Kelas tidak ditemukan' : 'Kamu belum punya akses ke kelas ini'}</Empty.Title>
 			<Empty.Description>{(error as ApiError).message}</Empty.Description>
 		</Empty.Header>
-		<Empty.Content><Button href="/">Lihat katalog</Button></Empty.Content>
+		<Empty.Content><Button href="/courses">Lihat katalog</Button></Empty.Content>
 	</Empty.Root>
 {:else if error}
 	<ErrorAlert {error} />

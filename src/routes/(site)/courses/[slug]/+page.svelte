@@ -3,6 +3,7 @@
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import CirclePlayIcon from '@lucide/svelte/icons/circle-play';
+	import LockIcon from '@lucide/svelte/icons/lock';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import SearchXIcon from '@lucide/svelte/icons/search-x';
 	import { page } from '$app/state';
@@ -39,7 +40,11 @@
 	});
 
 	/** The signed-in member's current tier in this class (0 = not owned). */
-	const ownedTier = $derived(auth.user?.enrollments.find((e) => e.product.slug === slug)?.tier ?? 0);
+	const owned = $derived(auth.user?.enrollments.find((e) => e.product.slug === slug));
+	const ownedTier = $derived(owned?.tier ?? 0);
+	/** Price of the plan the member owns: an upgrade only costs the difference */
+	const ownedPrice = $derived(course?.plans.find((p) => p.code === owned?.planCode)?.price ?? 0);
+	const PLAN_TONES = ['var(--primary)', 'var(--hot)', 'var(--bh-yellow)'];
 
 	const lessonsFor = (tier: number) =>
 		course?.curriculum.flatMap((m) => m.lessons.filter((l) => Math.max(m.minTier, l.minTier) <= tier)) ?? [];
@@ -66,7 +71,7 @@
 <svelte:head><title>{course?.title ?? 'Kelas'} · framix</title></svelte:head>
 
 <div class="mx-auto w-full max-w-6xl overflow-x-clip px-4 pt-8 pb-24">
-	<Button variant="ghost" size="sm" href="/#katalog" class="group/back -ml-3">
+	<Button variant="ghost" size="sm" href="/courses" class="group/back -ml-3">
 		<ArrowLeftIcon class="transition-transform group-hover/back:-translate-x-1" /> Semua kelas
 	</Button>
 
@@ -77,7 +82,7 @@
 				<Empty.Title>Kelas tidak ditemukan</Empty.Title>
 				<Empty.Description>Kelas ini mungkin sudah tidak dijual.</Empty.Description>
 			</Empty.Header>
-			<Empty.Content><Button href="/">Lihat katalog</Button></Empty.Content>
+			<Empty.Content><Button href="/courses">Lihat katalog</Button></Empty.Content>
 		</Empty.Root>
 	{:else if error}
 		<div class="mt-10"><ErrorAlert {error} /></div>
@@ -171,15 +176,29 @@
 										<p class="text-lg font-semibold">{plan.name}</p>
 										{#if top}<Badge variant="outline" class="border-foreground/20">Terlengkap</Badge>{/if}
 									</div>
-									<p class="flex items-baseline gap-2">
-										<span
-											class="text-4xl font-semibold tracking-tight tabular-nums"
-											use:countUp={{ value: plan.price, format: countRupiah, delay: 200 + i * 110 }}
-										></span>
-										{#if course.compareAtPrice && course.compareAtPrice > plan.price}
-											<span class="text-muted-foreground text-sm line-through">{rupiah(course.compareAtPrice)}</span>
-										{/if}
-									</p>
+									{#if ownedTier > 0 && plan.tier > ownedTier}
+										<!-- Upgrade: pay only the difference -->
+										<div class="flex flex-col gap-1">
+											<p class="flex items-baseline gap-2">
+												<span
+													class="text-4xl font-semibold tracking-tight tabular-nums"
+													use:countUp={{ value: plan.price - ownedPrice, format: (n) => '+' + countRupiah(n), delay: 200 + i * 110 }}
+												></span>
+												<span class="text-muted-foreground text-sm line-through">{rupiah(plan.price)}</span>
+											</p>
+											<p class="text-hot text-xs font-medium">Upgrade, bayar selisihnya saja</p>
+										</div>
+									{:else}
+										<p class="flex items-baseline gap-2">
+											<span
+												class="text-4xl font-semibold tracking-tight tabular-nums"
+												use:countUp={{ value: plan.price, format: countRupiah, delay: 200 + i * 110 }}
+											></span>
+											{#if course.compareAtPrice && course.compareAtPrice > plan.price}
+												<span class="text-muted-foreground text-sm line-through">{rupiah(course.compareAtPrice)}</span>
+											{/if}
+										</p>
+									{/if}
 									<ul class="border-border flex flex-1 flex-col gap-3 border-t pt-6 text-sm">
 										{#if course.lessonCount > 0}
 											{@const secs = included.reduce((t, l) => t + (l.durationSec ?? 0), 0)}
@@ -212,6 +231,46 @@
 						</div>
 					{/each}
 				</div>
+
+				<!-- Which modules each plan unlocks -->
+				{#if course.plans.length > 1 && course.curriculum.length}
+					<div use:reveal class="border-border mt-16 overflow-x-auto rounded-2xl border">
+						<table class="compare w-full min-w-[32rem] text-sm">
+							<caption class="sr-only">Modul yang terbuka di tiap paket</caption>
+							<thead>
+								<tr class="border-border border-b">
+									<th scope="col" class="p-5 text-left font-semibold">Modul</th>
+									{#each course.plans as plan, pi (plan.code)}
+										<th scope="col" class="w-36 p-5 text-center font-semibold" style="--t:{PLAN_TONES[pi % PLAN_TONES.length]}">
+											<span class="tone-bar"></span>{plan.name}
+										</th>
+									{/each}
+								</tr>
+							</thead>
+							<tbody>
+								{#each course.curriculum as mod, mi (mi)}
+									<tr class="border-border hover:bg-foreground/[0.03] border-b transition-colors last:border-b-0">
+										<th scope="row" class="p-5 text-left font-normal">
+											<span class="text-muted-foreground mr-3 font-mono text-xs">{String(mi + 1).padStart(2, '0')}</span>
+											<span class="font-medium">{mod.title}</span>
+											<span class="text-muted-foreground ml-1 text-xs">· {mod.lessons.length} pelajaran</span>
+										</th>
+										{#each course.plans as plan, pi (plan.code)}
+											{@const open = plan.tier >= mod.minTier}
+											<td class="p-5 text-center" style="--t:{PLAN_TONES[pi % PLAN_TONES.length]}">
+												{#if open}
+													<span class="yes" title="Termasuk"><CheckIcon class="size-3.5" strokeWidth={3} /><span class="sr-only">Termasuk</span></span>
+												{:else}
+													<span class="no" title="Terkunci"><LockIcon class="size-3.5" /><span class="sr-only">Terkunci</span></span>
+												{/if}
+											</td>
+										{/each}
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
 			</section>
 		{/if}
 
@@ -309,6 +368,34 @@
 		translate: -50% -50%;
 		background: conic-gradient(from 0deg, transparent 0 70%, var(--foreground) 85%, transparent 100%);
 		animation: spin 5s linear infinite;
+	}
+	/* Plan comparison */
+	.tone-bar {
+		display: block;
+		width: 1.5rem;
+		height: 3px;
+		margin: 0 auto 0.6rem;
+		border-radius: 999px;
+		background: var(--t);
+	}
+	.compare .yes,
+	.compare .no {
+		display: inline-grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 999px;
+	}
+	.compare .yes {
+		background: color-mix(in oklab, var(--t) 16%, transparent);
+		color: color-mix(in oklab, var(--t) 75%, black);
+	}
+	:global(.dark) .compare .yes {
+		background: color-mix(in oklab, var(--t) 28%, transparent);
+		color: color-mix(in oklab, var(--t) 60%, white);
+	}
+	.compare .no {
+		color: color-mix(in oklab, var(--foreground) 30%, transparent);
 	}
 	/* Check marks pop in one after another when the plan card is revealed */
 	.tick {

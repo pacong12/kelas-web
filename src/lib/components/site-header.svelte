@@ -5,6 +5,7 @@
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import UserIcon from '@lucide/svelte/icons/user';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
@@ -23,8 +24,14 @@
 		<BrandMark />
 
 		<nav aria-label="Menu utama" class="hidden items-center gap-7 text-sm md:flex">
-			{#each [{ href: '/#cara-kerja', label: 'Cara kerja' }, { href: '/#katalog', label: 'Kelas' }, { href: '/#faq', label: 'FAQ' }] as link (link.href)}
-				<a href={link.href} class="text-muted-foreground hover:text-foreground transition-colors">{link.label}</a>
+			{#each [{ href: '/#cara-kerja', label: 'Cara kerja' }, { href: '/courses', label: 'Kelas' }, { href: '/#faq', label: 'FAQ' }] as link (link.href)}
+				{@const current = link.href === '/courses' && page.url.pathname.startsWith('/courses')}
+				<a
+					href={link.href}
+					aria-current={current ? 'page' : undefined}
+					class="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground relative transition-colors aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-1.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-[var(--hot)]"
+					>{link.label}</a
+				>
 			{/each}
 		</nav>
 
