@@ -1,5 +1,31 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { inview } from '$lib/inview.js';
+
+	let root: HTMLDivElement;
+	let vidA: HTMLVideoElement;
+	let vidC: HTMLVideoElement;
+
+	// The footage only plays while the hub is on screen (and the tab is visible)
+	onMount(() => {
+		let visible = false;
+		const sync = () => {
+			for (const v of [vidA, vidC]) {
+				if (visible && !document.hidden) v.play().catch(() => {});
+				else v.pause();
+			}
+		};
+		const io = new IntersectionObserver(([e]) => {
+			visible = e.isIntersecting;
+			sync();
+		});
+		io.observe(root);
+		document.addEventListener('visibilitychange', sync);
+		return () => {
+			io.disconnect();
+			document.removeEventListener('visibilitychange', sync);
+		};
+	});
 
 	/**
 	 * A tiny "edited video" that loops inside the hero hub (12 s, pure CSS, synced keyframes):
@@ -25,14 +51,11 @@
 	];
 </script>
 
-<div use:inview class="reel absolute inset-0 overflow-hidden rounded-full" aria-hidden="true">
+<div bind:this={root} use:inview class="reel absolute inset-0 overflow-hidden rounded-full" aria-hidden="true">
 	<!-- Scene A: talking head (also the punch-in later) -->
 	<div class="scene sA bg-bh-blue">
-		<span class="sun"></span>
-		<div class="person">
-			<span class="head"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span></span>
-			<span class="body"></span>
-		</div>
+		<video bind:this={vidA} class="clip" src="/reel/talk.mp4" poster="/reel/talk.jpg" muted loop playsinline preload="metadata"></video>
+		<span class="grade"></span>
 		<span class="sticker"></span>
 	</div>
 
@@ -49,8 +72,7 @@
 	<!-- Scene C: B-roll, phone with a reel and floating hearts -->
 	<div class="scene sC bg-bh-yellow">
 		<div class="phone">
-			<span class="mini-head"></span>
-			<span class="mini-body"></span>
+			<video bind:this={vidC} class="clip" src="/reel/talk.mp4" poster="/reel/talk.jpg" muted loop playsinline preload="metadata"></video>
 			<span class="heart h1"></span>
 			<span class="heart h2"></span>
 			<span class="heart h3"></span>
@@ -144,65 +166,20 @@
 			opacity: 0;
 		}
 	}
-	.sun {
+	/* Real footage: center-cropped, with a light filmic grade + vignette */
+	.clip {
 		position: absolute;
-		top: 8%;
-		right: 6%;
-		width: 26%;
-		aspect-ratio: 1;
-		border-radius: 50%;
-		background: var(--bh-yellow);
-		opacity: 0.9;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
-	.person {
+	.grade {
 		position: absolute;
-		inset: auto 0 0 0;
-		height: 78%;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		animation: bob 0.9s ease-in-out infinite alternate;
-	}
-	.head {
-		position: relative;
-		width: 34%;
-		aspect-ratio: 1;
-		border-radius: 50%;
-		background: var(--bh-paper);
-		z-index: 1;
-	}
-	.eye {
-		position: absolute;
-		top: 42%;
-		width: 9%;
-		aspect-ratio: 1;
-		border-radius: 50%;
-		background: #141414;
-		animation: blink 4s steps(1) infinite;
-	}
-	.eye.l {
-		left: 30%;
-	}
-	.eye.r {
-		right: 30%;
-	}
-	.mouth {
-		position: absolute;
-		left: 38%;
-		width: 24%;
-		top: 64%;
-		height: 12%;
-		border-radius: 0 0 1em 1em;
-		background: #141414;
-		transform-origin: top;
-		animation: talk 0.18s ease-in-out infinite alternate;
-	}
-	.body {
-		margin-top: -3%;
-		width: 74%;
-		flex: 1;
-		border-radius: 50% 50% 0 0 / 70% 70% 0 0;
-		background: var(--bh-red);
+		inset: 0;
+		background:
+			radial-gradient(circle at 50% 40%, transparent 45%, rgb(20 20 20 / 0.55) 100%),
+			linear-gradient(160deg, rgb(30 63 143 / 0.18), transparent 50%, rgb(242 183 5 / 0.12));
 	}
 	.sticker {
 		position: absolute;
@@ -236,26 +213,6 @@
 			transform: scale(0);
 		}
 	}
-	@keyframes bob {
-		to {
-			transform: translateY(2%) rotate(-1.5deg);
-		}
-	}
-	@keyframes talk {
-		to {
-			transform: scaleY(0.25);
-		}
-	}
-	@keyframes blink {
-		0%,
-		92% {
-			transform: none;
-		}
-		94% {
-			transform: scaleY(0.1);
-		}
-	}
-
 	/* ── Scene B: laptop B-roll, 3–5.5 s, whip-zoom in with blur, slow Ken Burns ── */
 	.sB {
 		animation-name: sceneB;
@@ -410,27 +367,9 @@
 		top: 14%;
 		bottom: 14%;
 		border-radius: 5cqw;
-		background: var(--bh-blue);
+		background: #141414;
 		border: 1.4cqw solid #141414;
 		overflow: hidden;
-	}
-	.mini-head {
-		position: absolute;
-		left: 30%;
-		top: 30%;
-		width: 40%;
-		aspect-ratio: 1;
-		border-radius: 50%;
-		background: var(--bh-paper);
-	}
-	.mini-body {
-		position: absolute;
-		left: 12%;
-		right: 12%;
-		bottom: -10%;
-		height: 42%;
-		border-radius: 50% 50% 0 0;
-		background: var(--bh-red);
 	}
 	.heart {
 		position: absolute;
