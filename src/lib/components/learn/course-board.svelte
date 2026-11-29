@@ -6,6 +6,8 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import BhTile from '$lib/components/bauhaus/tile.svelte';
 	import LessonThumb from '$lib/components/learn/lesson-thumb.svelte';
+	import UpgradeDialog from '$lib/components/learn/upgrade-dialog.svelte';
+	import LockOpenIcon from '@lucide/svelte/icons/lock-open';
 	import { hash, randomTile, rng } from '$lib/bauhaus.js';
 	import { clock } from '$lib/format.js';
 	import { lessonHref, lockedByTier, nextLesson, tierName } from '$lib/learn.js';
@@ -22,9 +24,23 @@
 	const next = $derived(nextLesson(course));
 	const RING = 2 * Math.PI * 15;
 
+	/** The tier a lesson really needs: its own or its module's, whichever is higher. */
+	const needTier = (l: CourseLesson) =>
+		Math.max(course.modules.find((m) => m.lessons.some((x) => x.id === l.id))?.minTier ?? 1, l.minTier);
 	const lockReason = (l: CourseLesson) =>
-		lockedByTier(course, l) ? `Tersedia di paket ${tierName(l.minTier)}` : 'Selesaikan pelajaran sebelumnya dulu';
+		lockedByTier(course, l) ? `Tersedia di paket ${tierName(needTier(l))}` : 'Selesaikan pelajaran sebelumnya dulu';
 	const hasThumb = (l: CourseLesson) => !!(l.thumbnail || l.thumbnailUrl);
+
+	// Upgrade popup: opened from a tier-locked lesson or module
+	let upOpen = $state(false);
+	let upTier = $state(2);
+	let upLesson = $state<string | undefined>();
+	function askUpgrade(tier: number, lessonTitle?: string) {
+		upTier = tier;
+		upLesson = lessonTitle;
+		upOpen = true;
+	}
+	const tierLocked = (minTier: number) => course.tier !== null && course.tier < minTier;
 </script>
 
 <div class="flex flex-col gap-16 md:gap-20">
@@ -44,6 +60,15 @@
 					</p>
 					<h2 id="mod-{mod.id}" class="text-2xl font-semibold tracking-[-0.03em] md:text-3xl">{mod.title}</h2>
 					{#if mod.summary}<p class="text-muted-foreground">{mod.summary}</p>{/if}
+					{#if tierLocked(mod.minTier)}
+						<button
+							type="button"
+							onclick={() => askUpgrade(mod.minTier)}
+							class="unlock-btn mt-2 flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium active:scale-95"
+						>
+							<LockOpenIcon class="size-3.5" /> Buka modul ini
+						</button>
+					{/if}
 				</div>
 				<div class="hidden shrink-0 items-center gap-3 pb-1 sm:flex">
 					<div class="text-muted-foreground text-right font-mono text-xs leading-relaxed">
@@ -147,13 +172,23 @@
 								{#if lesson.locked}
 									<p class="text-muted-foreground flex items-center gap-1.5 text-xs">
 										<LockIcon class="size-3" />{lockReason(lesson)}
-										{#if lockedByTier(course, lesson)}<Badge variant="outline" class="ml-1">{tierName(lesson.minTier)}</Badge>{/if}
+										{#if lockedByTier(course, lesson)}<Badge variant="outline" class="ml-1">{tierName(needTier(lesson))}</Badge>{/if}
 									</p>
 								{/if}
 							</div>
 						{/snippet}
 
-						{#if lesson.locked}
+						{#if lesson.locked && lockedByTier(course, lesson)}
+							<!-- Locked by plan: opens the upgrade popup -->
+							<button
+								type="button"
+								class="locked group block w-full cursor-pointer rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+								aria-haspopup="dialog"
+								onclick={() => askUpgrade(Math.max(mod.minTier, lesson.minTier), lesson.title)}
+							>
+								{@render card()}
+							</button>
+						{:else if lesson.locked}
 							<div class="locked cursor-not-allowed" aria-disabled="true">{@render card()}</div>
 						{:else}
 							<a href={lessonHref(course.slug, lesson.id)} class="group block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
@@ -167,7 +202,19 @@
 	{/each}
 </div>
 
+<UpgradeDialog {course} bind:open={upOpen} needTier={upTier} lessonTitle={upLesson} />
+
 <style>
+	.unlock-btn {
+		background: var(--hot);
+		color: #fff;
+		transition:
+			transform 150ms,
+			filter 200ms;
+	}
+	.unlock-btn:hover {
+		filter: brightness(1.08);
+	}
 	/* Big module number in the brand colors, slowly shifting */
 	.num {
 		background: linear-gradient(120deg, var(--bh-blue), var(--bh-red), var(--bh-yellow), var(--bh-blue));
@@ -236,6 +283,11 @@
 	}
 	.locked {
 		opacity: 0.6;
+		transition: opacity 250ms;
+	}
+	button.locked:hover,
+	button.locked:focus-visible {
+		opacity: 0.9;
 	}
 	/* "Continue here": a ring pulses around the next lesson */
 	.is-next {
