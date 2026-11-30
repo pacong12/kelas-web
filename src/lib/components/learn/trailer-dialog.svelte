@@ -53,7 +53,7 @@
 				<Dialog.Title class="mt-1 text-xl font-semibold">{trailer?.title ?? 'Memuat…'}</Dialog.Title>
 				{#if trailer?.summary}<Dialog.Description class="text-muted-foreground mt-1 text-sm">{trailer.summary}</Dialog.Description>{/if}
 			</div>
-			<Button href={buyHref} onclick={() => (lessonId = null)} class="shrink-0">Pilih paket</Button>
+			<Button href={buyHref} onclick={() => (lessonId = null)} class="shrink-0">Beli kelas</Button>
 		</div>
 	</Dialog.Content>
 </Dialog.Root>

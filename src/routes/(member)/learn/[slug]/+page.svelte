@@ -14,7 +14,7 @@
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import { ApiError } from '$lib/api.js';
 	import { duration } from '$lib/format.js';
-	import { flatLessons, lockedByTier, nextLesson, tierName, toolCount, TOOLS, toolHref } from '$lib/learn.js';
+	import { flatLessons, lockedByTier, nextLesson, toolCount, TOOLS, toolHref } from '$lib/learn.js';
 	import { learning } from '$lib/learning.svelte.js';
 
 	/** Beranda kelas: where to continue, progress per module, and shortcuts to the class tools. */
@@ -85,7 +85,7 @@
 	<!-- Class header -->
 	<section class="flex flex-col gap-5">
 		<p class="text-hot head font-mono text-xs tracking-[0.2em] uppercase">
-			Kelas{#if course.tier !== null}&nbsp;· Paket {tierName(course.tier)}{/if}
+			Kelas
 		</p>
 		<h1 class="head display text-[clamp(2.25rem,5vw,3.75rem)]" style="--d:60ms">{course.title}</h1>
 		{#if course.description}<p class="head text-muted-foreground max-w-2xl text-lg" style="--d:120ms">{course.description}</p>{/if}
@@ -103,7 +103,7 @@
 		{#if percent === 100}
 			<p class="head text-sm font-medium text-emerald-600 dark:text-emerald-400">Semua pelajaran selesai. Mantap!</p>
 		{:else if tierLocked > 0}
-			<p class="text-muted-foreground text-sm">{tierLocked} pelajaran lain tersedia di paket yang lebih tinggi.</p>
+			<p class="text-muted-foreground text-sm">{tierLocked} pelajaran lain belum termasuk di aksesmu.</p>
 		{/if}
 	</section>
 

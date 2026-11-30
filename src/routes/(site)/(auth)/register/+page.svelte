@@ -11,7 +11,7 @@
 	 * set-password link arrives by email. Old links to /register land here and are pointed to the catalog.
 	 */
 	const STEPS = [
-		{ icon: CreditCardIcon, title: 'Pilih kelas & bayar', body: 'Pilih paket atau bundel, isi nama dan email saat checkout.' },
+		{ icon: CreditCardIcon, title: 'Pilih kelas & bayar', body: 'Pilih kelas atau bundel, isi nama dan email saat checkout.' },
 		{ icon: MailIcon, title: 'Cek email', body: 'Akunmu dibuat otomatis. Tautan untuk membuat password dikirim ke email itu.' },
 		{ icon: PlayIcon, title: 'Langsung belajar', body: 'Masuk, dan kelas yang kamu beli sudah terbuka.' }
 	];

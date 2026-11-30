@@ -3,8 +3,8 @@
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import SearchXIcon from '@lucide/svelte/icons/search-x';
 	import LayersIcon from '@lucide/svelte/icons/layers';
-	import LockOpenIcon from '@lucide/svelte/icons/lock-open';
-	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+	import LockIcon from '@lucide/svelte/icons/lock';
+	import PackageIcon from '@lucide/svelte/icons/package';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -17,13 +17,14 @@
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
+	import { classPlan } from '$lib/learn.js';
 	import { reveal } from '$lib/motion.js';
 	import { OTHER_PRODUCTS } from '$lib/other-products.js';
 	import type { CatalogBundle, CatalogItem } from '$lib/types.js';
 
 	/**
-	 * The catalog: every class with its plans (each plan unlocks more modules), a search and a sort
-	 * kept in the URL (?q=&urut=) so a filtered link can be shared, how plans work, then other products.
+	 * The catalog: every class with its price, a search and a sort kept in the URL (?q=&urut=) so a
+	 * filtered link can be shared, promo bundles, how buying works, then other products.
 	 */
 	const SORTS = [
 		{ id: 'pilihan', label: 'Pilihan kami' },
@@ -65,7 +66,7 @@
 		const list = items.filter(
 			(c) => (!needle || `${c.title} ${c.description ?? ''}`.toLowerCase().includes(needle)) && (!mineOnly || owns(c.slug))
 		);
-		if (sort === 'termurah') list.sort((a, b) => (a.startingPrice ?? Infinity) - (b.startingPrice ?? Infinity));
+		if (sort === 'termurah') list.sort((a, b) => (classPlan(a.plans)?.price ?? Infinity) - (classPlan(b.plans)?.price ?? Infinity));
 		if (sort === 'terlengkap') list.sort((a, b) => b.lessonCount - a.lessonCount);
 		return list;
 	});
@@ -77,15 +78,15 @@
 	});
 
 	const HOW = [
-		{ icon: LayersIcon, title: 'Satu kelas, banyak modul', body: 'Tiap kelas dibagi per modul, dari dasar sampai teknik lanjutan.' },
-		{ icon: LockOpenIcon, title: 'Paket membuka modul', body: 'Paket lebih tinggi membuka lebih banyak modul. Yang belum terbuka tetap kelihatan, tapi terkunci.' },
-		{ icon: ArrowUpIcon, title: 'Upgrade bayar selisih', body: 'Sudah punya paket dasar? Naik paket cukup bayar selisih harganya, progres tetap tersimpan.' }
+		{ icon: LayersIcon, title: 'Satu kelas, satu harga', body: 'Sekali beli, semua modul di kelas itu langsung terbuka. Akses selamanya.' },
+		{ icon: LockIcon, title: 'Kelas lain tetap terkunci', body: 'Akunmu hanya membuka kelas yang kamu beli. Mau kelas lain? Tinggal beli kelasnya.' },
+		{ icon: PackageIcon, title: 'Bundel lebih hemat', body: 'Ambil beberapa kelas sekaligus lewat promo bundel, bayar sekali dengan harga lebih murah.' }
 	];
 </script>
 
 <svelte:head>
 	<title>Semua kelas · framix</title>
-	<meta name="description" content="Kelas ngedit video dengan AI dari framix. Pilih paket sesuai kebutuhan, upgrade kapan saja cukup bayar selisih." />
+	<meta name="description" content="Kelas ngedit video dengan AI dari framix. Sekali beli, semua modul terbuka. Ambil bundel biar lebih hemat." />
 </svelte:head>
 
 <div class="mx-auto w-full max-w-6xl px-4 pt-14 pb-24 md:pt-20">
@@ -95,7 +96,7 @@
 			<p class="eyebrow">Katalog</p>
 			<HighlightTitle
 				tag="h1"
-				lines={[['Semua', 'kelas', 'framix.'], ['Pilih', 'paketnya.']]}
+				lines={[['Semua', 'kelas', 'framix.'], ['Pilih', 'kelasmu.']]}
 				stops={[1, 4]}
 				class="mt-5 text-[clamp(2.6rem,6vw,4.75rem)]"
 			/>
@@ -193,9 +194,9 @@
 		</section>
 	{/if}
 
-	<!-- ── How plans work ── -->
-	<section class="mt-24" aria-labelledby="cara-paket">
-		<h2 id="cara-paket" class="sr-only">Cara kerja paket</h2>
+	<!-- ── How buying works ── -->
+	<section class="mt-24" aria-labelledby="cara-beli">
+		<h2 id="cara-beli" class="sr-only">Cara beli kelas</h2>
 		<ol class="border-border grid border-y md:grid-cols-3">
 			{#each HOW as h, i (h.title)}
 				<li use:reveal style="--d:{i * 90}ms" class="flex gap-4 py-8 md:px-8 {i > 0 ? 'border-border border-t md:border-t-0 md:border-l' : 'md:pl-0'}">

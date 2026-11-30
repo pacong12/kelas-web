@@ -18,11 +18,12 @@
 	import ConfirmDelete from '$lib/components/admin/confirm-delete.svelte';
 	import { api, ApiError } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
+	import { classPlan } from '$lib/learn.js';
 	import type { AdminProduct } from '$lib/admin/types.js';
 
 	/**
-	 * Promo bundles: several classes (one plan each) sold together for one fixed price. Members get
-	 * every class inside after one payment; tiers they already have higher are kept.
+	 * Promo bundles: several classes sold together for one fixed price. Members get every class
+	 * inside after one payment.
 	 */
 	type AdminBundle = {
 		id: string;
@@ -181,7 +182,7 @@
 					<ul class="flex flex-col gap-1.5 text-sm">
 						{#each b.plans as p (p.id)}
 							<li class="flex justify-between gap-3">
-								<span class="min-w-0 truncate">{p.product.title} · <span class="text-muted-foreground">{p.name}</span></span>
+								<span class="min-w-0 truncate">{p.product.title}</span>
 								<span class="text-muted-foreground shrink-0 tabular-nums">{rupiah(p.price)}</span>
 							</li>
 						{/each}
@@ -215,11 +216,11 @@
 				{#if formError}<ErrorAlert error={formError} />{/if}
 				<Field.Field>
 					<Field.Label for="b-title">Nama bundel</Field.Label>
-					<Input id="b-title" bind:value={f.title} required maxlength={120} placeholder="Paket Kreator Lengkap" />
+					<Input id="b-title" bind:value={f.title} required maxlength={120} placeholder="Bundel Kreator Lengkap" />
 				</Field.Field>
 				<Field.Field>
 					<Field.Label for="b-slug">Slug</Field.Label>
-					<Input id="b-slug" bind:value={f.slug} placeholder={slugify(f.title) || 'paket-kreator'} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+					<Input id="b-slug" bind:value={f.slug} placeholder={slugify(f.title) || 'bundel-kreator'} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
 					<Field.Description>Dipakai di tautan checkout. Kosongkan untuk dibuat dari nama.</Field.Description>
 				</Field.Field>
 				<Field.Field>
@@ -236,12 +237,13 @@
 								<select
 									class="border-input bg-background h-9 rounded-md border px-2 text-sm"
 									bind:value={picks[p.id]}
-									aria-label="Paket {p.title}"
+									aria-label="Ikutkan {p.title}"
 								>
 									<option value="">Tidak ikut</option>
-									{#each p.plans.filter((pl) => pl.isActive) as pl (pl.id)}
-										<option value={pl.id}>{pl.name} · {rupiah(pl.price)}</option>
-									{/each}
+									{#if classPlan(p.plans.filter((pl) => pl.isActive))}
+										{@const pl = classPlan(p.plans.filter((x) => x.isActive))!}
+										<option value={pl.id}>Ikut · {rupiah(pl.price)}</option>
+									{/if}
 								</select>
 							</div>
 						{/each}

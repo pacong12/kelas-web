@@ -4,7 +4,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Progress } from '$lib/components/ui/progress/index.js';
 	import { duration } from '$lib/format.js';
-	import { lessonHref, lockedByTier, tierName } from '$lib/learn.js';
+	import { lessonHref, lockedByTier } from '$lib/learn.js';
 	import type { Course } from '$lib/types.js';
 
 	/** One card per module: lessons done, length, and a link to where to continue inside it. */
@@ -42,7 +42,7 @@
 			</Card.Header>
 			<Card.Content class="mt-auto flex flex-col gap-2">
 				{#if m.planLocked}
-					<Badge variant="outline">Paket {tierName(Math.max(m.minTier, ...m.lessons.map((l) => l.minTier)))}</Badge>
+					<Badge variant="outline">Belum termasuk</Badge>
 				{:else}
 					<p class="text-muted-foreground text-xs tabular-nums">
 						{m.done}/{m.total} selesai{#if m.seconds}&nbsp;· {duration(m.seconds)}{/if}

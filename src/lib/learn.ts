@@ -19,8 +19,12 @@ export function lockedByTier(course: Course, lesson: CourseLesson) {
 	return course.tier !== null && course.tier < Math.max(mod?.minTier ?? 1, lesson.minTier);
 }
 
-/** Plan tier names used by the demo data; unknown tiers fall back to "Tier n". */
-export const tierName = (tier: number) => ({ 1: 'Dasar', 2: 'Pro' })[tier] ?? `Tier ${tier}`;
+/**
+ * A class is sold at one price that opens everything in it. The API models that as a plan; if a class
+ * has several active ones, the one that opens the most is the one for sale.
+ */
+export const classPlan = <P extends { tier: number }>(plans: P[]): P | undefined =>
+	plans.reduce<P | undefined>((best, p) => (!best || p.tier > best.tier ? p : best), undefined);
 
 // ── class tools (each has its own page under /learn/[slug]/…) ──
 
