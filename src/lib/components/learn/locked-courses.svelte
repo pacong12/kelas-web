@@ -5,6 +5,7 @@
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import { api } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
+	import { classPlan } from '$lib/learn.js';
 	import { reveal } from '$lib/motion.js';
 	import type { CatalogBundle, CatalogItem } from '$lib/types.js';
 
@@ -20,7 +21,12 @@
 	api<CatalogBundle[]>('/catalog/bundles', { auth: false }).then((r) => (bundles = r), () => {});
 
 	const locked = $derived(catalog.filter((c) => !ownedSlugs.includes(c.slug)));
-	const usefulBundles = $derived(bundles.filter((b) => b.items.some((i) => !ownedSlugs.includes(i.product.slug))));
+	// Only bundles that beat buying the missing classes one by one
+	const usefulBundles = $derived(
+		bundles.filter(
+			(b) => b.items.reduce((t, i) => t + (ownedSlugs.includes(i.product.slug) ? 0 : i.plan.price), 0) > b.price
+		)
+	);
 </script>
 
 {#if locked.length}
@@ -28,11 +34,12 @@
 		<div class="flex flex-wrap items-end justify-between gap-3">
 			<div>
 				<h2 id="terkunci" class="text-xl font-semibold tracking-[-0.03em]">Belum terbuka</h2>
-				<p class="text-muted-foreground text-sm">Buka dengan membeli kelasnya, atau ambil bundel biar lebih hemat.</p>
+				<p class="text-muted-foreground text-sm">Terbuka setelah kamu membeli kelasnya{usefulBundles.length ? ', atau ambil bundel biar lebih hemat' : ''}.</p>
 			</div>
 		</div>
 		<div class="mt-5 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
 			{#each locked as c, i (c.slug)}
+				{@const plan = classPlan(c.plans)}
 				<a
 					use:reveal
 					style="--d:{i * 80}ms"
@@ -49,9 +56,7 @@
 						<p class="text-muted-foreground font-mono text-xs">{c.moduleCount} modul · {c.lessonCount} video</p>
 						<p class="leading-snug font-semibold">{c.title}</p>
 						<div class="mt-auto flex items-center justify-between gap-3 pt-3">
-							{#if c.startingPrice !== null}
-								<p class="text-sm"><span class="text-muted-foreground">Mulai</span> <span class="font-semibold">{rupiah(c.startingPrice)}</span></p>
-							{/if}
+							{#if plan}<p class="font-semibold">{rupiah(plan.price)}</p>{/if}
 							<span class="text-hot flex items-center gap-1 text-sm font-medium">
 								Buka kelas <ArrowRightIcon class="size-4 transition-transform group-hover:translate-x-1" />
 							</span>

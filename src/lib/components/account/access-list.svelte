@@ -11,7 +11,6 @@
 	import { auth } from '$lib/auth.svelte.js';
 	import { loadOwnedCourses } from '$lib/learning.svelte.js';
 	import { date } from '$lib/format.js';
-	import { tierName } from '$lib/learn.js';
 	import type { MyCourse } from '$lib/types.js';
 
 	/** The classes this account can open: plan, how long access lasts, and progress. */
@@ -63,7 +62,6 @@
 						<Item.Content class="min-w-48">
 							<Item.Title class="flex-wrap">
 								{e.product.title}
-								<Badge variant="secondary">Paket {tierName(e.tier)}</Badge>
 								<Badge variant={ok ? 'outline' : 'destructive'}>{ok ? 'Aktif' : 'Berakhir'}</Badge>
 							</Item.Title>
 							<Item.Description>

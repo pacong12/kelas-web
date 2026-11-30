@@ -6,11 +6,10 @@
 	import LockIcon from '@lucide/svelte/icons/lock';
 	import { untrack } from 'svelte';
 	import * as Accordion from '$lib/components/ui/accordion/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
 	import * as Item from '$lib/components/ui/item/index.js';
 	import LessonThumb from '$lib/components/learn/lesson-thumb.svelte';
 	import { duration } from '$lib/format.js';
-	import { lessonHref, lockedByTier, tierName } from '$lib/learn.js';
+	import { lessonHref, lockedByTier } from '$lib/learn.js';
 	import { cn } from '$lib/utils.js';
 	import type { Course, CourseLesson } from '$lib/types.js';
 
@@ -29,7 +28,7 @@
 	);
 
 	const lockReason = (l: CourseLesson) =>
-		lockedByTier(course, l) ? `Tersedia di paket ${tierName(l.minTier)}` : 'Selesaikan pelajaran sebelumnya dulu';
+		lockedByTier(course, l) ? 'Belum termasuk di aksesmu' : 'Selesaikan pelajaran sebelumnya dulu';
 </script>
 
 {#snippet row(lesson: CourseLesson, index: number)}
@@ -72,9 +71,6 @@
 				{#if lesson.locked}<span>· {lockReason(lesson)}</span>{/if}
 			</Item.Description>
 		</Item.Content>
-		{#if !compact && lesson.locked && lockedByTier(course, lesson)}
-			<Item.Actions><Badge variant="outline">{tierName(lesson.minTier)}</Badge></Item.Actions>
-		{/if}
 	{/snippet}
 
 	{#if lesson.locked}
@@ -99,9 +95,6 @@
 				<div class="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
 					<span class="flex flex-wrap items-center gap-2">
 						<span class="font-medium">{mod.title}</span>
-						{#if course.tier !== null && course.tier < mod.minTier}
-							<Badge variant="outline">{tierName(mod.minTier)}</Badge>
-						{/if}
 					</span>
 					<span class="text-muted-foreground text-xs font-normal">
 						{done}/{mod.lessons.length} selesai{#if mod.summary && !compact}&nbsp;· {mod.summary}{/if}

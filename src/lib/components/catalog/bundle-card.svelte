@@ -9,7 +9,7 @@
 	import type { CatalogBundle } from '$lib/types.js';
 
 	/**
-	 * Promo bundle: covers of the classes inside fanned out, what's included with each plan's own
+	 * Promo bundle: covers of the classes inside fanned out, what's included with each class's own
 	 * price, the bundle price against their total, and a "save x%" stamp. Classes the signed-in
 	 * member already owns are ticked.
 	 */
@@ -17,9 +17,12 @@
 
 	const before = $derived(bundle.compareAtPrice ?? bundle.worth);
 	const save = $derived(before > bundle.price ? Math.round((1 - bundle.price / before) * 100) : 0);
-	const owns = (slug: string, tier: number) =>
-		auth.user?.enrollments.some((e) => e.product.slug === slug && e.tier >= tier) ?? false;
-	const ownsAll = $derived(bundle.items.every((i) => owns(i.product.slug, i.plan.tier)));
+	const owns = (slug: string) => auth.user?.enrollments.some((e) => e.product.slug === slug) ?? false;
+	const ownsAll = $derived(bundle.items.every((i) => owns(i.product.slug)));
+	// What the classes still missing cost on their own: for someone who has part of the bundle that can
+	// be the cheaper way, so don't push the bundle then
+	const missingCost = $derived(bundle.items.reduce((t, i) => t + (owns(i.product.slug) ? 0 : i.plan.price), 0));
+	const cheaperAlone = $derived(!ownsAll && missingCost <= bundle.price);
 	const href = $derived(`/checkout?bundle=${encodeURIComponent(bundle.slug)}`);
 </script>
 
@@ -60,12 +63,12 @@
 
 		<ul class="border-border flex flex-col border-y">
 			{#each bundle.items as it (it.product.slug)}
-				{@const mine = owns(it.product.slug, it.plan.tier)}
+				{@const mine = owns(it.product.slug)}
 				<li class="border-border flex items-center gap-3 py-3 text-sm not-last:border-b">
 					<span class="tick grid size-5 shrink-0 place-items-center rounded-full"><CheckIcon class="size-3" strokeWidth={3} /></span>
 					<a href="/courses/{it.product.slug}" class="min-w-0 flex-1 truncate font-medium hover:underline">{it.product.title}</a>
 					<span class="text-muted-foreground shrink-0 text-xs">
-						{#if mine}Sudah kamu punya{:else}Paket {it.plan.name} · <span class="line-through">{rupiah(it.plan.price)}</span>{/if}
+						{#if mine}Sudah kamu punya{:else}<span class="line-through">{rupiah(it.plan.price)}</span>{/if}
 					</span>
 				</li>
 			{/each}
@@ -79,6 +82,10 @@
 			</div>
 			{#if ownsAll}
 				<Button variant="secondary" href="/learn">Sudah kamu miliki semua</Button>
+			{:else if cheaperAlone}
+				<p class="text-muted-foreground max-w-48 text-right text-sm">
+					Kamu sudah punya sebagian. Lebih murah beli sisanya satuan: {rupiah(missingCost)}.
+				</p>
 			{:else}
 				<Button size="lg" {href} class="group/b">
 					Ambil bundel <ArrowRightIcon class="transition-transform group-hover/b:translate-x-1" />

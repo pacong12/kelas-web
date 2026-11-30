@@ -1,31 +1,19 @@
 <script lang="ts">
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
-	import LockIcon from '@lucide/svelte/icons/lock';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import { auth } from '$lib/auth.svelte.js';
 	import { duration, rupiah } from '$lib/format.js';
+	import { classPlan } from '$lib/learn.js';
 	import { reveal } from '$lib/motion.js';
 	import { cn } from '$lib/utils.js';
 	import type { CatalogItem } from '$lib/types.js';
 
-	/**
-	 * A class in the catalog: cover, size, and its plans as chips (each plan unlocks more modules).
-	 * A signed-in owner sees their plan ticked and, if there's a higher one, what an upgrade costs
-	 * (they only pay the difference).
-	 */
+	/** A class in the catalog: cover, size, and its one price (or "owned" for a member who bought it). */
 	let { item, index = 0, wide = false }: { item: CatalogItem; index?: number; wide?: boolean } = $props();
 
-	const COLORS = [
-		{ c: 'var(--primary)', fg: '#fff' },
-		{ c: 'var(--hot)', fg: '#fff' },
-		{ c: 'var(--bh-yellow)', fg: '#141414' }
-	];
-
-	const owned = $derived(auth.user?.enrollments.find((e) => e.product.slug === item.slug));
-	const plans = $derived([...item.plans].sort((a, b) => a.tier - b.tier));
-	const ownedPlan = $derived(owned ? plans.find((p) => p.code === owned.planCode) : undefined);
-	const nextPlan = $derived(owned ? plans.find((p) => p.tier > owned.tier) : undefined);
+	const owned = $derived(auth.user?.enrollments.some((e) => e.product.slug === item.slug) ?? false);
+	const plan = $derived(classPlan(item.plans));
 </script>
 
 <article
@@ -54,45 +42,18 @@
 			<p class={cn('text-muted-foreground text-sm leading-relaxed', !wide && 'line-clamp-2')}>{item.description}</p>
 		{/if}
 
-		<!-- Plans: higher tiers unlock more modules -->
-		{#if plans.length}
-			<ul class="mt-2 flex flex-wrap gap-2" aria-label="Paket">
-				{#each plans as plan, i (plan.code)}
-					{@const mine = !!owned && owned.tier >= plan.tier}
-					<li
-						class="chip flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
-						class:mine
-						style="--c:{COLORS[i % COLORS.length].c}; --cf:{COLORS[i % COLORS.length].fg}"
-					>
-						{#if mine}<CheckIcon class="size-3" strokeWidth={3} />{:else if owned}<LockIcon class="size-3" />{/if}
-						{plan.name}
-						{#if !owned}<span class="text-muted-foreground font-normal tabular-nums">{rupiah(plan.price)}</span>{/if}
-					</li>
-				{/each}
-			</ul>
-		{/if}
-
 		<div class="mt-auto flex items-end justify-between gap-3 pt-4">
-			{#if owned && nextPlan}
-				<div>
-					<p class="text-muted-foreground text-xs">Kamu punya {ownedPlan?.name ?? 'paket ini'} · upgrade ke {nextPlan.name}</p>
-					<p class="flex items-baseline gap-2">
-						<span class="text-2xl font-semibold tracking-tight tabular-nums">+{rupiah(nextPlan.price - (ownedPlan?.price ?? 0))}</span>
-						<span class="text-muted-foreground text-xs">bayar selisih</span>
-					</p>
-				</div>
-			{:else if owned}
-				<span class="text-sm font-medium">Semua modul sudah terbuka</span>
-			{:else if item.startingPrice !== null}
-				<div>
-					<p class="text-muted-foreground text-xs">Mulai</p>
-					<p class="flex items-baseline gap-2">
-						<span class="text-2xl font-semibold tracking-tight tabular-nums">{rupiah(item.startingPrice)}</span>
-						{#if item.compareAtPrice && item.compareAtPrice > item.startingPrice}
-							<span class="text-muted-foreground text-sm line-through">{rupiah(item.compareAtPrice)}</span>
-						{/if}
-					</p>
-				</div>
+			{#if owned}
+				<span class="bg-primary text-primary-foreground flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium">
+					<CheckIcon class="size-3" strokeWidth={3} /> Sudah kamu miliki
+				</span>
+			{:else if plan}
+				<p class="flex items-baseline gap-2">
+					<span class="text-2xl font-semibold tracking-tight tabular-nums">{rupiah(plan.price)}</span>
+					{#if item.compareAtPrice && item.compareAtPrice > plan.price}
+						<span class="text-muted-foreground text-sm line-through">{rupiah(item.compareAtPrice)}</span>
+					{/if}
+				</p>
 			{/if}
 			<span
 				class="border-foreground/15 group-hover:bg-primary group-hover:text-primary-foreground grid size-10 shrink-0 place-items-center rounded-full border transition-[background-color,color,border-color]"
@@ -103,15 +64,3 @@
 		</div>
 	</div>
 </article>
-
-<style>
-	.chip {
-		border-color: color-mix(in oklab, var(--c) 35%, transparent);
-		background: color-mix(in oklab, var(--c) 8%, transparent);
-	}
-	.chip.mine {
-		background: var(--c);
-		border-color: var(--c);
-		color: var(--cf);
-	}
-</style>
