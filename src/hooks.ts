@@ -9,6 +9,8 @@ const LEGACY_PATHS: Record<string, string> = {
 	'/lupa-password': '/forgot-password',
 	'/atur-password': '/set-password',
 	'/verifikasi-email': '/verify-email',
+	// Short Indonesian alias for the catalog
+	'/kelas': '/courses',
 	// Default DOKU return page in kelas-api's .env.example (CHECKOUT_RETURN_URL)
 	'/checkout/selesai': '/checkout/complete'
 };

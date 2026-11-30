@@ -34,7 +34,9 @@
 		const x = r.left + r.width / 2;
 		const y = r.top + r.height / 2;
 		const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+		root.classList.add('theme-switch');
 		const transition = document.startViewTransition(apply);
+		transition.finished.finally(() => root.classList.remove('theme-switch'));
 		transition.ready.then(() => {
 			root.animate(
 				{ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
@@ -51,7 +53,7 @@
 	aria-pressed={dark}
 	title={dark ? 'Mode terang' : 'Mode gelap'}
 	class={cn(
-		'border-foreground/60 hover:bg-accent focus-visible:ring-ring relative grid size-9 shrink-0 place-items-center overflow-hidden border-2 outline-none transition-[background-color,scale] focus-visible:ring-3 active:scale-90',
+		'border-foreground/15 hover:bg-foreground/5 hover:border-foreground/25 focus-visible:ring-ring relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border outline-none transition-[background-color,border-color,scale] focus-visible:ring-3 active:scale-90',
 		className
 	)}
 >

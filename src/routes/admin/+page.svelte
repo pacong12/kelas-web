@@ -13,6 +13,7 @@
 	import OrderStatusBadge from '$lib/components/admin/order-status-badge.svelte';
 	import { api } from '$lib/api.js';
 	import { date, rupiah } from '$lib/format.js';
+	import { countUp } from '$lib/motion.js';
 	import type { AdminStats } from '$lib/admin/types.js';
 	import type { OrderStatus } from '$lib/types.js';
 
@@ -51,6 +52,8 @@
 	const ordersOn = $derived(new Map(stats?.daily.map((d) => [d.date, d.orders]) ?? []));
 
 	const STATUS_ORDER: OrderStatus[] = ['PAID', 'PENDING', 'EXPIRED', 'FAILED', 'REFUNDED'];
+	// Running value while counting up; countUp always ends on the exact amount
+	const countRupiah = (n: number) => rupiah(Math.round(n));
 </script>
 
 <PageHeader title="Dashboard" description="Ringkasan penjualan dan member.">
@@ -79,7 +82,7 @@
 		<Card.Root>
 			<Card.Header>
 				<Card.Description>Omzet bersih</Card.Description>
-				<Card.Title class="text-2xl tabular-nums">{rupiah(stats.revenue.net)}</Card.Title>
+				<Card.Title class="text-3xl tabular-nums"><span use:countUp={{ value: stats.revenue.net, format: countRupiah }}></span></Card.Title>
 			</Card.Header>
 			<Card.Content class="text-muted-foreground text-xs">
 				Kotor {rupiah(stats.revenue.gross)}{#if stats.revenue.refunded}&nbsp;· refund {rupiah(stats.revenue.refunded)}{/if}
@@ -88,7 +91,7 @@
 		<Card.Root>
 			<Card.Header>
 				<Card.Description>Order lunas</Card.Description>
-				<Card.Title class="text-2xl tabular-nums">{stats.orders.paid}</Card.Title>
+				<Card.Title class="text-3xl tabular-nums"><span use:countUp={{ value: stats.orders.paid, delay: 60 }}></span></Card.Title>
 			</Card.Header>
 			<Card.Content class="text-muted-foreground text-xs">
 				dari {stats.orders.created} order · konversi {stats.orders.conversionRate.toLocaleString('id-ID')}%
@@ -97,14 +100,14 @@
 		<Card.Root>
 			<Card.Header>
 				<Card.Description>Rata-rata order</Card.Description>
-				<Card.Title class="text-2xl tabular-nums">{rupiah(stats.orders.averageOrderValue)}</Card.Title>
+				<Card.Title class="text-3xl tabular-nums"><span use:countUp={{ value: stats.orders.averageOrderValue, format: countRupiah, delay: 120 }}></span></Card.Title>
 			</Card.Header>
 			<Card.Content class="text-muted-foreground text-xs">Diskon kupon {rupiah(stats.revenue.couponDiscount)}</Card.Content>
 		</Card.Root>
 		<Card.Root>
 			<Card.Header>
 				<Card.Description>Pembeli baru</Card.Description>
-				<Card.Title class="text-2xl tabular-nums">{stats.users.newBuyers}</Card.Title>
+				<Card.Title class="text-3xl tabular-nums"><span use:countUp={{ value: stats.users.newBuyers, delay: 180 }}></span></Card.Title>
 			</Card.Header>
 			<Card.Content class="text-muted-foreground text-xs">{stats.users.activeMembers} member aktif belajar</Card.Content>
 		</Card.Root>
@@ -187,15 +190,37 @@
 			</Card.Header>
 			<Card.Content class="flex flex-col gap-2">
 				{#each STATUS_ORDER as s (s)}
+					{@const n = stats.orders.byStatus[s] ?? 0}
 					<a
 						href="/admin/orders?status={s}"
-						class="hover:bg-muted/60 -mx-2 flex items-center justify-between rounded-md px-2 py-1.5"
+						class="group/st hover:bg-muted/60 relative -mx-2 flex items-center justify-between overflow-hidden rounded-lg px-2 py-2 transition-colors"
 					>
-						<OrderStatusBadge status={s} />
-						<span class="font-medium tabular-nums">{stats.orders.byStatus[s] ?? 0}</span>
+						<!-- Share of all orders in this status -->
+						<span
+							class="status-bar bg-foreground/[0.06] absolute inset-y-0 left-0 rounded-lg"
+							style="width:{stats.orders.created ? (n / stats.orders.created) * 100 : 0}%"
+							aria-hidden="true"
+						></span>
+						<span class="relative"><OrderStatusBadge status={s} /></span>
+						<span class="relative flex items-center gap-1.5 font-medium tabular-nums">
+							{n}
+							<span class="text-muted-foreground text-xs transition-transform group-hover/st:translate-x-0.5" aria-hidden="true">→</span>
+						</span>
 					</a>
 				{/each}
 			</Card.Content>
 		</Card.Root>
 	</div>
 {/if}
+
+<style>
+	.status-bar {
+		transform-origin: left;
+		animation: fill 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+	}
+	@keyframes fill {
+		from {
+			transform: scaleX(0);
+		}
+	}
+</style>

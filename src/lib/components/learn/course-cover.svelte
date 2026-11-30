@@ -6,7 +6,8 @@
 
 	/**
 	 * Course cover image, or a Bauhaus composition generated from the title (same title → same cover)
-	 * with the course initials when there is none. 16:9 by default;
+	 * with the course initials when there is none. While the image loads (or if it fails) the
+	 * composition shows underneath and the photo fades in on top. 16:9 by default;
 	 * `fill` drops the ratio so the cover fills a box sized by its parent instead.
 	 */
 	let {
@@ -26,22 +27,47 @@
 	);
 	// 4 square columns; 3 rows overflow a 16:9 box and are cropped
 	const tiles = $derived(randomComposition(12, rng(hash(title))));
+
+	let loaded = $state(false);
+	let failed = $state(false);
+	$effect(() => {
+		void coverUrl;
+		loaded = false;
+		failed = false;
+	});
 </script>
+
+{#snippet pattern()}
+	<div class="@container relative size-full overflow-hidden" aria-hidden="true">
+		<div class="grid grid-cols-4">
+			{#each tiles as tile, i (i)}<BhTile {tile} class="aspect-square h-auto" />{/each}
+		</div>
+		<span
+			class="bg-bh-paper text-bh-ink border-bh-ink font-display absolute bottom-[6%] left-[4%] border-2 px-1.5 text-xs font-bold tracking-tight @[14rem]:px-2 @[14rem]:py-0.5 @[14rem]:text-xl"
+		>
+			{initials}
+		</span>
+	</div>
+{/snippet}
 
 {#snippet cover()}
 	{#if coverUrl}
-		<img src={coverUrl} alt="" class="size-full object-cover" loading="lazy" />
-	{:else}
-		<div class="@container relative size-full overflow-hidden" aria-hidden="true">
-			<div class="grid grid-cols-4">
-				{#each tiles as tile, i (i)}<BhTile {tile} class="aspect-square h-auto" />{/each}
-			</div>
-			<span
-				class="bg-bh-paper text-bh-ink border-bh-ink font-display absolute bottom-[6%] left-[4%] border-2 px-1.5 text-xs font-bold tracking-tight @[14rem]:px-2 @[14rem]:py-0.5 @[14rem]:text-xl"
-			>
-				{initials}
-			</span>
+		<div class="relative size-full">
+			{#if !loaded}<div class="absolute inset-0">{@render pattern()}</div>{/if}
+			{#if !failed}
+				<img
+					src={coverUrl}
+					alt=""
+					class="relative size-full object-cover transition-opacity duration-500"
+					class:opacity-0={!loaded}
+					loading="lazy"
+					onload={() => (loaded = true)}
+					onerror={() => (failed = true)}
+				/>
+			{/if}
 		</div>
+	{:else}
+		{@render pattern()}
 	{/if}
 {/snippet}
 

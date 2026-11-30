@@ -7,89 +7,97 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-	/* framix brand (from the logo): Bauhaus primaries on warm paper */
+	/* framix brand colors: kept as accents (logo, course covers, product visuals) */
 	--bh-blue: #1e3f8f;
 	--bh-red: #d72b1f;
 	--bh-yellow: #f2b705;
-	--bh-ink: #141414;
+	--bh-ink: #141210;
 	--bh-paper: #f2e9dc;
 
-	--background: var(--bh-paper);
-	--foreground: var(--bh-ink);
-	--card: #fbf7f0;
-	--card-foreground: var(--bh-ink);
-	--popover: #fbf7f0;
-	--popover-foreground: var(--bh-ink);
-	--primary: var(--bh-blue);
+	/* Light theme: the logo's cream paper, ink text; blue/red/yellow from the logo as UI colors */
+	--background: #f2e9dc;
+	--foreground: #141414;
+	--card: #f8f2e8;
+	--card-foreground: #141414;
+	--popover: #f8f2e8;
+	--popover-foreground: #141414;
+	--primary: #1e3f8f;
 	--primary-foreground: #ffffff;
-	--secondary: var(--bh-yellow);
-	--secondary-foreground: var(--bh-ink);
-	--muted: #e7dccb;
-	--muted-foreground: #5b5348;
-	--accent: #eadfcd;
-	--accent-foreground: var(--bh-ink);
-	/* Darker than the logo red so red text on the light-red destructive button passes WCAG AA */
+	--secondary: #f2b705;
+	--secondary-foreground: #141414;
+	--muted: #e9decd;
+	--muted-foreground: #5f574b;
+	--accent: #e6dac6;
+	--accent-foreground: #141414;
 	--destructive: #b3221a;
-	--border: color-mix(in oklab, var(--bh-ink) 22%, transparent);
-	--input: color-mix(in oklab, var(--bh-ink) 45%, transparent);
-	--ring: var(--bh-blue);
-	/* Hard offset shadow, the Bauhaus "print" look */
-	--bh-edge: var(--bh-ink);
+	--border: rgb(20 20 20 / 0.12);
+	--input: rgb(20 20 20 / 0.18);
+	--ring: #1e3f8f;
+	/* Legacy "edge" (was the hard Bauhaus outline) is now a hairline */
+	--bh-edge: var(--border);
+	/* Second line of two-tone headings: the logo blue */
+	--dim: #1e3f8f;
+	/* Hot accent for small labels (eyebrows, "continue here") */
+	--hot: #d72b1f;
 	--chart-1: var(--bh-blue);
 	--chart-2: var(--bh-red);
 	--chart-3: var(--bh-yellow);
-	--chart-4: var(--bh-ink);
-	--chart-5: #8a7f70;
-	--radius: 0rem;
-	--sidebar: #ebe1d1;
-	--sidebar-foreground: var(--bh-ink);
-	--sidebar-primary: var(--bh-blue);
+	--chart-4: #141414;
+	--chart-5: #8a8275;
+	--radius: 0.875rem;
+	--sidebar: #eee3d3;
+	--sidebar-foreground: #141414;
+	--sidebar-primary: #1e3f8f;
 	--sidebar-primary-foreground: #ffffff;
-	--sidebar-accent: #dfd2bd;
-	--sidebar-accent-foreground: var(--bh-ink);
-	--sidebar-border: color-mix(in oklab, var(--bh-ink) 22%, transparent);
-	--sidebar-ring: var(--bh-blue);
+	--sidebar-accent: #e4d7c2;
+	--sidebar-accent-foreground: #141414;
+	--sidebar-border: rgb(20 20 20 / 0.1);
+	--sidebar-ring: #1e3f8f;
 }
 
 .dark {
-	--background: #17150f;
-	--foreground: var(--bh-paper);
-	--card: #211e17;
-	--card-foreground: var(--bh-paper);
-	--popover: #211e17;
-	--popover-foreground: var(--bh-paper);
-	/* The logo blue is too dark for text on a dark page: a lighter blue with ink text instead */
-	--primary: #7392e3;
-	--primary-foreground: var(--bh-ink);
-	--secondary: var(--bh-yellow);
-	--secondary-foreground: var(--bh-ink);
-	--muted: #2c2820;
-	--muted-foreground: #b3a893;
-	--accent: #2f2a21;
-	--accent-foreground: var(--bh-paper);
-	--destructive: #f0705f;
-	--border: color-mix(in oklab, var(--bh-paper) 18%, transparent);
-	--input: color-mix(in oklab, var(--bh-paper) 35%, transparent);
+	/* Dark theme (default): the logo's ink, cream text, brand primaries */
+	--background: #141414;
+	--foreground: #f2e9dc;
+	--card: #1b1a19;
+	--card-foreground: #f2e9dc;
+	--popover: #1e1d1b;
+	--popover-foreground: #f2e9dc;
+	--primary: #3358c4;
+	--primary-foreground: #ffffff;
+	--secondary: #f2b705;
+	--secondary-foreground: #141414;
+	--muted: #211f1d;
+	--muted-foreground: #a39a8c;
+	--accent: #262422;
+	--accent-foreground: #f2e9dc;
+	--destructive: #e5604f;
+	--border: rgb(242 233 220 / 0.1);
+	--input: rgb(242 233 220 / 0.16);
 	--ring: #7392e3;
-	--bh-edge: #000000;
-	--chart-1: #7392e3;
-	--chart-2: #f0705f;
+	--dim: #7392e3;
+	--hot: #ef5a46;
+	--chart-1: #5b7fe0;
+	--chart-2: #e5604f;
 	--chart-3: var(--bh-yellow);
-	--chart-4: var(--bh-paper);
-	--chart-5: #8a7f70;
-	--sidebar: #1c1a14;
-	--sidebar-foreground: var(--bh-paper);
-	--sidebar-primary: #7392e3;
-	--sidebar-primary-foreground: var(--bh-ink);
-	--sidebar-accent: #2f2a21;
-	--sidebar-accent-foreground: var(--bh-paper);
-	--sidebar-border: color-mix(in oklab, var(--bh-paper) 18%, transparent);
+	--chart-4: #f0e6d6;
+	--chart-5: #6b655c;
+	--sidebar: #171716;
+	--sidebar-foreground: #f2e9dc;
+	--sidebar-primary: #3358c4;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #232120;
+	--sidebar-accent-foreground: #f2e9dc;
+	--sidebar-border: rgb(242 233 220 / 0.08);
 	--sidebar-ring: #7392e3;
 }
 
 @theme inline {
-	--font-sans: 'Inter Variable', sans-serif;
-	--font-display: 'Jost', 'Inter Variable', sans-serif;
+	--font-sans: 'Geist', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Geist', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono', ui-monospace, monospace;
+	--color-dim: var(--dim);
+	--color-hot: var(--hot);
 	--color-bh-blue: var(--bh-blue);
 	--color-bh-red: var(--bh-red);
 	--color-bh-yellow: var(--bh-yellow);
@@ -151,6 +159,11 @@
 	h3,
 	[data-slot='card-title'] {
 		font-family: var(--font-display);
+		letter-spacing: -0.03em;
+	}
+	body {
+		-webkit-font-smoothing: antialiased;
+		font-feature-settings: 'ss01';
 	}
 }
 
@@ -172,14 +185,32 @@ html.theme-fading * {
 }
 
 /* ── Bauhaus helpers ── */
+/* Former hard "print" shadows, now soft and quiet */
 @utility bh-shadow {
-	box-shadow: 4px 4px 0 0 var(--bh-edge);
+	box-shadow: none;
 }
 @utility bh-shadow-sm {
-	box-shadow: 3px 3px 0 0 var(--bh-edge);
+	box-shadow: none;
 }
 @utility bh-shadow-lg {
-	box-shadow: 8px 8px 0 0 var(--bh-edge);
+	box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.45);
+}
+/* Display headline: big, tight, two-tone (wrap the second part in .dim) */
+@utility display {
+	font-family: var(--font-display);
+	font-weight: 600;
+	letter-spacing: -0.045em;
+	line-height: 0.95;
+}
+@utility eyebrow {
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--hot);
+}
+.dim {
+	color: var(--dim);
 }
 /* Tricolor rule: blue · red · yellow, as in the logo */
 @utility bh-stripe {
@@ -189,6 +220,193 @@ html.theme-fading * {
 		var(--bh-red) 33.33% 66.66%,
 		var(--bh-yellow) 66.66% 100%
 	);
+}
+
+/* ── App motion (member area & admin) ── */
+/* Page change: the content area slides/fades (root stays still; see onNavigate in +layout.svelte) */
+::view-transition-old(page) {
+	animation: page-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(page) {
+	animation: page-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* The theme toggle has its own circle reveal: keep the content still during it */
+html.theme-switch::view-transition-old(page),
+html.theme-switch::view-transition-new(page) {
+	animation: none;
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+/* Cards rise in when a page opens, a few at a time */
+.app-content [data-slot='card'] {
+	animation: card-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	transition:
+		border-color 250ms,
+		translate 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-content [data-slot='card']:hover {
+	border-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+.app-content :nth-child(2 of [data-slot='card']) {
+	animation-delay: 50ms;
+}
+.app-content :nth-child(3 of [data-slot='card']) {
+	animation-delay: 100ms;
+}
+.app-content :nth-child(4 of [data-slot='card']) {
+	animation-delay: 150ms;
+}
+.app-content :nth-child(n + 5 of [data-slot='card']) {
+	animation-delay: 200ms;
+}
+@keyframes card-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+/* Progress bars fill up instead of appearing full */
+[data-slot='progress-indicator'] {
+	transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+	animation: progress-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+@keyframes progress-in {
+	from {
+		transform: translateX(-100%);
+	}
+}
+/* Table rows appear in sequence */
+.app-content [data-slot='table-body'] > [data-slot='table-row'] {
+	animation: row-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(2) { animation-delay: 30ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(3) { animation-delay: 60ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(4) { animation-delay: 90ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(5) { animation-delay: 120ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(6) { animation-delay: 150ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(7) { animation-delay: 180ms; }
+.app-content [data-slot='table-body'] > [data-slot='table-row']:nth-child(n + 8) { animation-delay: 210ms; }
+@keyframes row-in {
+	from {
+		opacity: 0;
+		transform: translateX(-6px);
+	}
+}
+/* Sidebar: icons nudge on hover, the active item gets a bar that grows in */
+[data-sidebar='menu-button'] {
+	position: relative;
+	transition:
+		background-color 200ms,
+		color 200ms;
+}
+[data-sidebar='menu-button'] > svg {
+	transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-sidebar='menu-button']:hover > svg {
+	transform: translateX(2px) scale(1.08);
+}
+[data-sidebar='menu-button'][data-active='true']::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 22%;
+	bottom: 22%;
+	width: 2px;
+	border-radius: 2px;
+	background: var(--sidebar-foreground);
+	animation: bar-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bar-in {
+	from {
+		transform: scaleY(0);
+	}
+}
+/* Bar charts grow from the baseline */
+.app-content [data-slot='chart'] rect {
+	transform-box: fill-box;
+	transform-origin: bottom;
+	animation: grow-up 800ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+@keyframes grow-up {
+	from {
+		transform: scaleY(0);
+	}
+}
+
+/* ── Scroll & pointer motion (see src/lib/motion.ts) ── */
+/* Reveal: rises in the first time it scrolls into view; --d staggers siblings */
+[data-reveal] {
+	opacity: 0;
+	transform: translateY(32px);
+	transition:
+		opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+		transform 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
+}
+[data-reveal][data-shown] {
+	opacity: 1;
+	transform: none;
+}
+/* Highlighter swept under a key word once its block is revealed */
+.hl {
+	position: relative;
+	isolation: isolate;
+	white-space: nowrap;
+}
+.hl::before {
+	content: '';
+	position: absolute;
+	inset: auto -0.12em 0.08em;
+	height: 0.42em;
+	z-index: -1;
+	background: var(--bh-yellow);
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 800ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--d, 0ms) + 350ms);
+}
+[data-shown] .hl::before,
+.hl[data-shown]::before {
+	transform: scaleX(1);
+}
+/* 3D tilt toward the pointer */
+.tilt {
+	transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+	transition:
+		transform 250ms ease-out,
+		translate 200ms ease-out,
+		box-shadow 200ms ease-out;
+}
+.tilt:hover {
+	will-change: transform;
+}
+/* Reading progress under the header (scroll-driven, no JS; hidden where unsupported) */
+.scroll-progress {
+	display: none;
+}
+@supports (animation-timeline: scroll()) {
+	.scroll-progress {
+		display: block;
+		transform-origin: left;
+		animation: bh-grow linear both;
+		animation-timeline: scroll(root);
+	}
+}
+@keyframes bh-grow {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
 }
 
 @keyframes bh-marquee {

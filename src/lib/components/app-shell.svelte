@@ -18,8 +18,8 @@
 <Sidebar.Provider>
 	<AppSidebar {area} />
 	<!-- min-w-0: wide content (tables) scrolls inside its card instead of widening the page -->
-	<Sidebar.Inset class="min-w-0">
-		<header class="bg-background sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b px-4">
+	<Sidebar.Inset class="min-w-0 bg-transparent">
+		<header class="bg-background/75 border-border sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b px-4 backdrop-blur-xl md:px-6">
 			<Sidebar.Trigger class="-ml-1" />
 			<Separator orientation="vertical" class="mr-2 data-vertical:h-4 data-vertical:self-center" />
 			<Breadcrumb.Root>
@@ -37,7 +37,7 @@
 			</Breadcrumb.Root>
 			<div class="ml-auto"><ModeToggle /></div>
 		</header>
-		<div class="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6 [&>*]:min-w-0">
+		<div class="app-content flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-8 [&>*]:min-w-0" style="view-transition-name: page">
 			<VerifyEmailBanner />
 			{@render children()}
 		</div>

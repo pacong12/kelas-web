@@ -26,7 +26,7 @@
 	<AppShell area={memberArea()}>{@render children()}</AppShell>
 {:else}
 	<SiteHeader />
-	<main class="min-h-[calc(100svh-3.5rem)]">
+	<main class="min-h-[calc(100svh-4rem)]" style="view-transition-name: page">
 		{@render children()}
 	</main>
 	{#if !authPage}<SiteFooter />{/if}

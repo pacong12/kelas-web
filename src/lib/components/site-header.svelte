@@ -5,6 +5,7 @@
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import UserIcon from '@lucide/svelte/icons/user';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
@@ -18,10 +19,21 @@
 	}
 </script>
 
-<header class="bg-background/90 border-bh-edge dark:border-foreground/25 sticky top-0 z-20 border-b-2 backdrop-blur">
-	<div class="bh-stripe h-1" aria-hidden="true"></div>
-	<div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
+<header class="bg-background/75 border-border sticky top-0 z-20 border-b backdrop-blur-xl">
+	<div class="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
 		<BrandMark />
+
+		<nav aria-label="Menu utama" class="hidden items-center gap-7 text-sm md:flex">
+			{#each [{ href: '/#cara-kerja', label: 'Cara kerja' }, { href: '/courses', label: 'Kelas' }, { href: '/#faq', label: 'FAQ' }] as link (link.href)}
+				{@const current = link.href === '/courses' && page.url.pathname.startsWith('/courses')}
+				<a
+					href={link.href}
+					aria-current={current ? 'page' : undefined}
+					class="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground relative transition-colors aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-1.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-[var(--hot)]"
+					>{link.label}</a
+				>
+			{/each}
+		</nav>
 
 		<div class="ml-auto flex items-center gap-2">
 			<ModeToggle />
@@ -57,10 +69,11 @@
 					</DropdownMenu.Content>
 				</DropdownMenu.Root>
 			{:else}
-				<Button variant="ghost" size="sm" href="/#katalog" class="hidden sm:inline-flex">Katalog</Button>
-				<Button variant="ghost" size="sm" href="/login">Masuk</Button>
-				<Button size="sm" href="/register">Daftar</Button>
+				<Button variant="outline" href="/login">Masuk</Button>
+				<Button href="/register">Daftar</Button>
 			{/if}
 		</div>
 	</div>
+	<!-- Reading progress: grows with the page scroll (CSS scroll timeline) -->
+	<div class="scroll-progress bg-foreground/50 absolute inset-x-0 -bottom-px h-px" aria-hidden="true"></div>
 </header>

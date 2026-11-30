@@ -146,7 +146,7 @@
 					</Empty.Description>
 				</Empty.Header>
 				<Empty.Content>
-					<Button href={auth.user ? "/account/orders" : "/"}>{auth.user ? "Riwayat pembelian" : "Ke katalog"}</Button>
+					<Button href={auth.user ? "/account/orders" : "/courses"}>{auth.user ? "Riwayat pembelian" : "Ke katalog"}</Button>
 				</Empty.Content>
 			</Empty.Root>
 		{:else if error && !order}

@@ -20,6 +20,7 @@
 	import SiteContainer from '$lib/components/site-container.svelte';
 	import PaymentMethodPicker from '$lib/components/checkout/payment-method-picker.svelte';
 	import { api, ApiError } from '$lib/api.js';
+	import { untrack } from 'svelte';
 	import { auth } from '$lib/auth.svelte.js';
 	import { rupiah } from '$lib/format.js';
 	import { loadPaymentMethods } from '$lib/payment-methods.js';
@@ -38,14 +39,16 @@
 
 	function fetchQuote(couponCode?: string) {
 		return api<Quote>('/checkout/quote', {
-			body: { productSlug: courseSlug, planCode, ...(couponCode ? { couponCode } : {}) },
-			auth: false
+			// Signed in: the quote knows the current plan, so an upgrade only costs the difference
+			body: { productSlug: courseSlug, planCode, ...(couponCode ? { couponCode } : {}) }
 		});
 	}
 
+	// Wait for the session check, and re-quote when the signed-in user changes (upgrade price)
 	$effect(() => {
-		if (!courseSlug || !planCode) return;
-		fetchQuote().then(
+		if (!courseSlug || !planCode || !auth.ready) return;
+		void auth.user?.id;
+		fetchQuote(untrack(() => quote?.coupon?.code)).then(
 			(q) => (quote = q),
 			(err) => (quoteError = err)
 		);
@@ -166,7 +169,7 @@
 					{quoteError instanceof Error ? quoteError.message : 'Pilih paket dari halaman kelas.'}
 				</Empty.Description>
 			</Empty.Header>
-			<Empty.Content><Button href="/">Lihat katalog</Button></Empty.Content>
+			<Empty.Content><Button href="/courses">Lihat katalog</Button></Empty.Content>
 		</Empty.Root>
 	{:else}
 		<div>
@@ -285,7 +288,7 @@
 					{:else}
 						<div>
 							<p class="font-medium">{quote.product.title}</p>
-							<p class="text-muted-foreground text-sm">Paket {quote.plan.name}</p>
+							<p class="text-muted-foreground text-sm">{quote.upgrade ? `Upgrade ${quote.upgrade.fromPlan.name} → ${quote.plan.name}` : `Paket ${quote.plan.name}`}</p>
 						</div>
 
 						<Field.Field data-invalid={!!couponError || undefined}>
@@ -318,8 +321,17 @@
 
 						<Separator />
 						<dl class="grid grid-cols-[1fr_auto] gap-y-2 text-sm">
-							<dt class="text-muted-foreground">Harga</dt>
-							<dd class="text-right tabular-nums">{rupiah(quote.subtotal)}</dd>
+							{#if quote.upgrade}
+								<dt class="text-muted-foreground">Harga paket {quote.plan.name}</dt>
+								<dd class="text-right tabular-nums">{rupiah(quote.price)}</dd>
+								<dt class="text-muted-foreground">Sudah punya paket {quote.upgrade.fromPlan.name}</dt>
+								<dd class="text-hot text-right tabular-nums">−{rupiah(quote.upgrade.credit)}</dd>
+								<dt class="text-muted-foreground">Bayar selisih</dt>
+								<dd class="text-right tabular-nums">{rupiah(quote.subtotal)}</dd>
+							{:else}
+								<dt class="text-muted-foreground">Harga</dt>
+								<dd class="text-right tabular-nums">{rupiah(quote.subtotal)}</dd>
+							{/if}
 							{#if quote.discount}
 								<dt class="text-muted-foreground">Diskon</dt>
 								<dd class="text-right text-emerald-600 tabular-nums dark:text-emerald-400">−{rupiah(quote.discount)}</dd>
