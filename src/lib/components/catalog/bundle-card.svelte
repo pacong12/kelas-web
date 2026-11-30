@@ -29,7 +29,7 @@
 <article
 	use:reveal
 	style="--d:{index * 90}ms"
-	class="bundle group bg-card relative isolate grid overflow-hidden rounded-3xl md:grid-cols-[1fr_1.1fr]"
+	class="bundle group bg-card relative isolate grid grid-cols-1 overflow-hidden rounded-3xl md:grid-cols-[1fr_1.1fr]"
 >
 	<!-- Covers fanned out on a blue field with logo shapes -->
 	<div class="stage bg-primary relative min-h-56 overflow-hidden">
@@ -54,7 +54,7 @@
 		{/if}
 	</div>
 
-	<div class="flex flex-col gap-5 p-7 md:p-9">
+	<div class="flex min-w-0 flex-col gap-5 p-7 md:p-9">
 		<div>
 			<p class="text-hot font-mono text-xs tracking-[0.18em] uppercase">Promo bundel · {bundle.items.length} kelas</p>
 			<h3 class="display mt-3 text-3xl md:text-4xl">{bundle.title}</h3>

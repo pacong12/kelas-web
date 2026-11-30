@@ -1,25 +1,62 @@
 <script lang="ts">
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import LibraryIcon from '@lucide/svelte/icons/library';
+	import PlayIcon from '@lucide/svelte/icons/play';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import * as Accordion from '$lib/components/ui/accordion/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Empty from '$lib/components/ui/empty/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import EditorDemo from '$lib/components/home/editor-demo.svelte';
+	import BeforeAfter from '$lib/components/home/before-after.svelte';
+	import BuyBar from '$lib/components/home/buy-bar.svelte';
 	import FlowHero from '$lib/components/home/flow-hero.svelte';
+	import ForWho from '$lib/components/home/for-who.svelte';
+	import Offer from '$lib/components/home/offer.svelte';
 	import BigWordmark from '$lib/components/home/big-wordmark.svelte';
 	import HighlightTitle from '$lib/components/highlight-title.svelte';
+	import BundleCard from '$lib/components/catalog/bundle-card.svelte';
 	import CourseCard from '$lib/components/catalog/course-card.svelte';
+	import OtherProducts from '$lib/components/catalog/other-products.svelte';
+	import TrailerDialog from '$lib/components/learn/trailer-dialog.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
-	import { duration, rupiah } from '$lib/format.js';
+	import { rupiah } from '$lib/format.js';
 	import { inview } from '$lib/inview.js';
+	import { classPlan } from '$lib/learn.js';
 	import { countUp, reveal } from '$lib/motion.js';
-	import type { CatalogItem } from '$lib/types.js';
+	import type { OtherProduct } from '$lib/other-products.js';
+	import type { CatalogBundle, CatalogDetail, CatalogItem } from '$lib/types.js';
+
+	/**
+	 * Landing page: what the class does, how it works, who it's for, then the main class (the first one
+	 * in the admin's order) with its syllabus and price, the other classes, bundles and products.
+	 */
 
 	const catalog = api<CatalogItem[]>('/catalog', { auth: false });
+
+	// The main class: first in the admin's order that has a price
+	let main = $state<CatalogItem | null>(null);
+	let detail = $state<CatalogDetail | null>(null);
+	catalog.then(
+		(items) => {
+			main = items.find((i) => classPlan(i.plans)) ?? null;
+			if (main) api<CatalogDetail>(`/catalog/${main.slug}`, { auth: false }).then((d) => (detail = d), () => {});
+		},
+		() => {} // the catalog section shows the error
+	);
+	const plan = $derived(main ? classPlan(main.plans) : undefined);
+	const before = $derived(main?.compareAtPrice && plan && main.compareAtPrice > plan.price ? main.compareAtPrice : null);
+	const buyHref = $derived(main && plan ? `/checkout?course=${encodeURIComponent(main.slug)}&plan=${encodeURIComponent(plan.code)}` : '/courses');
+	const firstPreview = $derived(detail?.curriculum.flatMap((m) => m.lessons).find((l) => l.previewLessonId)?.previewLessonId ?? null);
+	let trailerId = $state<string | null>(null);
+
+	// Optional sections: the page works without them
+	let bundles = $state<CatalogBundle[]>([]);
+	api<CatalogBundle[]>('/catalog/bundles', { auth: false }).then((r) => (bundles = r), () => {});
+	let others = $state<OtherProduct[]>([]);
+	api<OtherProduct[]>('/other-products', { auth: false }).then((r) => (others = r), () => {});
 
 	const owned = (slug: string) => auth.user?.enrollments.some((e) => e.product.slug === slug) ?? false;
 
@@ -62,7 +99,12 @@
 			q: 'Bayarnya lewat apa? Setelah bayar gimana?',
 			a: 'Pembayaran lewat DOKU (virtual account bank dan metode lain yang tersedia di halaman bayar). Setelah pembayaran terkonfirmasi, akses kelas langsung aktif di akunmu dan info masuknya dikirim ke email.'
 		},
-		{ q: 'Materinya bisa diulang?', a: 'Bisa. Video, prompt, dan file pendukung tersimpan di akunmu; buka lagi kapan saja selama aksesmu aktif.' }
+		{ q: 'Materinya bisa diulang?', a: 'Bisa. Sekali bayar, akses selamanya. Video, prompt, dan file pendukung bisa kamu buka lagi kapan saja.' },
+		{ q: 'Harus daftar akun dulu?', a: 'Tidak perlu. Akunmu dibuat otomatis saat membeli, lalu kamu mengatur password lewat tautan di email.' },
+		{
+			q: 'Kalau beli satu kelas, kelas lain ikut terbuka?',
+			a: 'Tidak. Yang terbuka hanya kelas yang kamu beli, dengan semua modulnya. Kelas lain bisa dibeli terpisah, atau sekaligus lewat promo bundel.'
+		}
 	];
 
 	function stats(items: CatalogItem[]) {
@@ -83,9 +125,16 @@
 	/>
 </svelte:head>
 
+{#if main}
+	<TrailerDialog slug={main.slug} bind:lessonId={trailerId} {buyHref} />
+	{#if plan && !owned(main.slug)}
+		<BuyBar title={main.title} price={plan.price} {before} href={buyHref} hideOn="[data-buy], footer" rescan={bundles.length} />
+	{/if}
+{/if}
+
 <div class="overflow-x-clip">
 	<!-- ── Hero ── -->
-	<section class="mx-auto max-w-6xl px-4 pt-14 md:pt-20">
+	<section data-buy class="mx-auto max-w-6xl px-4 pt-14 md:pt-20">
 		<p class="rise eyebrow">Kelas ngedit pakai AI</p>
 		<HighlightTitle
 			tag="h1"
@@ -95,11 +144,18 @@
 			class="mt-5 text-[clamp(2.6rem,6.6vw,5rem)]"
 		/>
 		<div class="rise mt-8 flex flex-wrap items-center gap-3" style="--d:180ms">
-			<Button size="lg" href="#katalog">Lihat kelasnya</Button>
 			{#if auth.user}
-				<Button size="lg" variant="outline" href="/learn">Lanjut belajar</Button>
+				<Button size="lg" href="/learn">Lanjut belajar</Button>
+				<Button size="lg" variant="outline" href="#beli">Lihat kelasnya</Button>
 			{:else}
-				<Button size="lg" variant="outline" href="#cara-kerja">Cara kerjanya</Button>
+				<Button size="lg" href="#beli" class="group/h">
+					{plan ? `Beli kelas · ${rupiah(plan.price)}` : 'Lihat kelasnya'} <ArrowRightIcon class="transition-transform group-hover/h:translate-x-1" />
+				</Button>
+				{#if firstPreview}
+					<Button size="lg" variant="outline" onclick={() => (trailerId = firstPreview)}><PlayIcon class="fill-current" /> Tonton trailer</Button>
+				{:else}
+					<Button size="lg" variant="outline" href="#cara-kerja">Cara kerjanya</Button>
+				{/if}
 			{/if}
 		</div>
 	</section>
@@ -139,6 +195,17 @@
 			</section>
 		{/if}
 	{/await}
+
+	<!-- ── Manual vs chat ── -->
+	<section class="mx-auto max-w-6xl px-4 pt-24 md:pt-32" aria-labelledby="banding">
+		<div use:reveal class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+			<h2 id="banding" class="display text-[clamp(2.25rem,5.5vw,4rem)]">
+				Dulu geser-geser,<br /><span class="dim">sekarang tinggal bilang.</span>
+			</h2>
+			<p class="text-muted-foreground max-w-xs leading-relaxed">Geser pembatasnya. Kiri kerja manual di timeline, kanan cukup jelaskan maunya apa.</p>
+		</div>
+		<div use:reveal style="--d:120ms" class="mt-12"><BeforeAfter /></div>
+	</section>
 
 	<!-- ── What the AI does ── -->
 	<section use:inview class="features mx-auto max-w-6xl px-4 py-24 md:py-32" aria-labelledby="fitur">
@@ -230,45 +297,92 @@
 		</div>
 	</section>
 
-	<!-- ── Catalog ── -->
-	<section id="katalog" class="border-border scroll-mt-20 border-t" aria-labelledby="katalog-judul">
+	<!-- ── Who it's for ── -->
+	<section class="mx-auto max-w-6xl px-4 pb-24 md:pb-32" aria-labelledby="untuk">
+		<h2 use:reveal id="untuk" class="display text-[clamp(2.25rem,5.5vw,4rem)]">
+			Cocok buat kamu<br /><span class="dim">yang ogah ribet.</span>
+		</h2>
+		<div class="mt-14"><ForWho /></div>
+	</section>
+
+	<!-- ── Main class: syllabus + price ── -->
+	<section id="beli" class="border-border scroll-mt-16 border-t" aria-labelledby="beli-judul">
 		<div class="mx-auto max-w-6xl px-4 py-24 md:py-32">
 			<div use:reveal>
-				<p class="eyebrow">Kelas</p>
-				<h2 id="katalog-judul" class="display mt-5 text-[clamp(2.25rem,5.5vw,4rem)]">
-					Pilih kelasnya,<br /><span class="dim">mulai hari ini.</span>
+				<p class="eyebrow">Isi kelas</p>
+				<h2 id="beli-judul" class="display mt-5 text-[clamp(2.25rem,5.5vw,4rem)]">
+					Bayar sekali,<br /><span class="dim">semua modul terbuka.</span>
 				</h2>
 			</div>
-
-			{#await catalog}
-				<div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-					{#each [1, 2, 3] as i (i)}<Skeleton class="h-96 rounded-2xl" />{/each}
-				</div>
-			{:then items}
-				{#if items.length === 0}
-					<Empty.Root class="border-border mt-14 rounded-2xl border border-dashed">
-						<Empty.Header>
-							<Empty.Media variant="icon"><LibraryIcon /></Empty.Media>
-							<Empty.Title>Belum ada kelas</Empty.Title>
-							<Empty.Description>Kelas baru akan segera hadir.</Empty.Description>
-						</Empty.Header>
-					</Empty.Root>
-				{:else}
-					<div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-						{#each items.slice(0, 3) as item, i (item.slug)}<CourseCard {item} index={i} />{/each}
-					</div>
-					<div class="mt-10 flex justify-center">
-						<Button size="lg" variant="outline" href="/courses" class="group/all">
-							Lihat semua kelas{#if items.length > 3}&nbsp;({items.length}){/if}
-							<ArrowRightIcon class="transition-transform group-hover/all:translate-x-1" />
-						</Button>
-					</div>
-				{/if}
-			{:catch err}
-				<div class="mt-14"><ErrorAlert error={err} /></div>
-			{/await}
+			<div class="mt-14" data-buy>
+				{#await catalog}
+					<div class="grid gap-6 lg:grid-cols-[1.55fr_1fr]"><Skeleton class="h-96 rounded-3xl" /><Skeleton class="h-96 rounded-3xl" /></div>
+				{:then}
+					{#if main}
+						<Offer item={main} {detail} owned={owned(main.slug)} {buyHref} onplay={(id) => (trailerId = id)} />
+					{:else}
+						<Empty.Root class="border-border rounded-2xl border border-dashed">
+							<Empty.Header>
+								<Empty.Media variant="icon"><LibraryIcon /></Empty.Media>
+								<Empty.Title>Belum ada kelas</Empty.Title>
+								<Empty.Description>Kelas baru akan segera hadir.</Empty.Description>
+							</Empty.Header>
+						</Empty.Root>
+					{/if}
+				{:catch err}
+					<ErrorAlert error={err} />
+				{/await}
+			</div>
 		</div>
 	</section>
+
+	<!-- ── Other classes ── -->
+	{#await catalog then items}
+		{@const rest = items.filter((i) => i.slug !== main?.slug)}
+		{#if rest.length}
+			<section id="katalog" class="mx-auto max-w-6xl scroll-mt-20 px-4 pb-24 md:pb-32" aria-labelledby="katalog-judul">
+				<div use:reveal class="flex flex-wrap items-end justify-between gap-6">
+					<h2 id="katalog-judul" class="display text-[clamp(2rem,4.5vw,3.25rem)]">
+						Kelas lain<br /><span class="dim">di framix.</span>
+					</h2>
+					<Button size="lg" variant="outline" href="/courses" class="group/all">
+						Lihat semua kelas <ArrowRightIcon class="transition-transform group-hover/all:translate-x-1" />
+					</Button>
+				</div>
+				{#if rest.length === 1}
+					<div class="mt-12"><CourseCard item={rest[0]} wide /></div>
+				{:else}
+					<div class="mt-12 grid gap-5 sm:grid-cols-2 {rest.length === 2 ? '' : 'lg:grid-cols-3'}">
+						{#each rest.slice(0, 3) as item, i (item.slug)}<CourseCard {item} index={i} />{/each}
+					</div>
+				{/if}
+			</section>
+		{/if}
+	{:catch}
+		<!-- reported above -->
+	{/await}
+
+	<!-- ── Bundles ── -->
+	{#if bundles.length}
+		<section data-buy id="bundel" class="mx-auto max-w-6xl scroll-mt-20 px-4 pb-24 md:pb-32" aria-labelledby="bundel-judul">
+			<h2 use:reveal id="bundel-judul" class="display text-[clamp(2rem,4.5vw,3.25rem)]">
+				Ambil sekaligus,<br /><span class="dim">bayar lebih hemat.</span>
+			</h2>
+			<div class="mt-12 flex flex-col gap-6">
+				{#each bundles.slice(0, 2) as b, i (b.slug)}<BundleCard bundle={b} index={i} />{/each}
+			</div>
+		</section>
+	{/if}
+
+	<!-- ── Other products ── -->
+	{#if others.length}
+		<section class="mx-auto max-w-6xl px-4 pb-24 md:pb-32" aria-labelledby="produk-lain">
+			<h2 use:reveal id="produk-lain" class="display text-[clamp(2rem,4.5vw,3.25rem)]">
+				Pelengkap ngedit<br /><span class="dim">biar makin ngebut.</span>
+			</h2>
+			<div class="mt-12"><OtherProducts items={others} /></div>
+		</section>
+	{/if}
 
 	<!-- ── FAQ ── -->
 	<section id="faq" class="border-border scroll-mt-20 border-t" aria-labelledby="faq-judul">
@@ -298,13 +412,19 @@
 	</section>
 
 	<!-- ── Closing ── -->
-	<section class="border-border border-t">
+	<section data-buy class="border-border border-t">
 		<div use:reveal class="mx-auto flex max-w-6xl flex-col items-center px-4 py-28 text-center md:py-40">
 			<h2 class="display text-[clamp(3rem,10vw,8rem)]">
 				Edit video<br /><span class="dim">sambil ngobrol.</span>
 			</h2>
 			<div class="mt-12 flex flex-wrap justify-center gap-3">
-				<Button size="lg" href="#katalog">Pilih kelas</Button>
+				{#if main && plan && !owned(main.slug)}
+					<Button size="lg" href={buyHref} class="group/e">
+						Beli kelas · {rupiah(plan.price)} <ArrowRightIcon class="transition-transform group-hover/e:translate-x-1" />
+					</Button>
+				{:else}
+					<Button size="lg" href="/courses">Lihat semua kelas</Button>
+				{/if}
 				{#if !auth.user}<Button size="lg" variant="outline" href="/login">Sudah beli? Masuk</Button>{/if}
 			</div>
 		</div>

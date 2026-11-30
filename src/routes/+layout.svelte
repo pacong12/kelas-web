@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { ModeWatcher } from 'mode-watcher';
+	import { browser } from '$app/env';
 	import { onNavigate } from '$app/navigation';
 	import favicon from '$lib/assets/favicon.svg';
 	import { Toaster } from '$lib/components/ui/sonner/index.js';
@@ -10,7 +11,7 @@
 
 	let { children }: LayoutProps = $props();
 
-	restoreSession();
+	if (browser) restoreSession(); // /lp is prerendered at build time
 
 	// Smooth page changes (View Transitions API): only the element named `page` animates (app.css).
 	// Same-page updates (filters, query params) stay instant.
