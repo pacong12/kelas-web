@@ -8,6 +8,7 @@ import ReceiptIcon from '@lucide/svelte/icons/receipt';
 import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
 import ShieldIcon from '@lucide/svelte/icons/shield';
 import TicketPercentIcon from '@lucide/svelte/icons/ticket-percent';
+import PackageIcon from '@lucide/svelte/icons/package';
 import UserCogIcon from '@lucide/svelte/icons/user-cog';
 import UsersIcon from '@lucide/svelte/icons/users';
 import type { Component } from 'svelte';
@@ -68,7 +69,8 @@ export const adminNav: NavArea = {
 			label: 'Penjualan',
 			items: [
 				{ title: 'Order', href: '/admin/orders', icon: ReceiptIcon },
-				{ title: 'Kupon', href: '/admin/coupons', icon: TicketPercentIcon }
+				{ title: 'Kupon', href: '/admin/coupons', icon: TicketPercentIcon },
+				{ title: 'Bundel promo', href: '/admin/bundles', icon: PackageIcon }
 			]
 		},
 		{

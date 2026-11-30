@@ -17,7 +17,6 @@
 			title: 'Akun',
 			links: [
 				{ href: '/login', label: 'Masuk' },
-				{ href: '/register', label: 'Daftar' },
 				{ href: '/forgot-password', label: 'Lupa password' }
 			]
 		}

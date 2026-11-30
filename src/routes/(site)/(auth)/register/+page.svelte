@@ -1,136 +1,45 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
+	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
+	import CreditCardIcon from '@lucide/svelte/icons/credit-card';
+	import MailIcon from '@lucide/svelte/icons/mail';
+	import PlayIcon from '@lucide/svelte/icons/play';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Field from '$lib/components/ui/field/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Spinner } from '$lib/components/ui/spinner/index.js';
 	import AuthCard from '$lib/components/auth-card.svelte';
-	import ErrorAlert from '$lib/components/error-alert.svelte';
-	import PasswordInput from '$lib/components/password-input.svelte';
-	import PasswordRequirements from '$lib/components/password-requirements.svelte';
-	import SuccessAlert from '$lib/components/success-alert.svelte';
-	import { api, ApiError } from '$lib/api.js';
-	import { login } from '$lib/auth.svelte.js';
-	import { homeFor, redirectIfLoggedIn, safeNext } from '$lib/guard.js';
-	import { isStrongPassword } from '$lib/password-policy.js';
-	import { emailError, nameError } from '$lib/validation.js';
 
-	const next = $derived(safeNext(page.url.searchParams.get('next')));
-
-	let name = $state('');
-	let email = $state('');
-	let password = $state('');
-	let confirm = $state('');
-	/** Show the mismatch error only after the user has left the confirm field or tried to submit. */
-	let confirmTouched = $state(false);
-	/** Set on the first submit attempt: unmet password rules turn red from then on. */
-	let submitted = $state(false);
-	let busy = $state(false);
-	let error = $state<unknown>(null);
-	/** Set when registration was accepted but auto-login failed (e.g. the email already had an account). */
-	let accepted = $state('');
-
-	const mismatch = $derived(confirmTouched && confirm !== password);
-	const weak = $derived(!isStrongPassword(password, { email, name }));
-	const nameInvalid = $derived(submitted ? nameError(name) : null);
-	const emailInvalid = $derived(submitted ? emailError(email) : null);
-
-	$effect(() => {
-		redirectIfLoggedIn(next);
-	});
-
-	async function submit(e: SubmitEvent) {
-		e.preventDefault();
-		submitted = true;
-		confirmTouched = true;
-		if (nameError(name) || emailError(email) || weak || confirm !== password) return;
-		busy = true;
-		error = null;
-		try {
-			// 202 with the same response whether or not the email exists (no account enumeration)
-			const res = await api<{ message: string }>('/auth/register', {
-				body: { name: name.trim(), email: email.trim(), password },
-				auth: false
-			});
-			try {
-				const me = await login(email.trim(), password);
-				await goto(next ?? homeFor(me), { replace: true });
-			} catch (err) {
-				if (err instanceof ApiError && err.status === 401) accepted = res.message;
-				else throw err;
-			}
-		} catch (err) {
-			error = err;
-		} finally {
-			busy = false;
-		}
-	}
+	/**
+	 * There's no sign-up form: a framix account is created at checkout (first purchase) and the
+	 * set-password link arrives by email. Old links to /register land here and are pointed to the catalog.
+	 */
+	const STEPS = [
+		{ icon: CreditCardIcon, title: 'Pilih kelas & bayar', body: 'Pilih paket atau bundel, isi nama dan email saat checkout.' },
+		{ icon: MailIcon, title: 'Cek email', body: 'Akunmu dibuat otomatis. Tautan untuk membuat password dikirim ke email itu.' },
+		{ icon: PlayIcon, title: 'Langsung belajar', body: 'Masuk, dan kelas yang kamu beli sudah terbuka.' }
+	];
 </script>
 
-<AuthCard title="Daftar akun" description="Buat akun untuk menyimpan progres dan mengakses kelas.">
-	{#if accepted}
-		<SuccessAlert title="Pendaftaran diterima">{accepted}</SuccessAlert>
-		<Button href="/login?email={encodeURIComponent(email)}" class="w-full">Ke halaman masuk</Button>
-	{:else}
-		<ErrorAlert {error} />
-		<form novalidate onsubmit={submit}>
-			<Field.Group>
-				<Field.Field data-invalid={!!nameInvalid || undefined}>
-					<Field.Label for="name">Nama</Field.Label>
-					<Input
-						id="name"
-						bind:value={name}
-						autocomplete="name"
-						maxlength={120}
-						required
-						aria-invalid={!!nameInvalid || undefined}
-					/>
-					{#if nameInvalid}<Field.Error>{nameInvalid}</Field.Error>{/if}
-				</Field.Field>
-				<Field.Field data-invalid={!!emailInvalid || undefined}>
-					<Field.Label for="email">Email</Field.Label>
-					<Input
-						id="email"
-						type="email"
-						bind:value={email}
-						autocomplete="email"
-						maxlength={200}
-						required
-						aria-invalid={!!emailInvalid || undefined}
-					/>
-					{#if emailInvalid}<Field.Error>{emailInvalid}</Field.Error>{/if}
-				</Field.Field>
-				<Field.Field data-invalid={(submitted && weak) || undefined}>
-					<Field.Label for="password">Password</Field.Label>
-					<PasswordInput
-						id="password"
-						bind:value={password}
-						autocomplete="new-password"
-						invalid={submitted && weak}
-						describedby="password-rules"
-					/>
-					<PasswordRequirements id="password-rules" {password} owner={{ email, name }} showErrors={submitted} />
-				</Field.Field>
-				<Field.Field data-invalid={mismatch || undefined}>
-					<Field.Label for="confirm">Ulangi password</Field.Label>
-					<PasswordInput
-						id="confirm"
-						bind:value={confirm}
-						autocomplete="new-password"
-						invalid={mismatch}
-						onblur={() => (confirmTouched = confirm !== '')}
-					/>
-					{#if mismatch}<Field.Error>Password tidak sama.</Field.Error>{/if}
-				</Field.Field>
-				<Button type="submit" class="w-full" disabled={busy}>
-					{#if busy}<Spinner />{/if} Daftar
-				</Button>
-			</Field.Group>
-		</form>
-	{/if}
+<AuthCard title="Akun dibuat saat membeli" description="framix khusus pembeli kelas, jadi tidak ada pendaftaran terpisah.">
+	<ol class="flex flex-col gap-4">
+		{#each STEPS as s, i (s.title)}
+			<li class="flex gap-3">
+				<span
+					class="grid size-9 shrink-0 place-items-center rounded-xl text-white"
+					style="background:{['var(--primary)', 'var(--hot)', 'var(--bh-yellow)'][i]}; {i === 2 ? 'color:#141414' : ''}"
+				>
+					<s.icon class="size-4" />
+				</span>
+				<div>
+					<p class="font-medium">{s.title}</p>
+					<p class="text-muted-foreground text-sm leading-relaxed">{s.body}</p>
+				</div>
+			</li>
+		{/each}
+	</ol>
+	<Button href="/courses" class="group/go mt-6 w-full">
+		Lihat kelas <ArrowRightIcon class="transition-transform group-hover/go:translate-x-1" />
+	</Button>
 
 	{#snippet footer()}
-		Sudah punya akun? <Button variant="link" class="h-auto p-0" href="/login">Masuk</Button>
+		Sudah pernah membeli?
+		<Button variant="link" class="h-auto p-0" href="/login">Masuk</Button>
 	{/snippet}
 </AuthCard>

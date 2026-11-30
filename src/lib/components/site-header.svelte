@@ -70,7 +70,7 @@
 				</DropdownMenu.Root>
 			{:else}
 				<Button variant="outline" href="/login">Masuk</Button>
-				<Button href="/register">Daftar</Button>
+				<Button href="/courses">Beli kelas</Button>
 			{/if}
 		</div>
 	</div>

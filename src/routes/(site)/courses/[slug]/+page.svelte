@@ -16,6 +16,8 @@
 	import HighlightTitle from '$lib/components/highlight-title.svelte';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import LessonThumb from '$lib/components/learn/lesson-thumb.svelte';
+	import TrailerDialog from '$lib/components/learn/trailer-dialog.svelte';
+	import BundleCard from '$lib/components/catalog/bundle-card.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import { api, ApiError } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
@@ -23,7 +25,7 @@
 	import { lessonHref } from '$lib/learn.js';
 	import { countUp, reveal, tilt } from '$lib/motion.js';
 	import { cn } from '$lib/utils.js';
-	import type { CatalogDetail, Plan } from '$lib/types.js';
+	import type { CatalogBundle, CatalogDetail, Plan } from '$lib/types.js';
 
 	const slug = $derived(page.params.slug!);
 
@@ -36,6 +38,16 @@
 		api<CatalogDetail>(`/catalog/${s}`, { auth: false }).then(
 			(c) => (course = c),
 			(err) => (error = err)
+		);
+	});
+
+	// Promo bundles that include this class
+	let bundles = $state<CatalogBundle[]>([]);
+	$effect(() => {
+		const s = slug;
+		api<CatalogBundle[]>('/catalog/bundles', { auth: false }).then(
+			(all) => (bundles = all.filter((b) => b.items.some((i) => i.product.slug === s))),
+			() => (bundles = [])
 		);
 	});
 
@@ -52,9 +64,8 @@
 	const planName = (tier: number) => course?.plans.find((p) => p.tier === tier)?.name ?? `Tier ${tier}`;
 	const lowestTier = $derived(course?.plans[0]?.tier ?? 1);
 
-	/** Free preview: open to any signed-in user; visitors sign in first and come back. */
-	const previewHref = (lessonId: string) =>
-		auth.user ? lessonHref(slug, lessonId) : `/login?next=${encodeURIComponent(lessonHref(slug, lessonId))}`;
+	/** Free trailer: plays in a popup for anyone, no sign-in (accounts only exist after a purchase). */
+	let trailerId = $state<string | null>(null);
 
 	const checkoutHref = (plan: Plan) => `/checkout?course=${encodeURIComponent(slug)}&plan=${encodeURIComponent(plan.code)}`;
 
@@ -67,6 +78,8 @@
 	const countRupiah = (n: number) => rupiah(Math.round(n));
 	const minutes = (sec: number) => Math.max(1, Math.round(sec / 60));
 </script>
+
+{#if course}<TrailerDialog {slug} bind:lessonId={trailerId} buyHref="#paket" />{/if}
 
 <svelte:head><title>{course?.title ?? 'Kelas'} · framix</title></svelte:head>
 
@@ -126,8 +139,8 @@
 						</Button>
 					{/if}
 					{#if firstPreview && ownedTier === 0}
-						<Button size="lg" variant="outline" href={previewHref(firstPreview)}>
-							<span class="play relative grid place-items-center"><CirclePlayIcon /></span> Tonton gratis
+						<Button size="lg" variant="outline" onclick={() => (trailerId = firstPreview)}>
+							<span class="play relative grid place-items-center"><CirclePlayIcon /></span> Tonton trailer
 						</Button>
 					{/if}
 				</div>
@@ -274,6 +287,15 @@
 			</section>
 		{/if}
 
+		{#if bundles.length}
+			<section class="mt-16" aria-label="Promo bundel">
+				<p use:reveal class="eyebrow mb-6">Lebih hemat dengan bundel</p>
+				<div class="flex flex-col gap-6">
+					{#each bundles as b, i (b.slug)}<BundleCard bundle={b} index={i} />{/each}
+				</div>
+			</section>
+		{/if}
+
 		<!-- ── Curriculum ── -->
 		<section class="mt-24 md:mt-32">
 			<div use:reveal>
@@ -319,11 +341,11 @@
 											<div class="min-w-0 flex-1">
 												<p class="line-clamp-2 font-medium">{lesson.title}</p>
 												<p class="text-muted-foreground text-xs">
-													{lesson.type === 'VIDEO' ? 'Video' : 'Bacaan'}{#if lesson.previewLessonId}&nbsp;· gratis ditonton{/if}
+													{lesson.type === 'VIDEO' ? 'Video' : 'Bacaan'}{#if lesson.previewLessonId}&nbsp;· trailer gratis{/if}
 												</p>
 											</div>
 											{#if lesson.previewLessonId}
-												<Button size="sm" variant="outline" href={previewHref(lesson.previewLessonId)}>
+												<Button size="sm" variant="outline" onclick={() => (trailerId = lesson.previewLessonId)}>
 													<CirclePlayIcon /> Tonton
 												</Button>
 											{:else if Math.max(mod.minTier, lesson.minTier) > lowestTier}

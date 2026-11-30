@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import LockIcon from '@lucide/svelte/icons/lock';
 	import SearchXIcon from '@lucide/svelte/icons/search-x';
 	import type { Snippet } from 'svelte';
@@ -37,7 +38,14 @@
 			<Empty.Title>{(error as ApiError).status === 404 ? 'Kelas tidak ditemukan' : 'Kamu belum punya akses ke kelas ini'}</Empty.Title>
 			<Empty.Description>{(error as ApiError).message}</Empty.Description>
 		</Empty.Header>
-		<Empty.Content><Button href="/courses">Lihat katalog</Button></Empty.Content>
+		<Empty.Content>
+			{#if (error as ApiError).status === 403}
+				<Button href="/courses/{page.params.slug}">Buka kelas ini</Button>
+				<Button variant="outline" href="/courses#bundel">Lihat promo bundel</Button>
+			{:else}
+				<Button href="/courses">Lihat katalog</Button>
+			{/if}
+		</Empty.Content>
 	</Empty.Root>
 {:else if error}
 	<ErrorAlert {error} />

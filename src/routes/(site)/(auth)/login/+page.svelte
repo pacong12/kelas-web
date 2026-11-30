@@ -87,7 +87,7 @@
 	</form>
 
 	{#snippet footer()}
-		Belum punya akun?
-		<Button variant="link" class="h-auto p-0" href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'}>Daftar</Button>
+		Belum punya akun? Akun dibuat otomatis saat kamu membeli kelas.
+		<Button variant="link" class="h-auto p-0" href="/courses">Lihat kelas</Button>
 	{/snippet}
 </AuthCard>

@@ -15,6 +15,17 @@ export type CatalogItem = {
   startingPrice: number | null;
 };
 
+/** Promo bundle: several classes (each with a plan) for one fixed price. `worth` = their plans' total. */
+export type CatalogBundle = {
+  slug: string;
+  title: string;
+  description: string | null;
+  price: number;
+  compareAtPrice: number | null;
+  worth: number;
+  items: { product: { slug: string; title: string; coverUrl: string | null }; plan: { code: string; name: string; tier: number; price: number } }[];
+};
+
 export type CatalogDetail = CatalogItem & {
   curriculum: {
     title: string;
@@ -35,8 +46,15 @@ export type CatalogDetail = CatalogItem & {
 };
 
 export type Quote = {
-  product: { slug: string; title: string };
-  plan: { code: string; name: string; tier: number };
+  /** null for a bundle */
+  product: { slug: string; title: string } | null;
+  plan: { code: string; name: string; tier: number } | null;
+  /** Set when buying a bundle; `owned` = the signed-in buyer already has that class at that tier */
+  bundle: {
+    slug: string;
+    title: string;
+    items: { product: { slug: string; title: string }; plan: { code: string; name: string; tier: number; price: number }; owned: boolean }[];
+  } | null;
   coupon: { code: string; type: "PERCENT" | "FIXED"; value: number } | null;
   /** Signed-in buyer who already owns a lower plan: that plan and the amount taken off */
   upgrade: { fromPlan: { code: string; name: string }; credit: number } | null;
