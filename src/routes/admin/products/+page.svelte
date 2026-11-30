@@ -18,6 +18,7 @@
 	import ProductForm from '$lib/components/admin/product-form.svelte';
 	import { api } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
+	import { classPlan } from '$lib/learn.js';
 	import type { AdminProduct } from '$lib/admin/types.js';
 
 	/** Classes in catalog order. The arrows move a class; the new order is saved right away. */
@@ -49,13 +50,7 @@
 	let createOpen = $state(false);
 	let creating = $state(false);
 
-	const priceRange = (p: AdminProduct) => {
-		const prices = p.plans.filter((x) => x.isActive).map((x) => x.price);
-		if (!prices.length) return '—';
-		const lo = Math.min(...prices);
-		const hi = Math.max(...prices);
-		return lo === hi ? rupiah(lo) : `${rupiah(lo)} – ${rupiah(hi)}`;
-	};
+	const priceOf = (p: AdminProduct) => classPlan(p.plans.filter((x) => x.isActive))?.price ?? null;
 </script>
 
 <PageHeader title="Kelas" description="Urutan di sini sama dengan urutan di katalog.">
@@ -84,7 +79,6 @@
 					<Table.Head class="w-20">Urutan</Table.Head>
 					<Table.Head>Kelas</Table.Head>
 					<Table.Head>Status</Table.Head>
-					<Table.Head class="text-right">Paket</Table.Head>
 					<Table.Head class="text-right">Harga</Table.Head>
 					<Table.Head></Table.Head>
 				</Table.Row>
@@ -124,8 +118,17 @@
 								{#if p.brandProfileEnabled}<Badge variant="outline">Brand kamu</Badge>{/if}
 							</div>
 						</Table.Cell>
-						<Table.Cell class="text-right tabular-nums">{p.plans.length}</Table.Cell>
-						<Table.Cell class="text-right tabular-nums">{priceRange(p)}</Table.Cell>
+						<Table.Cell class="text-right tabular-nums">
+							{@const price = priceOf(p)}
+							{#if price === null}
+								<span class="text-muted-foreground">Belum ada harga</span>
+							{:else}
+								{#if p.compareAtPrice && p.compareAtPrice > price}
+									<div class="text-muted-foreground text-xs line-through">{rupiah(p.compareAtPrice)}</div>
+								{/if}
+								<div class="font-medium">{rupiah(price)}</div>
+							{/if}
+						</Table.Cell>
 						<Table.Cell class="text-right">
 							<Button variant="outline" size="sm" href="/admin/products/{p.id}">Kelola</Button>
 						</Table.Cell>
@@ -140,7 +143,7 @@
 	<Dialog.Content class="max-h-[90svh] overflow-y-auto sm:max-w-lg">
 		<Dialog.Header>
 			<Dialog.Title>Kelas baru</Dialog.Title>
-			<Dialog.Description>Mulai sebagai draf; tambahkan paket dan materi sebelum diterbitkan.</Dialog.Description>
+			<Dialog.Description>Mulai sebagai draf; isi harga dan materi sebelum diterbitkan.</Dialog.Description>
 		</Dialog.Header>
 		{#if createOpen}
 			<ProductForm
