@@ -32,6 +32,8 @@
 	/** ?bundle=slug buys a promo bundle instead of one class plan */
 	const bundleSlug = page.url.searchParams.get('bundle') ?? '';
 	const target = bundleSlug ? { bundleSlug } : { productSlug: courseSlug, planCode };
+	/** ?coupon=CODE (promo links, /lp) is applied by itself */
+	const linkCoupon = page.url.searchParams.get('coupon') ?? undefined;
 	const hasTarget = !!bundleSlug || (!!courseSlug && !!planCode);
 
 	// ── price quote (and coupon) ──
@@ -52,10 +54,18 @@
 	$effect(() => {
 		if (!hasTarget || !auth.ready) return;
 		void auth.user?.id;
-		fetchQuote(untrack(() => quote?.coupon?.code)).then(
-			(q) => (quote = q),
-			(err) => (quoteError = err)
-		);
+		const code = untrack(() => (quote ? quote.coupon?.code : linkCoupon));
+		fetchQuote(code)
+			.catch((err) => {
+				// An ended coupon in the link shouldn't block buying: say so and use the normal price
+				if (!code || !(err instanceof ApiError) || err.status >= 500) throw err;
+				couponError = `${err.message} Harga kembali normal.`;
+				return fetchQuote();
+			})
+			.then(
+				(q) => (quote = q),
+				(err) => (quoteError = err)
+			);
 	});
 
 	async function applyCoupon() {
