@@ -7,6 +7,7 @@
 	import { Progress } from '$lib/components/ui/progress/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import ContinueCard from '$lib/components/learn/continue-card.svelte';
+	import LockedCourses from '$lib/components/learn/locked-courses.svelte';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
@@ -98,6 +99,7 @@
 			{/each}
 		</div>
 	{/if}
+	{#if auth.user?.role !== 'SUPERADMIN'}<LockedCourses ownedSlugs={list.map((c) => c.slug)} />{/if}
 {:catch err}
 	<ErrorAlert error={err} />
 {/await}

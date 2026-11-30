@@ -29,6 +29,10 @@
 
 	const courseSlug = page.url.searchParams.get('course') ?? '';
 	const planCode = page.url.searchParams.get('plan') ?? '';
+	/** ?bundle=slug buys a promo bundle instead of one class plan */
+	const bundleSlug = page.url.searchParams.get('bundle') ?? '';
+	const target = bundleSlug ? { bundleSlug } : { productSlug: courseSlug, planCode };
+	const hasTarget = !!bundleSlug || (!!courseSlug && !!planCode);
 
 	// ── price quote (and coupon) ──
 	let quote = $state<Quote | null>(null);
@@ -40,13 +44,13 @@
 	function fetchQuote(couponCode?: string) {
 		return api<Quote>('/checkout/quote', {
 			// Signed in: the quote knows the current plan, so an upgrade only costs the difference
-			body: { productSlug: courseSlug, planCode, ...(couponCode ? { couponCode } : {}) }
+			body: { ...target, ...(couponCode ? { couponCode } : {}) }
 		});
 	}
 
 	// Wait for the session check, and re-quote when the signed-in user changes (upgrade price)
 	$effect(() => {
-		if (!courseSlug || !planCode || !auth.ready) return;
+		if (!hasTarget || !auth.ready) return;
 		void auth.user?.id;
 		fetchQuote(untrack(() => quote?.coupon?.code)).then(
 			(q) => (quote = q),
@@ -125,8 +129,7 @@
 		try {
 			const res = await api<CheckoutResult>('/checkout', {
 				body: {
-					productSlug: courseSlug,
-					planCode,
+					...target,
 					buyerName: name.trim(),
 					buyerEmail: email.trim(),
 					...(phone.trim() ? { buyerPhone: phone.trim() } : {}),
@@ -155,12 +158,12 @@
 
 <SiteContainer>
 	<div>
-		<Button variant="ghost" size="sm" href={courseSlug ? `/courses/${courseSlug}#paket` : '/'} class="-ml-2">
+		<Button variant="ghost" size="sm" href={bundleSlug ? '/courses#bundel' : courseSlug ? `/courses/${courseSlug}#paket` : '/courses'} class="-ml-2">
 			<ArrowLeftIcon /> Kembali
 		</Button>
 	</div>
 
-	{#if !courseSlug || !planCode || quoteError}
+	{#if !hasTarget || quoteError}
 		<Empty.Root class="border border-dashed">
 			<Empty.Header>
 				<Empty.Media variant="icon"><ShoppingCartIcon /></Empty.Media>
@@ -286,10 +289,30 @@
 					{#if !quote}
 						<Skeleton class="h-24 w-full" />
 					{:else}
-						<div>
-							<p class="font-medium">{quote.product.title}</p>
-							<p class="text-muted-foreground text-sm">{quote.upgrade ? `Upgrade ${quote.upgrade.fromPlan.name} → ${quote.plan.name}` : `Paket ${quote.plan.name}`}</p>
-						</div>
+						{#if quote.bundle}
+							<div>
+								<p class="text-hot font-mono text-[11px] tracking-[0.16em] uppercase">Promo bundel</p>
+								<p class="font-medium">{quote.bundle.title}</p>
+								<ul class="mt-2 flex flex-col gap-1.5 text-sm">
+									{#each quote.bundle.items as it (it.product.slug)}
+										<li class="flex justify-between gap-3">
+											<span class="min-w-0 truncate">{it.product.title} · {it.plan.name}</span>
+											<span class="text-muted-foreground shrink-0 tabular-nums {it.owned ? '' : 'line-through'}">
+												{it.owned ? 'sudah punya' : rupiah(it.plan.price)}
+											</span>
+										</li>
+									{/each}
+								</ul>
+								{#if quote.bundle.items.some((i) => i.owned)}
+									<p class="text-muted-foreground mt-2 text-xs">Kelas yang sudah kamu punya tetap aman; tier yang lebih tinggi tidak diturunkan.</p>
+								{/if}
+							</div>
+						{:else if quote.product && quote.plan}
+							<div>
+								<p class="font-medium">{quote.product.title}</p>
+								<p class="text-muted-foreground text-sm">{quote.upgrade ? `Upgrade ${quote.upgrade.fromPlan.name} → ${quote.plan.name}` : `Paket ${quote.plan.name}`}</p>
+							</div>
+						{/if}
 
 						<Field.Field data-invalid={!!couponError || undefined}>
 							<Field.Label for="coupon">Kode kupon</Field.Label>
@@ -322,11 +345,18 @@
 						<Separator />
 						<dl class="grid grid-cols-[1fr_auto] gap-y-2 text-sm">
 							{#if quote.upgrade}
-								<dt class="text-muted-foreground">Harga paket {quote.plan.name}</dt>
+								<dt class="text-muted-foreground">Harga paket {quote.plan?.name}</dt>
 								<dd class="text-right tabular-nums">{rupiah(quote.price)}</dd>
 								<dt class="text-muted-foreground">Sudah punya paket {quote.upgrade.fromPlan.name}</dt>
 								<dd class="text-hot text-right tabular-nums">−{rupiah(quote.upgrade.credit)}</dd>
 								<dt class="text-muted-foreground">Bayar selisih</dt>
+								<dd class="text-right tabular-nums">{rupiah(quote.subtotal)}</dd>
+							{:else if quote.bundle}
+								<dt class="text-muted-foreground">Harga satuan</dt>
+								<dd class="text-muted-foreground text-right tabular-nums line-through">
+									{rupiah(quote.bundle.items.reduce((t, i) => t + i.plan.price, 0))}
+								</dd>
+								<dt class="text-muted-foreground">Harga bundel</dt>
 								<dd class="text-right tabular-nums">{rupiah(quote.subtotal)}</dd>
 							{:else}
 								<dt class="text-muted-foreground">Harga</dt>

@@ -305,7 +305,7 @@
 			</h2>
 			<div class="mt-12 flex flex-wrap justify-center gap-3">
 				<Button size="lg" href="#katalog">Pilih kelas</Button>
-				{#if !auth.user}<Button size="lg" variant="outline" href="/register">Daftar gratis</Button>{/if}
+				{#if !auth.user}<Button size="lg" variant="outline" href="/login">Sudah beli? Masuk</Button>{/if}
 			</div>
 		</div>
 	</section>

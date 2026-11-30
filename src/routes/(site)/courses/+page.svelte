@@ -11,6 +11,7 @@
 	import * as Empty from '$lib/components/ui/empty/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import CourseCard from '$lib/components/catalog/course-card.svelte';
+	import BundleCard from '$lib/components/catalog/bundle-card.svelte';
 	import OtherProducts from '$lib/components/catalog/other-products.svelte';
 	import HighlightTitle from '$lib/components/highlight-title.svelte';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
@@ -18,7 +19,7 @@
 	import { auth } from '$lib/auth.svelte.js';
 	import { reveal } from '$lib/motion.js';
 	import { OTHER_PRODUCTS } from '$lib/other-products.js';
-	import type { CatalogItem } from '$lib/types.js';
+	import type { CatalogBundle, CatalogItem } from '$lib/types.js';
 
 	/**
 	 * The catalog: every class with its plans (each plan unlocks more modules), a search and a sort
@@ -36,6 +37,12 @@
 	api<CatalogItem[]>('/catalog', { auth: false }).then(
 		(r) => (items = r),
 		(e) => (error = e)
+	);
+
+	let bundles = $state<CatalogBundle[]>([]);
+	api<CatalogBundle[]>('/catalog/bundles', { auth: false }).then(
+		(r) => (bundles = r),
+		() => {} // promos are optional; the classes still show
 	);
 
 	let q = $state(page.url.searchParams.get('q') ?? '');
@@ -170,6 +177,21 @@
 			</div>
 		{/if}
 	</section>
+
+	<!-- ── Promo bundles ── -->
+	{#if bundles.length}
+		<section id="bundel" class="mt-24 scroll-mt-24" aria-labelledby="bundel-judul">
+			<div use:reveal>
+				<p class="eyebrow">Promo bundel</p>
+				<h2 id="bundel-judul" class="display mt-4 text-[clamp(2rem,4.5vw,3.25rem)]">
+					Ambil sekaligus,<br /><span class="dim">bayar lebih hemat.</span>
+				</h2>
+			</div>
+			<div class="mt-10 flex flex-col gap-6">
+				{#each bundles as b, i (b.slug)}<BundleCard bundle={b} index={i} />{/each}
+			</div>
+		</section>
+	{/if}
 
 	<!-- ── How plans work ── -->
 	<section class="mt-24" aria-labelledby="cara-paket">
