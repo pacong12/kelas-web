@@ -19,7 +19,7 @@
 	import { auth } from '$lib/auth.svelte.js';
 	import { classPlan } from '$lib/learn.js';
 	import { reveal } from '$lib/motion.js';
-	import { OTHER_PRODUCTS } from '$lib/other-products.js';
+	import type { OtherProduct } from '$lib/other-products.js';
 	import type { CatalogBundle, CatalogItem } from '$lib/types.js';
 
 	/**
@@ -44,6 +44,12 @@
 	api<CatalogBundle[]>('/catalog/bundles', { auth: false }).then(
 		(r) => (bundles = r),
 		() => {} // promos are optional; the classes still show
+	);
+
+	let others = $state<OtherProduct[]>([]);
+	api<OtherProduct[]>('/other-products', { auth: false }).then(
+		(r) => (others = r),
+		() => {}
 	);
 
 	let q = $state(page.url.searchParams.get('q') ?? '');
@@ -211,7 +217,7 @@
 	</section>
 
 	<!-- ── Other products ── -->
-	{#if OTHER_PRODUCTS.length}
+	{#if others.length}
 		<section class="mt-24" aria-labelledby="produk-lain">
 			<div use:reveal class="flex flex-wrap items-end justify-between gap-4">
 				<div>
@@ -221,7 +227,7 @@
 					</h2>
 				</div>
 			</div>
-			<div class="mt-10"><OtherProducts /></div>
+			<div class="mt-10"><OtherProducts items={others} /></div>
 		</section>
 	{/if}
 </div>

@@ -7,6 +7,7 @@ import LibraryIcon from '@lucide/svelte/icons/library';
 import ReceiptIcon from '@lucide/svelte/icons/receipt';
 import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
 import ShieldIcon from '@lucide/svelte/icons/shield';
+import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 import TicketPercentIcon from '@lucide/svelte/icons/ticket-percent';
 import PackageIcon from '@lucide/svelte/icons/package';
 import UserCogIcon from '@lucide/svelte/icons/user-cog';
@@ -70,7 +71,8 @@ export const adminNav: NavArea = {
 			items: [
 				{ title: 'Order', href: '/admin/orders', icon: ReceiptIcon },
 				{ title: 'Kupon', href: '/admin/coupons', icon: TicketPercentIcon },
-				{ title: 'Bundel promo', href: '/admin/bundles', icon: PackageIcon }
+				{ title: 'Bundel promo', href: '/admin/bundles', icon: PackageIcon },
+				{ title: 'Produk lain', href: '/admin/other-products', icon: ShoppingBagIcon }
 			]
 		},
 		{

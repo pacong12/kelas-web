@@ -28,6 +28,8 @@
 		{ value: 'lesson.', label: 'Pelajaran' },
 		{ value: 'media.', label: 'Media' },
 		{ value: 'coupon.', label: 'Kupon' },
+		{ value: 'bundle.', label: 'Bundel promo' },
+		{ value: 'other-product.', label: 'Produk lain' },
 		{ value: 'prompt', label: 'Prompt' },
 		{ value: 'style', label: 'Gaya' },
 		{ value: 'glossary.', label: 'Kamus' },
