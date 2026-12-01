@@ -10,6 +10,7 @@
 	import TrailerDialog from '$lib/components/learn/trailer-dialog.svelte';
 	import Bands from '$lib/components/lp/bands.svelte';
 	import Countdown from '$lib/components/lp/countdown.svelte';
+	import HeroReel from '$lib/components/lp/hero-reel.svelte';
 	import Kinetic from '$lib/components/lp/kinetic.svelte';
 	import SlotPrice from '$lib/components/lp/slot-price.svelte';
 	import TimeCost from '$lib/components/lp/time-cost.svelte';
@@ -140,7 +141,7 @@
 	<!-- ── Hero ── -->
 	<section class="hero relative isolate overflow-clip">
 		<span class="sh c1" aria-hidden="true"></span><span class="sh c2" aria-hidden="true"></span>
-		<div class="wrap relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between pt-6 pb-6 md:gap-8 md:pt-14">
+		<div class="wrap hero-layout relative grid min-h-[calc(100svh-3.5rem)] items-center gap-6 pt-6 pb-6 md:gap-x-10 md:pt-12 md:pb-10">
 			<h1 class="giant pointer-events-none relative z-1" aria-label="Capek ngedit? Ngobrol aja.">
 				{#each ['Capek', 'ngedit?'] as w, i (w)}
 					<span class="ln" aria-hidden="true"><span class="up" style="--i:{i}">{w}</span></span>
@@ -148,7 +149,7 @@
 				<span class="ln flip" aria-hidden="true">{#key roll}<span class="up hi fl" style="--i:{roll ? 0 : 2}">{ROLL[roll]}</span>{/key}</span>
 				<span class="ln" aria-hidden="true"><span class="up hi" style="--i:3">aja.</span></span>
 			</h1>
-			<Toy class="relative -mx-5 min-h-16 flex-1 md:absolute! md:top-0 md:bottom-14 md:right-5 md:left-[46%] md:mx-0" />
+			<div class="hero-video relative"><HeroReel /></div>
 			<div class="late relative flex flex-col gap-4 pt-3 md:gap-5 md:pt-0">
 				<p class="max-w-lg text-xl leading-snug font-medium md:text-2xl">Kelas ngedit video pakai AI. Bilang maunya apa, Claude yang ngerjain.</p>
 				<div data-buy class="flex flex-col gap-3 md:max-w-lg">
@@ -350,6 +351,19 @@
 	}
 
 	/* ── Type ── */
+	@media (min-width: 768px) {
+		.hero-layout {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+			grid-template-rows: 1fr auto;
+		}
+		.hero-video {
+			grid-column: 2;
+			grid-row: 1 / 3;
+		}
+		.hero .giant {
+			font-size: clamp(4.5rem, min(10.4vw, 15svh), 9rem);
+		}
+	}
 	:global(.lp .giant) {
 		font-size: clamp(4rem, min(23.5vw, 17svh), 14rem);
 		font-weight: 700;
