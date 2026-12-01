@@ -32,8 +32,7 @@
 	<title>framix</title>
 </svelte:head>
 
-<!-- Transitions stay on: the theme toggle animates the switch itself (mode-toggle.svelte) -->
-<ModeWatcher disableTransitions={false} defaultMode="dark" />
+<ModeWatcher defaultMode="dark" disableTransitions={false} />
 <Toaster richColors />
 <!-- Layered, animated background behind every page (no flat backgrounds) -->
 <Backdrop />

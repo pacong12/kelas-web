@@ -1,48 +1,26 @@
+<script module lang="ts">
+	let transitionTimeout: ReturnType<typeof setTimeout>;
+</script>
+
 <script lang="ts">
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import { mode, setMode } from 'mode-watcher';
 	import { cn } from '$lib/utils.js';
 
-	/**
-	 * Light / dark toggle. Until the visitor presses it the site follows the system theme; after that the
-	 * choice is saved in this browser by mode-watcher. The new theme spreads as a circle from the button
-	 * (View Transitions API); browsers without it get a short color fade instead of a hard flip.
-	 */
 	let { class: className }: { class?: string } = $props();
 
 	const dark = $derived(mode.current === 'dark');
+	let presses = $state(0);
 
-	function toggle(e: MouseEvent) {
-		const next = dark ? 'light' : 'dark';
-		const apply = () => {
-			setMode(next);
-			// Apply right away so the transition snapshot already has the new colors
-			document.documentElement.classList.toggle('dark', next === 'dark');
-			document.documentElement.style.colorScheme = next;
-		};
-
+	function toggle() {
 		const root = document.documentElement;
-		if (!document.startViewTransition) {
-			root.classList.add('theme-fading');
-			apply();
-			setTimeout(() => root.classList.remove('theme-fading'), 450);
-			return;
-		}
-
-		const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		const x = r.left + r.width / 2;
-		const y = r.top + r.height / 2;
-		const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-		root.classList.add('theme-switch');
-		const transition = document.startViewTransition(apply);
-		transition.finished.finally(() => root.classList.remove('theme-switch'));
-		transition.ready.then(() => {
-			root.animate(
-				{ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-				{ duration: 600, easing: 'cubic-bezier(.65,0,.35,1)', pseudoElement: '::view-transition-new(root)' }
-			);
-		});
+		clearTimeout(transitionTimeout);
+		root.classList.add('theme-transition');
+		void getComputedStyle(document.body).transitionDuration;
+		setMode(dark ? 'light' : 'dark');
+		presses += 1;
+		transitionTimeout = setTimeout(() => root.classList.remove('theme-transition'), 260);
 	}
 </script>
 
@@ -57,16 +35,49 @@
 		className
 	)}
 >
+	{#if presses}
+		{#key presses}
+			<span class="theme-pulse" class:to-dark={dark} aria-hidden="true"></span>
+		{/key}
+	{/if}
 	<SunIcon
 		aria-hidden="true"
-		class="col-start-1 row-start-1 size-4 transition-[rotate,scale,opacity] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] {dark
+		class="col-start-1 row-start-1 size-4 motion-safe:transition-[rotate,scale,opacity] motion-safe:duration-250 ease-out {dark
 			? 'scale-0 -rotate-90 opacity-0'
 			: 'scale-100 rotate-0 opacity-100'}"
 	/>
 	<MoonIcon
 		aria-hidden="true"
-		class="col-start-1 row-start-1 size-4 transition-[rotate,scale,opacity] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] {dark
+		class="col-start-1 row-start-1 size-4 motion-safe:transition-[rotate,scale,opacity] motion-safe:duration-250 ease-out {dark
 			? 'scale-100 rotate-0 opacity-100'
 			: 'scale-0 rotate-90 opacity-0'}"
 	/>
 </button>
+
+<style>
+	.theme-pulse {
+		position: absolute;
+		inset: 1px;
+		border: 2px solid #b77911;
+		border-radius: inherit;
+		pointer-events: none;
+		animation: pulse 250ms ease-out both;
+	}
+	.theme-pulse.to-dark {
+		border-color: #7392e3;
+	}
+	@keyframes pulse {
+		from { opacity: 0.85; transform: scale(0.65); }
+		to { opacity: 0; transform: scale(1); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.theme-pulse {
+			animation-name: pulse-opacity;
+			animation-duration: 180ms;
+		}
+		@keyframes pulse-opacity {
+			from { opacity: 0.7; }
+			to { opacity: 0; }
+		}
+	}
+</style>

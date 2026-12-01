@@ -29,8 +29,8 @@
 
 	/**
 	 * A tiny "edited video" that loops inside the hero hub (12 s, pure CSS, synced keyframes):
-	 * talking head with word captions → whip-zoom/blur into a B-roll (laptop chat + timeline) →
-	 * flash back to a punch-in on the speaker with an SFX sticker → B-roll on a phone with floating
+	 * talking head with word captions → blur into a B-roll (laptop chat + timeline) →
+	 * flash back to the speaker with an SFX sticker → video with floating
 	 * hearts and a light leak → end card with the framix mark. Everything is drawn with shapes; it
 	 * pauses while off screen. Sizes use container units, so it scales with the hub.
 	 */
@@ -51,10 +51,10 @@
 	];
 </script>
 
-<div bind:this={root} use:inview class="reel absolute inset-0 overflow-hidden rounded-full" aria-hidden="true">
-	<!-- Scene A: talking head (also the punch-in later) -->
-	<div class="scene sA bg-bh-blue">
-		<video bind:this={vidA} class="clip" src="/reel/talk.mp4" poster="/reel/talk.jpg" muted loop playsinline preload="metadata"></video>
+<div bind:this={root} use:inview class="reel absolute inset-0 overflow-hidden rounded-[1.125rem]" aria-hidden="true">
+	<!-- Scene A: talking head -->
+	<div class="scene sA">
+		<video bind:this={vidA} class="clip" src="/reel/belajar-edit-video-dengan-ai.mp4" poster="/reel/belajar-edit-video-dengan-ai.jpg" muted loop playsinline preload="metadata"></video>
 		<span class="grade"></span>
 		<span class="sticker"></span>
 	</div>
@@ -69,14 +69,12 @@
 		</div>
 	</div>
 
-	<!-- Scene C: B-roll, phone with a reel and floating hearts -->
-	<div class="scene sC bg-bh-yellow">
-		<div class="phone">
-			<video bind:this={vidC} class="clip" src="/reel/talk.mp4" poster="/reel/talk.jpg" muted loop playsinline preload="metadata"></video>
-			<span class="heart h1"></span>
-			<span class="heart h2"></span>
-			<span class="heart h3"></span>
-		</div>
+	<!-- Scene C: video with floating hearts -->
+	<div class="scene sC">
+		<video bind:this={vidC} class="clip" src="/reel/belajar-edit-video-dengan-ai.mp4" poster="/reel/belajar-edit-video-dengan-ai.jpg" muted loop playsinline preload="metadata"></video>
+		<span class="heart h1"></span>
+		<span class="heart h2"></span>
+		<span class="heart h3"></span>
 		<span class="leak"></span>
 	</div>
 
@@ -122,57 +120,50 @@
 		animation-timing-function: linear;
 	}
 
-	/* ── Scene A: talking head, 0–3 s, then a punch-in 5.5–8 s ── */
+	/* ── Scene A: talking head, 0–3 s and 5.5–8 s ── */
 	.sA {
 		animation-name: sceneA;
 	}
 	@keyframes sceneA {
 		0% {
 			opacity: 1;
-			transform: scale(1);
 			filter: blur(0);
 		}
 		23% {
 			opacity: 1;
-			transform: scale(1.06);
 			filter: blur(0);
 		}
 		25.5% {
 			opacity: 0;
-			transform: scale(1.3);
 			filter: blur(8px);
 		}
 		45% {
 			opacity: 0;
-			transform: scale(1.45) rotate(-3deg);
 			filter: blur(8px);
 		}
 		46.5% {
 			opacity: 1;
-			transform: scale(1.38) rotate(-2deg);
 			filter: blur(0);
 		}
 		65% {
 			opacity: 1;
-			transform: scale(1.32) rotate(0);
 			filter: blur(0);
 		}
 		67.5% {
 			opacity: 0;
-			transform: scale(1.32) translateX(-20%);
 			filter: blur(6px);
 		}
 		100% {
 			opacity: 0;
 		}
 	}
-	/* Real footage: center-cropped, with a light filmic grade + vignette */
 	.clip {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
+		object-fit: contain;
+		background: #141414;
 	}
 	.grade {
 		position: absolute;
@@ -247,8 +238,9 @@
 		position: absolute;
 		left: 18%;
 		right: 18%;
-		top: 22%;
-		bottom: 26%;
+		top: 50%;
+		translate: 0 -50%;
+		aspect-ratio: 16 / 10;
 		border-radius: 4cqw;
 		background: #141414;
 		padding: 6% 7%;
@@ -330,7 +322,7 @@
 		}
 	}
 
-	/* ── Scene C: phone B-roll, 8–10.5 s, slide in, hearts float, light leak ── */
+	/* ── Scene C: video, 8–10.5 s, hearts float, light leak ── */
 	.sC {
 		animation-name: sceneC;
 	}
@@ -338,38 +330,23 @@
 		0%,
 		66% {
 			opacity: 0;
-			transform: translateX(30%) scale(1.1);
 			filter: blur(8px);
 		}
 		68.5% {
 			opacity: 1;
-			transform: none;
 			filter: blur(0);
 		}
 		85% {
 			opacity: 1;
-			transform: scale(1.08);
 			filter: blur(0);
 		}
 		87.5% {
 			opacity: 0;
-			transform: scale(1.25);
 			filter: blur(10px);
 		}
 		100% {
 			opacity: 0;
 		}
-	}
-	.phone {
-		position: absolute;
-		left: 34%;
-		right: 34%;
-		top: 14%;
-		bottom: 14%;
-		border-radius: 5cqw;
-		background: #141414;
-		border: 1.4cqw solid #141414;
-		overflow: hidden;
 	}
 	.heart {
 		position: absolute;
@@ -517,7 +494,7 @@
 	.cap {
 		position: absolute;
 		left: 50%;
-		bottom: 17%;
+		bottom: 8%;
 		translate: -50% 0;
 		padding: 0.6cqw 2.4cqw;
 		border-radius: 1.6cqw;
