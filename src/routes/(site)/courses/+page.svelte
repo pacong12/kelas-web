@@ -57,12 +57,14 @@
 	let mineOnly = $state(false);
 
 	// Keep the filters in the URL without adding history entries
-	$effect(() => {
-		const url = new URL(page.url.href);
+	function updateFilters(query: string, order: SortId) {
+		q = query;
+		sort = order;
+		const url = new URL(window.location.href);
 		q.trim() ? url.searchParams.set('q', q.trim()) : url.searchParams.delete('q');
 		sort !== 'pilihan' ? url.searchParams.set('urut', sort) : url.searchParams.delete('urut');
-		if (url.search !== page.url.search) replaceState(url, page.state);
-	});
+		if (url.search !== window.location.search) replaceState(url, page.state);
+	}
 
 	const owns = (slug: string) => auth.user?.enrollments.some((e) => e.product.slug === slug) ?? false;
 
@@ -122,14 +124,14 @@
 		<label class="border-border focus-within:border-foreground/40 flex h-11 items-center gap-2 rounded-full border px-4 transition-colors sm:w-80">
 			<SearchIcon class="text-muted-foreground size-4 shrink-0" />
 			<span class="sr-only">Cari kelas</span>
-			<input bind:value={q} type="search" placeholder="Cari kelas…" class="placeholder:text-muted-foreground h-full w-full bg-transparent text-sm outline-none" />
+			<input value={q} oninput={(event) => updateFilters(event.currentTarget.value, sort)} type="search" placeholder="Cari kelas…" class="placeholder:text-muted-foreground h-full w-full bg-transparent text-sm outline-none" />
 		</label>
 		<div class="flex flex-wrap gap-2" role="group" aria-label="Urutkan">
 			{#each SORTS as s (s.id)}
 				<button
 					type="button"
 					aria-pressed={sort === s.id}
-					onclick={() => (sort = s.id)}
+					onclick={() => updateFilters(q, s.id)}
 					class="border-border hover:border-foreground/30 aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:border-foreground h-9 rounded-full border px-4 text-sm transition-colors active:scale-95"
 				>
 					{s.label}
@@ -172,7 +174,7 @@
 					<Empty.Description>Coba kata kunci lain.</Empty.Description>
 				</Empty.Header>
 				<Empty.Content>
-					<Button variant="outline" onclick={() => ((q = ''), (mineOnly = false))}>Hapus filter</Button>
+					<Button variant="outline" onclick={() => { mineOnly = false; updateFilters('', sort); }}>Hapus filter</Button>
 				</Empty.Content>
 			</Empty.Root>
 		{:else if shown.length === 1}

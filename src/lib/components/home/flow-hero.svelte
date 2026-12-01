@@ -3,9 +3,8 @@
 	import HubReel from '$lib/components/home/hub-reel.svelte';
 
 	/**
-	 * Hero visual: raw footage streams in from the left as particles, passes through the framix mark,
-	 * and fans out to the four things the class teaches the AI to do. Drawn on one <canvas> with plain
-	 * fillRect calls, capped at 60 fps, paused off screen / in a hidden tab. Colors follow the theme.
+	 * Hero visual: particles flow into the phone screen and fan out to four results. The canvas
+	 * animation is capped at 60 fps and pauses off screen or in a hidden tab.
 	 */
 
 	// Each result streams out in one of the logo colors (rgb for the canvas, css for the label)
@@ -21,8 +20,9 @@
 	// Where the labels sit (percent of the box), computed with the curves
 	let labelPos = $state<{ x: number; y: number }[]>([]);
 	let narrow = $state(false);
-	// Hub circle: center x (% of box) and diameter (px), same geometry as the curves
-	let hub = $state({ left: 50, size: 0 });
+	const phoneCenterY = $derived(narrow ? 0.44 : 0.5);
+	// The frame dimensions also determine where the streams meet the phone.
+	let phoneWidth = $state(0);
 
 	type Pt = { x: number; y: number };
 	type Curve = { p0: Pt; p1: Pt; p2: Pt; p3: Pt; inflow: boolean; color: string };
@@ -71,18 +71,17 @@
 		const ctx = canvas.getContext('2d', { alpha: true })!;
 		let W = 0,
 			H = 0,
-			R = 0,
 			cx = 0,
 			cy = 0;
 		let streams: Stream[] = [];
+		let mobileConnectors: { path: Path2D; color: string }[] = [];
 		let perCurve = 0;
 		// How many particles per curve are drawn right now (lowered if frames get slow)
 		let active = 0;
 		let ink = 'rgb(240,230,214)';
 
 		const readColor = () => {
-			const m = getComputedStyle(canvas).color.match(/\d+(\.\d+)?/g);
-			if (m) ink = `rgb(${m.slice(0, 3).join(',')})`;
+			ink = getComputedStyle(canvas).color;
 		};
 
 		const layout = () => {
@@ -94,37 +93,72 @@
 			canvas.height = Math.round(H * dpr);
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			narrow = W < 720;
-			cx = W * (narrow ? 0.42 : 0.5);
-			cy = H * 0.5;
-			R = Math.min(H * 0.3, W * (narrow ? 0.2 : 0.13));
-			hub = { left: (cx / W) * 100, size: 2 * R };
+			cx = W / 2;
+			cy = H * phoneCenterY;
+			phoneWidth = Math.min(H * (narrow ? 0.42 : 0.46), W * (narrow ? 0.58 : 0.24));
+			const halfPhoneWidth = phoneWidth / 2;
+			const halfPhoneHeight = phoneWidth * 8 / 9;
 
 			const curves: Curve[] = [];
-			// Inflows: from the left edge into the left side of the circle
-			const ins = narrow ? [0.2, 0.5, 0.8] : [0.08, 0.3, 0.52, 0.78, 0.96];
-			ins.forEach((fy, i) => {
-				const ang = Math.PI + (i - (ins.length - 1) / 2) * 0.32;
-				const end = { x: cx + Math.cos(ang) * R, y: cy + Math.sin(ang) * R };
-				const start = { x: -10, y: H * fy };
-				curves.push({ p0: start, p1: { x: (end.x - start.x) * 0.5, y: start.y }, p2: { x: end.x - R * 1.2, y: end.y }, p3: end, inflow: true, color: '' });
-			});
-			// Outflows: from the right side of the circle to the labels
-			const endX = narrow ? W * 0.97 : W * 0.8;
+			if (narrow) {
+				for (const offset of [-1, 0, 1]) {
+					const startX = cx + offset * 5;
+					const endX = cx + offset * halfPhoneWidth * 0.45;
+					const top = cy - halfPhoneHeight;
+					curves.push({
+						p0: { x: startX, y: 0 },
+						p1: { x: startX, y: top / 2 },
+						p2: { x: endX, y: top / 2 },
+						p3: { x: endX, y: top },
+						inflow: true,
+						color: ''
+					});
+				}
+			} else {
+				const inflowPositions = [0.08, 0.3, 0.52, 0.78, 0.96];
+				inflowPositions.forEach((fy, i) => {
+					const end = { x: cx - halfPhoneWidth, y: cy + (i - 2) * halfPhoneWidth * 0.42 };
+					const start = { x: -10, y: H * fy };
+					const bend = Math.min(halfPhoneWidth * 1.2, (end.x - start.x) * 0.5);
+					curves.push({ p0: start, p1: { x: (end.x - start.x) * 0.5, y: start.y }, p2: { x: end.x - bend, y: end.y }, p3: end, inflow: true, color: '' });
+				});
+			}
+			const endX = W * 0.8;
 			const outs = [0.14, 0.38, 0.62, 0.86];
 			labelPos = outs.map((fy) => ({ x: (endX / W) * 100, y: fy * 100 }));
-			outs.forEach((fy, i) => {
-				const ang = (i - 1.5) * 0.36;
-				const start = { x: cx + Math.cos(ang) * R, y: cy + Math.sin(ang) * R };
-				const end = { x: endX, y: H * fy };
+			OUTPUTS.forEach(({ rgb }, i) => {
+				const color = rgb ? `rgb(${rgb})` : '';
+				if (narrow) {
+					const start = { x: cx + (i - 1.5) * phoneWidth / OUTPUTS.length, y: cy + halfPhoneHeight };
+					const end = { x: W * (i + 0.5) / OUTPUTS.length, y: H };
+					const bendY = (start.y + end.y) / 2;
+					curves.push({
+						p0: start,
+						p1: { x: start.x, y: bendY },
+						p2: { x: end.x, y: bendY },
+						p3: end,
+						inflow: false,
+						color
+					});
+					return;
+				}
+				const start = { x: cx + halfPhoneWidth, y: cy + (i - 1.5) * halfPhoneWidth * 0.5 };
+				const end = { x: endX, y: H * outs[i] };
 				curves.push({
 					p0: start,
-					p1: { x: start.x + R * 1.1, y: start.y },
+					p1: { x: start.x + Math.min(halfPhoneWidth * 1.1, (end.x - start.x) * 0.5), y: start.y },
 					p2: { x: end.x - (end.x - start.x) * 0.45, y: end.y },
 					p3: end,
 					inflow: false,
-					color: OUTPUTS[i].rgb ? `rgb(${OUTPUTS[i].rgb})` : ''
+					color
 				});
 			});
+			mobileConnectors = narrow ? curves.map(({ p0, p1, p2, p3, color }) => {
+				const path = new Path2D();
+				path.moveTo(p0.x, p0.y);
+				path.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+				return { path, color };
+			}) : [];
 
 			perCurve = Math.round((narrow ? 55 : 95) * Math.min(1.15, W / 1200 + 0.4));
 			active = perCurve;
@@ -200,6 +234,11 @@
 			}
 			const step = Math.min(dt, 50) / 1000;
 			ctx.clearRect(0, 0, W, H);
+			ctx.globalAlpha = 0.35;
+			for (const { path, color } of mobileConnectors) {
+				ctx.strokeStyle = color || ink;
+				ctx.stroke(path);
+			}
 			for (const st of streams) {
 				ctx.fillStyle = ink;
 				pass(st, false, step, true);
@@ -246,26 +285,25 @@
 	});
 </script>
 
-<div bind:this={wrap} class="relative h-[420px] w-full sm:h-[520px]" role="img" aria-label="Video mentah masuk ke framix dan keluar sebagai: jeda dibuang, caption per kata, sound effect, render 60 fps.">
+{#if narrow}
+	<p class="eyebrow mb-1 text-center" aria-hidden="true">video mentah</p>
+{/if}
+
+<div bind:this={wrap} class="relative h-[clamp(21rem,114vw,29rem)] w-full sm:h-[520px]" role="img" aria-label="Video mentah masuk ke framix dan keluar sebagai: jeda dibuang, caption per kata, sound effect, render 60 fps.">
 	<canvas bind:this={canvas} class="text-foreground absolute inset-0 size-full" aria-hidden="true"></canvas>
 
-	<!-- Hub: the framix mark inside a hairline circle -->
 	<div
-		class="hub border-border bg-background absolute grid aspect-square -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border"
-		style="left:{hub.left}%; top:50%; width:{hub.size}px"
+		class="absolute left-1/2 aspect-9/16 -translate-x-1/2 -translate-y-1/2 rounded-[1.5rem] border-[6px] border-neutral-900 bg-neutral-950 shadow-xl ring-1 ring-neutral-600"
+		style:top={`${phoneCenterY * 100}%`}
+		style:width={`${phoneWidth}px`}
 		aria-hidden="true"
 	>
-		<svg class="orbit absolute inset-[-1px] z-10 size-[calc(100%+2px)]" viewBox="0 0 100 100">
-			<circle cx="50" cy="50" r="49.5" fill="none" stroke="currentColor" stroke-width="0.4" stroke-dasharray="1 3" class="text-foreground/40" />
-		</svg>
-		<!-- A tiny edited video plays inside the hub -->
 		<HubReel />
 	</div>
 
-	<span class="eyebrow absolute top-3 left-0 hidden sm:block" aria-hidden="true">video mentah</span>
-
 	<!-- Output labels at the end of each stream -->
 	{#if !narrow}
+		<span class="eyebrow absolute top-3 left-0" aria-hidden="true">video mentah</span>
 		{#each OUTPUTS as o, i (o.title)}
 			{#if labelPos[i]}
 				<div class="absolute -translate-y-1/2 pl-3" style="left:{labelPos[i].x}%; top:{labelPos[i].y}%" aria-hidden="true">
@@ -278,23 +316,13 @@
 </div>
 
 {#if narrow}
-	<ul class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3" aria-hidden="true">
+	<ul class="grid grid-cols-4 text-center" aria-hidden="true">
 		{#each OUTPUTS as o (o.title)}
-			<li>
-				<p class="text-sm font-semibold" style:color={o.css || null}>{o.title}</p>
-				<p class="text-muted-foreground text-xs">{o.sub}</p>
+			<li class="min-w-0 px-1">
+				<span class="mx-auto mb-1.5 block size-1.5 rounded-full bg-current" style:color={o.rgb ? `rgb(${o.rgb})` : null}></span>
+				<p class="text-xs leading-tight font-semibold" style:color={o.css || null}>{o.title}</p>
+				<p class="text-muted-foreground mt-0.5 text-[11px] leading-tight">{o.sub}</p>
 			</li>
 		{/each}
 	</ul>
 {/if}
-
-<style>
-	.orbit {
-		animation: spin 40s linear infinite;
-	}
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
-</style>
