@@ -17,6 +17,7 @@
 	import Pager from '$lib/components/admin/pager.svelte';
 	import { api } from '$lib/api.js';
 	import { date, ORDER_STATUS, rupiah } from '$lib/format.js';
+	import { referralLink } from '$lib/referral.js';
 	import type { Paged } from '$lib/admin/types.js';
 	import type { AffiliateDashboard, AffiliateOrder, AffiliatePayout } from '$lib/types.js';
 
@@ -68,7 +69,7 @@
 		);
 	});
 
-	const promoLink = (code: string) => `${location.origin}/lp?coupon=${encodeURIComponent(code)}`;
+	const promoLink = (code: string) => referralLink(code);
 	const couponCode = (id: string | null) => dash?.coupons.find((c) => c.id === id)?.code ?? '-';
 	const totals = $derived({
 		sold: dash?.coupons.reduce((n, c) => n + c.paidCount, 0) ?? 0,

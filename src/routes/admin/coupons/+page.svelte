@@ -18,6 +18,7 @@
 	import CouponForm from '$lib/components/admin/coupon-form.svelte';
 	import { api, ApiError } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
+	import { referralLink } from '$lib/referral.js';
 	import type { AdminCoupon, AdminProduct } from '$lib/admin/types.js';
 
 	let coupons = $state<AdminCoupon[] | null>(null);
@@ -46,6 +47,8 @@
 	const period = (c: AdminCoupon) =>
 		c.validFrom || c.validUntil ? `${c.validFrom ? short(c.validFrom) : '…'} – ${c.validUntil ? short(c.validUntil) : '…'}` : 'Tanpa batas';
 	function promoLink(c: AdminCoupon) {
+		// Affiliate coupons share a referral link: the code is remembered until checkout
+		if (c.affiliateUserId) return referralLink(c.code, c.product?.slug);
 		const url = new URL('/lp/', location.origin);
 		if (c.product) url.searchParams.set('kelas', c.product.slug);
 		url.searchParams.set('coupon', c.code);
