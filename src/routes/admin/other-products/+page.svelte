@@ -9,6 +9,7 @@
 	import * as Empty from '$lib/components/ui/empty/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import * as Select from '$lib/components/ui/select/index.js';
 	import * as InputGroup from '$lib/components/ui/input-group/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import { Spinner } from '$lib/components/ui/spinner/index.js';
@@ -22,10 +23,20 @@
 	import { reorder } from '$lib/admin/reorder.js';
 	import { api } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
-	import { OTHER_PRODUCT_ICONS, otherProductIcon, type OtherProduct } from '$lib/other-products.js';
+	import { slugError, slugify } from '$lib/admin/slug.js';
+	import type { AdminOtherProduct } from '$lib/admin/types.js';
+	import { KIND_LABEL, OTHER_PRODUCT_ICONS, otherProductIcon, type OtherProductKind } from '$lib/other-products.js';
 
-	/** Products outside the class system, shown as cards on the catalog page. Arrows reorder (saved right away). */
-	type AdminOtherProduct = OtherProduct & { isActive: boolean };
+	/**
+	 * Products outside the class system, shown as cards on the catalog page. A LINK card points elsewhere
+	 * (or says "Segera hadir"); DOWNLOAD and SERVICE are sold here and get their own page, files (downloads)
+	 * and a description under "Kelola". Arrows reorder (saved right away).
+	 */
+	const KINDS: { value: OtherProductKind; label: string; hint: string }[] = [
+		{ value: 'LINK', label: 'Tautan', hint: 'Kartu menuju tautan lain (WhatsApp, marketplace), atau "Segera hadir".' },
+		{ value: 'DOWNLOAD', label: 'Unduhan', hint: 'Dibeli di sini; pembeli mengunduh file di "Produk saya".' },
+		{ value: 'SERVICE', label: 'Jasa', hint: 'Dibeli di sini dengan brief; dikerjakan tim lewat "Pesanan jasa".' }
+	];
 
 	let items = $state<AdminOtherProduct[] | null>(null);
 	let error = $state<unknown>(null);
@@ -61,7 +72,23 @@
 	let saving = $state(false);
 	let submitted = $state(false);
 	let formError = $state<unknown>(null);
-	const blank = { title: '', description: '', price: '', compareAt: '', startsFrom: false, icon: 'package', href: '', isActive: true };
+	const blank = {
+		kind: 'LINK' as OtherProductKind,
+		title: '',
+		slug: '',
+		description: '',
+		coverUrl: '',
+		price: '',
+		compareAt: '',
+		startsFrom: false,
+		icon: 'package',
+		href: '',
+		isActive: true
+	};
+	let slugTouched = $state(false);
+	$effect(() => {
+		if (!slugTouched && f.kind !== 'LINK') f.slug = slugify(f.title);
+	});
 	let f = $state({ ...blank });
 
 	function openForm(p: AdminOtherProduct | null) {
@@ -70,7 +97,10 @@
 		submitted = false;
 		f = p
 			? {
+					kind: p.kind ?? 'LINK',
 					title: p.title,
+					slug: p.slug ?? '',
+					coverUrl: p.coverUrl ?? '',
 					description: p.description,
 					price: String(p.price),
 					compareAt: p.compareAtPrice === null ? '' : String(p.compareAtPrice),
@@ -80,6 +110,7 @@
 					isActive: p.isActive
 				}
 			: { ...blank };
+		slugTouched = !!p?.slug;
 		formOpen = true;
 	}
 
@@ -92,8 +123,11 @@
 		if (!v) return null;
 		return v.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;
 	});
+	const sold = $derived(f.kind !== 'LINK');
 	const problems = $derived({
 		title: f.title.trim() ? null : 'Wajib diisi.',
+		slug: sold ? slugError(f.slug) : null,
+		coverUrl: !f.coverUrl.trim() || /^(?:https:\/\/\S+|\/(?![/\\])\S*)$/.test(f.coverUrl.trim()) ? null : 'Isi URL https:// atau path di situs ini.',
 		price: price === null ? 'Wajib diisi (0 untuk gratis).' : price > MAX_PRICE ? 'Harga terlalu besar.' : null,
 		compareAt:
 			compareAt === null
@@ -104,11 +138,11 @@
 						? 'Harus lebih tinggi dari harga jual.'
 						: null,
 		href:
-			href === null || /^(?:https:\/\/[^\s/?#]\S*|\/(?![/\\])\S*)$/.test(href)
+			sold || href === null || /^(?:https:\/\/[^\s/?#]\S*|\/(?![/\\])\S*)$/.test(href)
 				? null
 				: 'Isi tautan https:// atau halaman di situs ini, mis. /courses.'
 	});
-	const shown = $derived(submitted ? problems : { title: null, price: null, compareAt: null, href: null });
+	const shown = $derived(submitted ? problems : { title: null, slug: null, coverUrl: null, price: null, compareAt: null, href: null });
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
@@ -117,13 +151,16 @@
 		if (Object.values(problems).some(Boolean)) return;
 		saving = true;
 		const body = {
+			kind: f.kind,
 			title: f.title.trim(),
+			slug: sold ? f.slug : f.slug || null,
+			coverUrl: f.coverUrl.trim() || null,
 			description: f.description.trim(),
 			price,
 			compareAtPrice: compareAt,
 			startsFrom: f.startsFrom,
 			icon: f.icon,
-			href,
+			href: sold ? null : href,
 			isActive: f.isActive
 		};
 		try {
@@ -179,7 +216,14 @@
 					<span class="bg-muted grid size-10 shrink-0 place-items-center rounded-lg"><Icon class="size-4" /></span>
 					<div class="min-w-40 flex-1">
 						<p class="font-medium break-words">{p.title}</p>
-						<p class="text-muted-foreground text-xs break-all">{p.href ?? 'Belum ada tautan, tampil "Segera hadir"'}</p>
+						<p class="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs break-all">
+							<Badge variant="outline" class="font-normal">{KIND_LABEL[p.kind ?? 'LINK']}</Badge>
+							{#if p.kind && p.kind !== 'LINK'}
+								/produk/{p.slug}{#if p.kind === 'DOWNLOAD'}&nbsp;· {p._count?.files ?? 0} file{/if}{#if p._count?.purchases}&nbsp;· {p._count.purchases} pembeli{/if}
+							{:else}
+								{p.href ?? 'Belum ada tautan, tampil "Segera hadir"'}
+							{/if}
+						</p>
 					</div>
 					<div class="text-right tabular-nums">
 						{#if p.compareAtPrice}<p class="text-muted-foreground text-xs line-through">{rupiah(p.compareAtPrice)}</p>{/if}
@@ -193,6 +237,9 @@
 						<Switch checked={p.isActive} onCheckedChange={(v) => toggle(p, v)} aria-label="Tampilkan {p.title}" />
 					</div>
 					<div class="flex items-center">
+						{#if p.kind && p.kind !== 'LINK'}
+							<Button size="sm" variant="outline" href="/admin/other-products/{p.id}" aria-label="Kelola {p.title}">Kelola</Button>
+						{/if}
 						<Button size="sm" variant="ghost" onclick={() => openForm(p)} aria-label="Ubah {p.title}">Ubah</Button>
 						<ConfirmDelete title="Hapus {p.title}" icon ondelete={() => remove(p)} />
 					</div>
@@ -209,11 +256,39 @@
 			<form id="other-form" onsubmit={submit} novalidate>
 				<Field.Group>
 					{#if formError}<ErrorAlert error={formError} />{/if}
+					<Field.Field>
+						<Field.Label for="o-kind">Jenis</Field.Label>
+						<Select.Root type="single" bind:value={f.kind} disabled={!!editing?._count?.orderItems || !!editing?._count?.purchases}>
+							<Select.Trigger id="o-kind" class="w-full">{KINDS.find((k) => k.value === f.kind)?.label}</Select.Trigger>
+							<Select.Content>
+								{#each KINDS as k (k.value)}<Select.Item value={k.value} label={k.label} />{/each}
+							</Select.Content>
+						</Select.Root>
+						<Field.Description>
+							{KINDS.find((k) => k.value === f.kind)?.hint}
+							{#if editing?._count?.orderItems || editing?._count?.purchases}Jenis tidak bisa diubah setelah ada pembelian.{/if}
+						</Field.Description>
+					</Field.Field>
 					<Field.Field data-invalid={!!shown.title || undefined}>
 						<Field.Label for="o-title">Nama produk</Field.Label>
 						<Input id="o-title" bind:value={f.title} maxlength={80} placeholder="Paket SFX Ngedit" aria-invalid={!!shown.title || undefined} />
 						{#if shown.title}<Field.Error>{shown.title}</Field.Error>{/if}
 					</Field.Field>
+					{#if sold}
+						<Field.Field data-invalid={!!shown.slug || undefined}>
+							<Field.Label for="o-slug">Slug</Field.Label>
+							<InputGroup.Root>
+								<InputGroup.Addon><InputGroup.Text>/produk/</InputGroup.Text></InputGroup.Addon>
+								<InputGroup.Input id="o-slug" bind:value={f.slug} oninput={() => (slugTouched = true)} maxlength={80} aria-invalid={!!shown.slug || undefined} />
+							</InputGroup.Root>
+							{#if shown.slug}<Field.Error>{shown.slug}</Field.Error>{/if}
+						</Field.Field>
+						<Field.Field data-invalid={!!shown.coverUrl || undefined}>
+							<Field.Label for="o-cover">URL gambar sampul</Field.Label>
+							<Input id="o-cover" bind:value={f.coverUrl} placeholder="https://…" aria-invalid={!!shown.coverUrl || undefined} />
+							{#if shown.coverUrl}<Field.Error>{shown.coverUrl}</Field.Error>{:else}<Field.Description>Opsional; tampil di halaman produk.</Field.Description>{/if}
+						</Field.Field>
+					{/if}
 					<Field.Field>
 						<Field.Label for="o-desc">Keterangan singkat</Field.Label>
 						<Textarea id="o-desc" bind:value={f.description} maxlength={200} rows={2} placeholder="1.824 SFX + 32 musik latar" />
@@ -240,11 +315,13 @@
 						<Switch id="o-from" bind:checked={f.startsFrom} />
 						<Field.Label for="o-from">Tulis "mulai" di depan harga</Field.Label>
 					</Field.Field>
+					{#if !sold}
 					<Field.Field data-invalid={!!shown.href || undefined}>
 						<Field.Label for="o-href">Tautan beli</Field.Label>
 						<Input id="o-href" bind:value={f.href} maxlength={490} placeholder="https://wa.me/62…" aria-invalid={!!shown.href || undefined} />
 						{#if shown.href}<Field.Error>{shown.href}</Field.Error>{:else}<Field.Description>WhatsApp, marketplace, atau halaman lain. Kosongkan untuk "Segera hadir".</Field.Description>{/if}
 					</Field.Field>
+					{/if}
 					<Field.Set>
 						<Field.Legend variant="label">Ikon</Field.Legend>
 						<div class="flex flex-wrap gap-2">
@@ -281,6 +358,8 @@
 							compareAtPrice: compareAt,
 							startsFrom: f.startsFrom,
 							icon: f.icon,
+							kind: f.kind,
+							slug: f.slug,
 							href
 						}}
 					/>

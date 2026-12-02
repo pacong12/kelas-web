@@ -15,7 +15,19 @@ export type CatalogItem = {
   startingPrice: number | null;
 };
 
-/** Promo bundle: several classes (each with a plan) for one fixed price. `worth` = their plans' total. */
+/** One thing inside a bundle: a class at a plan, or a downloadable "produk lain". */
+export type BundleCourseItem = {
+  kind?: "COURSE";
+  product: { slug: string; title: string; coverUrl: string | null; description?: string | null; moduleCount?: number; lessonCount?: number; totalDurationSec?: number };
+  plan: { code: string; name: string; tier: number; price: number };
+};
+export type BundleOtherItem = {
+  kind: "OTHER";
+  otherProduct: { slug: string; kind: "DOWNLOAD"; title: string; description: string; coverUrl: string | null; icon: string; price: number };
+};
+export type BundleItem = BundleCourseItem | BundleOtherItem;
+
+/** Promo bundle: several classes (each with a plan) and/or downloads for one fixed price. `worth` = their total. */
 export type CatalogBundle = {
   slug: string;
   title: string;
@@ -23,7 +35,8 @@ export type CatalogBundle = {
   price: number;
   compareAtPrice: number | null;
   worth: number;
-  items: { product: { slug: string; title: string; coverUrl: string | null }; plan: { code: string; name: string; tier: number; price: number } }[];
+  coverUrl?: string | null;
+  items: BundleItem[];
 };
 
 export type CatalogDetail = CatalogItem & {
@@ -46,14 +59,16 @@ export type CatalogDetail = CatalogItem & {
 };
 
 export type Quote = {
-  /** null for a bundle */
+  /** null for a bundle or a produk lain */
   product: { slug: string; title: string } | null;
+  /** Set when buying a produk lain (download or service) */
+  otherProduct?: { slug: string; title: string; kind: "DOWNLOAD" | "SERVICE" } | null;
   plan: { code: string; name: string; tier: number } | null;
   /** Set when buying a bundle; `owned` = the signed-in buyer already has that class at that tier */
   bundle: {
     slug: string;
     title: string;
-    items: { product: { slug: string; title: string }; plan: { code: string; name: string; tier: number; price: number }; owned: boolean }[];
+    items: ((BundleCourseItem | BundleOtherItem) & { owned: boolean })[];
   } | null;
   coupon: { code: string; type: "PERCENT" | "FIXED"; value: number } | null;
   /** Buyer who already owns a lower plan of this class: that plan and the amount taken off */
@@ -133,9 +148,12 @@ export type MyOrder = {
   paidAt: string | null;
   expiresAt: string | null;
   items: {
-    planCode: string;
+    planCode: string | null;
     unitPrice: number;
-    product: { slug: string; title: string };
+    /** null for a produk lain (kind OTHER) */
+    product: { slug: string; title: string } | null;
+    kind?: "COURSE" | "OTHER";
+    title?: string;
   }[];
   paymentMethod: string | null;
   payUrl: string | null;
@@ -365,7 +383,7 @@ export type AffiliateOrder = {
   couponId: string | null;
   /** Frozen when the order was paid; lowered by refunds */
   commission: number;
-  item: { kind: "COURSE" | "BUNDLE"; title: string | null };
+  item: { kind: "COURSE" | "BUNDLE" | "OTHER"; title: string | null };
 };
 
 export type AffiliateCoupon = {
@@ -388,3 +406,12 @@ export type AffiliateBalance = { earned: number; paid: number; due: number };
 export type AffiliateDashboard = { summary: AffiliateBalance; coupons: AffiliateCoupon[] };
 
 export type AffiliatePayout = { id: string; amount: number; paidAt: string; note: string | null; createdAt: string };
+
+/** GET /auth/me/products: downloads owned, and one row per service order */
+export type MyProduct = {
+  product: { slug: string; title: string; kind: "DOWNLOAD" | "SERVICE"; coverUrl: string | null };
+  purchasedAt: string;
+  orderNo: string;
+  files: { id: string; title: string; sizeBytes: number | null }[];
+  service: null | { fulfillment: "NEW" | "IN_PROGRESS" | "DONE"; deliveryNote: string | null; brief: string | null };
+};

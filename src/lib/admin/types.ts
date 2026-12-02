@@ -14,7 +14,8 @@ export type AdminOrderRow = {
 	status: OrderStatus;
 	createdAt: string;
 	paidAt: string | null;
-	items: { planCode: string; product: { title: string } }[];
+	/** kind OTHER = produk lain: product/planCode are null, title names it */
+	items: { planCode: string | null; product: { title: string } | null; kind?: 'COURSE' | 'OTHER'; title?: string }[];
 	/** Order attributed to an affiliate (locked when the order is created) and the commission it earns */
 	affiliate?: { id: string; name: string; email: string } | null;
 	affiliateCommission?: number;
@@ -51,11 +52,14 @@ export type AdminOrder = {
 	createdAt: string;
 	items: {
 		id: string;
-		planCode: string;
-		tier: number;
+		/** null for a produk lain (kind OTHER) */
+		planCode: string | null;
+		tier: number | null;
 		unitPrice: number;
 		qty: number;
-		product: { slug: string; title: string };
+		product: { slug: string; title: string } | null;
+		kind?: 'COURSE' | 'OTHER';
+		title?: string;
 	}[];
 	payments: AdminPayment[];
 	enrollments: { id: string; status: string; planCode: string; tier: number }[];
@@ -300,4 +304,37 @@ export type AdminAffiliate = {
 	earned: number;
 	paid: number;
 	due: number;
+};
+
+/** Admin → Produk lain row (GET /admin/other-products) */
+export type AdminOtherProduct = import('$lib/other-products.js').OtherProduct & {
+	isActive: boolean;
+	position?: number;
+	longDescription?: string | null;
+	_count?: { files: number; purchases: number; orderItems: number; bundleItems: number };
+};
+
+export type AdminOtherProductFile = {
+	id: string;
+	title: string;
+	position: number;
+	assetId: string;
+	sizeBytes: number | null;
+	asset: { id: string; filename: string | null; mimeType: string | null; sizeBytes: number | null };
+};
+
+/** GET /admin/other-products/:id */
+export type AdminOtherProductDetail = AdminOtherProduct & { files: AdminOtherProductFile[] };
+
+/** GET /admin/service-orders row */
+export type ServiceFulfillment = 'NEW' | 'IN_PROGRESS' | 'DONE';
+export type AdminServiceOrder = {
+	orderNo: string;
+	buyerName: string;
+	buyerEmail: string;
+	paidAt: string | null;
+	product: { id: string; slug: string; title: string };
+	fulfillment: ServiceFulfillment;
+	brief: string | null;
+	deliveryNote: string | null;
 };

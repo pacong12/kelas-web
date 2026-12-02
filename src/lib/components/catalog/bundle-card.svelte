@@ -6,7 +6,8 @@
 	import { auth } from '$lib/auth.svelte.js';
 	import { rupiah } from '$lib/format.js';
 	import { reveal } from '$lib/motion.js';
-	import type { CatalogBundle } from '$lib/types.js';
+	import { bundleSummary, isCourseItem, itemCover, itemHref, itemPrice, itemSlug, itemTitle } from '$lib/bundles.js';
+	import type { BundleItem, CatalogBundle } from '$lib/types.js';
 
 	/**
 	 * Promo bundle: covers of the classes inside fanned out, what's included with each class's own
@@ -17,11 +18,12 @@
 
 	const before = $derived(bundle.compareAtPrice ?? bundle.worth);
 	const save = $derived(before > bundle.price ? Math.round((1 - bundle.price / before) * 100) : 0);
-	const owns = (slug: string) => auth.user?.enrollments.some((e) => e.product.slug === slug) ?? false;
-	const ownsAll = $derived(bundle.items.every((i) => owns(i.product.slug)));
+	// Only classes are known to be owned here (downloads aren't in the session)
+	const owns = (i: BundleItem) => isCourseItem(i) && (auth.user?.enrollments.some((e) => e.product.slug === i.product.slug) ?? false);
+	const ownsAll = $derived(bundle.items.every(owns));
 	// What the classes still missing cost on their own: for someone who has part of the bundle that can
 	// be the cheaper way, so don't push the bundle then
-	const missingCost = $derived(bundle.items.reduce((t, i) => t + (owns(i.product.slug) ? 0 : i.plan.price), 0));
+	const missingCost = $derived(bundle.items.reduce((t, i) => t + (owns(i) ? 0 : itemPrice(i)), 0));
 	const cheaperAlone = $derived(!ownsAll && missingCost <= bundle.price);
 	const href = $derived(`/checkout?bundle=${encodeURIComponent(bundle.slug)}`);
 </script>
@@ -37,12 +39,12 @@
 		<span class="sh quarter" aria-hidden="true"></span>
 		<span class="sh tri" aria-hidden="true"></span>
 		<div class="fan absolute inset-0 grid place-items-center">
-			{#each bundle.items.slice(0, 3) as it, i (it.product.slug)}
+			{#each bundle.items.slice(0, 3) as it, i (itemSlug(it))}
 				<div
 					class="card-cover absolute w-[58%] overflow-hidden rounded-xl border-2 border-white/90 shadow-[0_24px_50px_-20px_rgb(0_0_0/0.6)]"
 					style="--i:{i - (Math.min(bundle.items.length, 3) - 1) / 2}"
 				>
-					<CourseCover title={it.product.title} coverUrl={it.product.coverUrl} />
+					<CourseCover title={itemTitle(it)} coverUrl={itemCover(it)} />
 				</div>
 			{/each}
 		</div>
@@ -56,19 +58,19 @@
 
 	<div class="flex min-w-0 flex-col gap-5 p-7 md:p-9">
 		<div>
-			<p class="text-hot font-mono text-xs tracking-[0.18em] uppercase">Promo bundel · {bundle.items.length} kelas</p>
+			<p class="text-hot font-mono text-xs tracking-[0.18em] uppercase">Promo bundel · {bundleSummary(bundle.items)}</p>
 			<h3 class="display mt-3 text-3xl md:text-4xl">{bundle.title}</h3>
 			{#if bundle.description}<p class="text-muted-foreground mt-2 leading-relaxed">{bundle.description}</p>{/if}
 		</div>
 
 		<ul class="border-border flex flex-col border-y">
-			{#each bundle.items as it (it.product.slug)}
-				{@const mine = owns(it.product.slug)}
+			{#each bundle.items as it (itemSlug(it))}
+				{@const mine = owns(it)}
 				<li class="border-border flex items-center gap-3 py-3 text-sm not-last:border-b">
 					<span class="tick grid size-5 shrink-0 place-items-center rounded-full"><CheckIcon class="size-3" strokeWidth={3} /></span>
-					<a href="/courses/{it.product.slug}" class="min-w-0 flex-1 truncate font-medium hover:underline">{it.product.title}</a>
+					<a href={itemHref(it)} class="min-w-0 flex-1 truncate font-medium hover:underline">{itemTitle(it)}</a>
 					<span class="text-muted-foreground shrink-0 text-xs">
-						{#if mine}Sudah kamu punya{:else}<span class="line-through">{rupiah(it.plan.price)}</span>{/if}
+						{#if mine}Sudah kamu punya{:else}<span class="line-through">{rupiah(itemPrice(it))}</span>{/if}
 					</span>
 				</li>
 			{/each}

@@ -8,6 +8,7 @@
 	import SearchXIcon from '@lucide/svelte/icons/search-x';
 	import { page } from '$app/state';
 	import * as Accordion from '$lib/components/ui/accordion/index.js';
+	import { isCourseItem } from '$lib/bundles.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Empty from '$lib/components/ui/empty/index.js';
@@ -46,7 +47,7 @@
 	$effect(() => {
 		const s = slug;
 		api<CatalogBundle[]>('/catalog/bundles', { auth: false }).then(
-			(all) => (bundles = all.filter((b) => b.items.some((i) => i.product.slug === s))),
+			(all) => (bundles = all.filter((b) => b.items.some((i) => isCourseItem(i) && i.product.slug === s))),
 			() => (bundles = [])
 		);
 	});

@@ -190,8 +190,13 @@
 					{#each order.items as item (item.id)}
 						<div class="flex items-start justify-between gap-4 text-sm">
 							<div>
-								<a href="/courses/{item.product.slug}" class="font-medium hover:underline">{item.product.title}</a>
-								<div class="text-muted-foreground">Paket {item.planCode} · tier {item.tier}{item.qty > 1 ? ` · ${item.qty}×` : ''}</div>
+								{#if item.product}
+									<a href="/courses/{item.product.slug}" class="font-medium hover:underline">{item.product.title}</a>
+									<div class="text-muted-foreground">Paket {item.planCode} · tier {item.tier}{item.qty > 1 ? ` · ${item.qty}×` : ''}</div>
+								{:else}
+									<span class="font-medium">{item.title ?? '-'}</span>
+									<div class="text-muted-foreground">Produk lain{item.qty > 1 ? ` · ${item.qty}×` : ''}</div>
+								{/if}
 							</div>
 							<span class="tabular-nums">{rupiah(item.unitPrice * item.qty)}</span>
 						</div>
