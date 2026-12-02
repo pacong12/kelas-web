@@ -57,6 +57,8 @@
 	const price = $derived(
 		!target ? 0 : !owned ? target.price : quoted?.code === target.code ? quoted.total : target.price - ownedPrice
 	);
+	/** No credit at all (e.g. access granted by an admin): it's the full price, not a difference */
+	const noCredit = $derived(!!owned && !!target && price >= target.price);
 	const checkoutHref = $derived(
 		target ? `/checkout?course=${encodeURIComponent(course.slug)}&plan=${encodeURIComponent(target.code)}` : '/courses'
 	);
@@ -105,11 +107,11 @@
 				<div class="border-border flex items-end justify-between gap-3 border-t pt-5">
 					<div>
 						<p class="text-muted-foreground text-xs">
-							{owned ? 'Upgrade, bayar selisih' : `Paket ${target.name}`}
+							{owned && !noCredit ? 'Upgrade, bayar selisih' : `Paket ${target.name}`}
 						</p>
 						<p class="flex items-baseline gap-2">
 							<span class="text-3xl font-semibold tracking-tight tabular-nums">
-								{owned ? '+' : ''}{rupiah(price)}
+								{owned && !noCredit ? '+' : ''}{rupiah(price)}
 							</span>
 							{#if owned && price < target.price}<span class="text-muted-foreground text-sm line-through">{rupiah(target.price)}</span>{/if}
 						</p>
