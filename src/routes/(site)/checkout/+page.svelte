@@ -24,6 +24,7 @@
 	import { auth } from '$lib/auth.svelte.js';
 	import { rupiah } from '$lib/format.js';
 	import { loadPaymentMethods } from '$lib/payment-methods.js';
+	import { clearReferral, storedReferral } from '$lib/referral.js';
 	import { emailError, nameError } from '$lib/validation.js';
 	import type { CheckoutResult, PaymentMethod, Quote } from '$lib/types.js';
 
@@ -32,8 +33,10 @@
 	/** ?bundle=slug buys a promo bundle instead of one class plan */
 	const bundleSlug = page.url.searchParams.get('bundle') ?? '';
 	const target = bundleSlug ? { bundleSlug } : { productSlug: courseSlug, planCode };
-	/** ?coupon=CODE (promo links, /lp) is applied by itself */
-	const linkCoupon = page.url.searchParams.get('coupon') ?? undefined;
+	/** ?coupon=CODE (promo links, /lp) is applied by itself; otherwise a remembered affiliate code (?ref=) */
+	const urlCoupon = page.url.searchParams.get('coupon') ?? undefined;
+	const refCoupon = urlCoupon ? null : storedReferral();
+	const linkCoupon = urlCoupon ?? refCoupon ?? undefined;
 	const hasTarget = !!bundleSlug || (!!courseSlug && !!planCode);
 
 	// ── price quote (and coupon) ──
@@ -59,6 +62,8 @@
 			.catch((err) => {
 				// An ended coupon in the link shouldn't block buying: say so and use the normal price
 				if (!code || !(err instanceof ApiError) || err.status >= 500) throw err;
+				// A remembered referral that no longer applies (ended, or the buyer is its own creator) is dropped
+				if (code === refCoupon) clearReferral();
 				couponError = `${err.message} Harga kembali normal.`;
 				return fetchQuote();
 			})

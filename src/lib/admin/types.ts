@@ -15,6 +15,9 @@ export type AdminOrderRow = {
 	createdAt: string;
 	paidAt: string | null;
 	items: { planCode: string; product: { title: string } }[];
+	/** Order attributed to an affiliate (locked when the order is created) and the commission it earns */
+	affiliate?: { id: string; name: string; email: string } | null;
+	affiliateCommission?: number;
 };
 
 export type AdminPayment = {
@@ -58,6 +61,9 @@ export type AdminOrder = {
 	enrollments: { id: string; status: string; planCode: string; tier: number }[];
 	coupon: { id: string; code: string; type?: string; value?: number } | null;
 	user: { id: string; email: string; name: string } | null;
+	/** Order attributed to an affiliate (locked when the order is created) and the commission it earns */
+	affiliate?: { id: string; name: string; email: string } | null;
+	affiliateCommission?: number;
 	refund: { id: string; amount: number; reason: string; createdAt: string } | null;
 };
 

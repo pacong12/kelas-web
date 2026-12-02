@@ -23,6 +23,7 @@
 	import { classPlan } from '$lib/learn.js';
 	import { carousel, drift, enter, scrub } from '$lib/lp-motion.js';
 	import { LP_PROMO, visitorOfferEnd } from '$lib/lp.js';
+	import { storedReferral } from '$lib/referral.js';
 	import type { CatalogBundle, CatalogDetail, CatalogItem, Quote } from '$lib/types.js';
 
 	/**
@@ -53,7 +54,8 @@
 		try {
 			const params = new URLSearchParams(location.search);
 			const want = params.get('kelas');
-			const enteredCode = params.get('coupon')?.trim().toUpperCase() ?? '';
+			// ?coupon= (promo links), ?ref= (affiliate links), or an affiliate code remembered from an earlier visit
+			const enteredCode = (params.get('coupon') ?? params.get('ref') ?? storedReferral() ?? '').trim().toUpperCase();
 			const referral = /^[A-Z0-9_-]{3,50}$/.test(enteredCode) ? enteredCode : null;
 			const sellable = (await api<CatalogItem[]>('/catalog', { auth: false })).filter((i) => classPlan(i.plans));
 			const found = sellable.find((i) => i.slug === want) ?? sellable[0] ?? null;

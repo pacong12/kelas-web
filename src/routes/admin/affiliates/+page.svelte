@@ -172,7 +172,11 @@
 									{#if !a.isActive}<Badge variant="destructive">Diblokir</Badge>{/if}
 								</p>
 							</Table.Cell>
-							<Table.Cell class="text-right tabular-nums">{a.orderCount}</Table.Cell>
+							<Table.Cell class="text-right tabular-nums">
+								{#if a.orderCount}
+									<a href="/admin/orders?affiliate={a.id}" class="underline underline-offset-2" aria-label="Lihat {a.orderCount} order {a.name}">{a.orderCount}</a>
+								{:else}0{/if}
+							</Table.Cell>
 							<Table.Cell class="text-right tabular-nums">{rupiah(a.earned)}</Table.Cell>
 							<Table.Cell class="text-right tabular-nums">{rupiah(a.paid)}</Table.Cell>
 							<Table.Cell class="text-right font-medium tabular-nums {a.due < 0 ? 'text-destructive' : ''}">{rupiah(a.due)}</Table.Cell>
