@@ -4,6 +4,7 @@ import GraduationCapIcon from '@lucide/svelte/icons/graduation-cap';
 import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
 import LibraryIcon from '@lucide/svelte/icons/library';
+import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
 import ReceiptIcon from '@lucide/svelte/icons/receipt';
 import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
 import ShieldIcon from '@lucide/svelte/icons/shield';
@@ -73,6 +74,7 @@ export const adminNav: NavArea = {
 			items: [
 				{ title: 'Order', href: '/admin/orders', icon: ReceiptIcon },
 				{ title: 'Kupon', href: '/admin/coupons', icon: TicketPercentIcon },
+				{ title: 'Afiliasi', href: '/admin/affiliates', icon: HandCoinsIcon },
 				{ title: 'Bundel promo', href: '/admin/bundles', icon: PackageIcon },
 				{ title: 'Produk lain', href: '/admin/other-products', icon: ShoppingBagIcon }
 			]

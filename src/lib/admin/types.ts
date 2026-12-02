@@ -277,3 +277,16 @@ export type AdminAuditLog = {
 	createdAt: string;
 	actor: { email: string; name: string } | null;
 };
+
+/** An affiliate account with its commission balance */
+export type AdminAffiliate = {
+	id: string;
+	name: string;
+	email: string;
+	role: 'USER' | 'AFFILIATE' | 'SUPERADMIN';
+	isActive: boolean;
+	orderCount: number;
+	earned: number;
+	paid: number;
+	due: number;
+};
