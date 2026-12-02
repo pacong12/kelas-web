@@ -406,3 +406,12 @@ export type AffiliateBalance = { earned: number; paid: number; due: number };
 export type AffiliateDashboard = { summary: AffiliateBalance; coupons: AffiliateCoupon[] };
 
 export type AffiliatePayout = { id: string; amount: number; paidAt: string; note: string | null; createdAt: string };
+
+/** GET /auth/me/products: downloads owned, and one row per service order */
+export type MyProduct = {
+  product: { slug: string; title: string; kind: "DOWNLOAD" | "SERVICE"; coverUrl: string | null };
+  purchasedAt: string;
+  orderNo: string;
+  files: { id: string; title: string; sizeBytes: number | null }[];
+  service: null | { fulfillment: "NEW" | "IN_PROGRESS" | "DONE"; deliveryNote: string | null; brief: string | null };
+};

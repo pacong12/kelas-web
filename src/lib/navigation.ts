@@ -39,6 +39,7 @@ export const memberNav: NavArea = {
 			label: 'Belajar',
 			items: [
 				{ title: 'Kelas saya', href: '/learn', icon: GraduationCapIcon },
+				{ title: 'Produk saya', href: '/produk-saya', icon: ShoppingBagIcon },
 				{ title: 'Katalog', href: '/courses', icon: LibraryIcon, also: ['/checkout'] }
 			]
 		},
