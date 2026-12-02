@@ -205,6 +205,12 @@
 						{/if}
 						<dt class="font-semibold">Total</dt>
 						<dd class="text-right font-semibold tabular-nums">{rupiah(order.total)}</dd>
+						{#if order.affiliate}
+							<dt class="text-muted-foreground pt-2">
+								Komisi afiliasi · <a href="/admin/orders?affiliate={order.affiliate.id}" class="underline underline-offset-2">{order.affiliate.name}</a>
+							</dt>
+							<dd class="pt-2 text-right tabular-nums">{rupiah(order.affiliateCommission ?? 0)}</dd>
+						{/if}
 					</dl>
 				</Card.Content>
 			</Card.Root>

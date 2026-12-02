@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ReceiptIcon from '@lucide/svelte/icons/receipt';
 	import SearchIcon from '@lucide/svelte/icons/search';
+	import XIcon from '@lucide/svelte/icons/x';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Badge } from '$lib/components/ui/badge/index.js';
@@ -40,6 +41,8 @@
 	const from = $derived(params.get('from') ?? '');
 	const to = $derived(params.get('to') ?? '');
 	const pageNo = $derived(Math.max(1, Number(params.get('page')) || 1));
+	/** ?affiliate=<userId>: orders a creator brought in (from Admin → Afiliasi) */
+	const affiliate = $derived(params.get('affiliate') ?? '');
 
 	function setParams(changes: Record<string, string>, keepPage = false) {
 		const url = new URL(page.url.href);
@@ -69,6 +72,7 @@
 		if (status) qs.set('status', status);
 		if (params.get('q')) qs.set('search', params.get('q')!);
 		if (product) qs.set('productId', product);
+		if (affiliate) qs.set('affiliateUserId', affiliate);
 		if (from) qs.set('from', from);
 		// `to` is a date: include the whole day
 		if (to) qs.set('to', `${to}T23:59:59.999`);
@@ -79,7 +83,8 @@
 		);
 	});
 
-	const filtered = $derived(!!(status || product || from || to || params.get('q')));
+	const filtered = $derived(!!(status || product || from || to || affiliate || params.get('q')));
+	const affiliateName = $derived(data?.items.find((o) => o.affiliate?.id === affiliate)?.affiliate?.name ?? 'afiliasi terpilih');
 	const products_ = (o: AdminOrderRow) => o.items.map((i) => `${i.product.title} (${i.planCode})`).join(', ');
 </script>
 
@@ -116,8 +121,16 @@
 			<span class="text-muted-foreground text-sm">–</span>
 			<Input type="date" class="w-auto" value={to} onchange={(e) => setParams({ to: e.currentTarget.value })} aria-label="Sampai tanggal" />
 		</div>
+		{#if affiliate}
+			<Badge variant="secondary" class="h-9 gap-1.5 px-3">
+				Afiliasi: {affiliateName}
+				<button type="button" class="hover:text-foreground -mr-1 rounded-full" aria-label="Hapus filter afiliasi" onclick={() => setParams({ affiliate: '' })}>
+					<XIcon class="size-3.5" />
+				</button>
+			</Badge>
+		{/if}
 		{#if filtered}
-			<Button variant="ghost" onclick={() => ((query = ''), setParams({ status: '', product: '', from: '', to: '', q: '' }))}>Reset</Button>
+			<Button variant="ghost" onclick={() => ((query = ''), setParams({ status: '', product: '', from: '', to: '', affiliate: '', q: '' }))}>Reset</Button>
 		{/if}
 	</Card.Content>
 </Card.Root>
@@ -155,6 +168,7 @@
 							</div>
 							<Item.Description class="text-xs break-all">{o.orderNo} · {dateTime(o.createdAt)}</Item.Description>
 							<Item.Description class="line-clamp-1 text-xs">{products_(o)}</Item.Description>
+							{#if o.affiliate}<Item.Description class="line-clamp-1 text-xs">Afiliasi {o.affiliate.name} · komisi {rupiah(o.affiliateCommission ?? 0)}</Item.Description>{/if}
 							<div><OrderStatusBadge status={o.status} /></div>
 						</a>
 					{/snippet}
@@ -189,6 +203,11 @@
 							<Table.Cell class="text-right font-medium tabular-nums">
 								{rupiah(o.total)}
 								{#if o.discount}<div class="text-muted-foreground text-xs font-normal">diskon {rupiah(o.discount)}</div>{/if}
+								{#if o.affiliate}
+									<div class="text-muted-foreground max-w-48 truncate text-xs font-normal">
+										komisi {rupiah(o.affiliateCommission ?? 0)} · {o.affiliate.name}
+									</div>
+								{/if}
 							</Table.Cell>
 						</Table.Row>
 					{/each}
