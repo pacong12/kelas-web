@@ -35,7 +35,8 @@
 
 	let name = $state('');
 	let phone = $state('');
-	let role = $state<'USER' | 'SUPERADMIN'>('USER');
+	let role = $state<AdminUser['role']>('USER');
+	const ROLE_LABEL: Record<AdminUser['role'], string> = { USER: 'Member', AFFILIATE: 'Afiliasi', SUPERADMIN: 'Admin' };
 	let isActive = $state(true);
 	function fill(u: AdminUser) {
 		user = u;
@@ -130,7 +131,7 @@
 	<div class="flex flex-col gap-1">
 		<div class="flex flex-wrap items-center gap-2">
 			<h1 class="text-2xl font-semibold tracking-tight">{user.name}</h1>
-			<Badge variant={user.role === 'SUPERADMIN' ? 'default' : 'secondary'}>{user.role === 'SUPERADMIN' ? 'Admin' : 'Member'}</Badge>
+			<Badge variant={user.role === 'SUPERADMIN' ? 'default' : 'secondary'}>{ROLE_LABEL[user.role]}</Badge>
 			{#if !user.isActive}<Badge variant="destructive">Diblokir</Badge>{/if}
 		</div>
 		<p class="text-muted-foreground text-sm">
@@ -225,9 +226,10 @@
 							<Field.Field>
 								<Field.Label for="ue-role">Peran</Field.Label>
 								<Select.Root type="single" bind:value={role} disabled={isSelf}>
-									<Select.Trigger id="ue-role" class="w-full">{role === 'SUPERADMIN' ? 'Admin' : 'Member'}</Select.Trigger>
+									<Select.Trigger id="ue-role" class="w-full">{ROLE_LABEL[role]}</Select.Trigger>
 									<Select.Content>
 										<Select.Item value="USER" label="Member" />
+										<Select.Item value="AFFILIATE" label="Afiliasi" />
 										<Select.Item value="SUPERADMIN" label="Admin" />
 									</Select.Content>
 								</Select.Root>

@@ -218,6 +218,9 @@ export type AdminDownloadGroup = { id: string; name: string; position: number; d
 export type AdminCoupon = {
 	id: string;
 	code: string;
+	affiliateName: string | null;
+	affiliateUserId?: string | null;
+	commissionPercent?: number;
 	type: 'PERCENT' | 'FIXED';
 	value: number;
 	maxUses: number | null;
@@ -233,6 +236,7 @@ export type AdminCoupon = {
 	requiresBundle?: { slug: string; title: string } | null;
 	/** Paid orders that used it */
 	usedCount: number;
+	paidRevenue: number;
 };
 
 export type AdminUserRow = {
@@ -240,7 +244,7 @@ export type AdminUserRow = {
 	email: string;
 	name: string;
 	phone: string | null;
-	role: 'USER' | 'SUPERADMIN';
+	role: 'USER' | 'AFFILIATE' | 'SUPERADMIN';
 	isActive: boolean;
 	lastLoginAt: string | null;
 	createdAt: string;
@@ -277,4 +281,17 @@ export type AdminAuditLog = {
 	meta: Record<string, unknown> | null;
 	createdAt: string;
 	actor: { email: string; name: string } | null;
+};
+
+/** An affiliate account with its commission balance */
+export type AdminAffiliate = {
+	id: string;
+	name: string;
+	email: string;
+	role: 'USER' | 'AFFILIATE' | 'SUPERADMIN';
+	isActive: boolean;
+	orderCount: number;
+	earned: number;
+	paid: number;
+	due: number;
 };

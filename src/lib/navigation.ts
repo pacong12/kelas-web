@@ -4,6 +4,7 @@ import GraduationCapIcon from '@lucide/svelte/icons/graduation-cap';
 import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
 import LibraryIcon from '@lucide/svelte/icons/library';
+import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
 import ReceiptIcon from '@lucide/svelte/icons/receipt';
 import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
 import ShieldIcon from '@lucide/svelte/icons/shield';
@@ -12,6 +13,7 @@ import TicketPercentIcon from '@lucide/svelte/icons/ticket-percent';
 import PackageIcon from '@lucide/svelte/icons/package';
 import UserCogIcon from '@lucide/svelte/icons/user-cog';
 import UsersIcon from '@lucide/svelte/icons/users';
+import BadgePercentIcon from '@lucide/svelte/icons/badge-percent';
 import type { Component } from 'svelte';
 
 export type NavItem = {
@@ -43,6 +45,7 @@ export const memberNav: NavArea = {
 			label: 'Akun',
 			items: [
 				{ title: 'Profil & keamanan', href: '/account', icon: UserCogIcon, exact: true },
+				{ title: 'Affiliate', href: '/affiliate', icon: BadgePercentIcon },
 				{ title: 'Riwayat pembelian', href: '/account/orders', icon: ReceiptIcon },
 				{ title: 'Data pribadi', href: '/account/privacy', icon: ShieldIcon }
 			]
@@ -71,6 +74,7 @@ export const adminNav: NavArea = {
 			items: [
 				{ title: 'Order', href: '/admin/orders', icon: ReceiptIcon },
 				{ title: 'Kupon', href: '/admin/coupons', icon: TicketPercentIcon },
+				{ title: 'Afiliasi', href: '/admin/affiliates', icon: HandCoinsIcon },
 				{ title: 'Bundel promo', href: '/admin/bundles', icon: PackageIcon },
 				{ title: 'Produk lain', href: '/admin/other-products', icon: ShoppingBagIcon }
 			]

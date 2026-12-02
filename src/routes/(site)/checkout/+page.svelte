@@ -189,6 +189,25 @@
 			<p class="text-muted-foreground">Pembayaran diproses aman oleh DOKU.</p>
 		</div>
 
+		<div class="bg-card rounded-xl border px-4 py-3 lg:hidden">
+			{#if quote}
+				<dl class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+					<div class="min-w-0">
+						<dt class="text-muted-foreground text-xs">
+							{quote.bundle ? 'Bundel' : 'Kelas'}
+						</dt>
+						<dd class="text-sm leading-snug font-medium">{quote.bundle?.title ?? quote.product?.title}</dd>
+					</div>
+					<div class="text-right">
+						<dt class="text-muted-foreground text-xs">Total</dt>
+						<dd class="text-lg leading-snug font-semibold tabular-nums">{rupiah(quote.total)}</dd>
+					</div>
+				</dl>
+			{:else}
+				<Skeleton class="h-10 w-full" />
+			{/if}
+		</div>
+
 		<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
 			<div class="flex flex-col gap-6">
 			<!-- Buyer -->

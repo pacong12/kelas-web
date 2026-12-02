@@ -70,7 +70,7 @@
 	let name = $state('');
 	let email = $state('');
 	let phone = $state('');
-	let newRole = $state<'USER' | 'SUPERADMIN'>('USER');
+	let newRole = $state<'USER' | 'AFFILIATE' | 'SUPERADMIN'>('USER');
 	let sendEmail = $state(true);
 	let submitted = $state(false);
 	let creating = $state(false);
@@ -118,10 +118,11 @@
 		<InputGroup.Addon><SearchIcon /></InputGroup.Addon>
 	</InputGroup.Root>
 	<Select.Root type="single" value={role || ALL} onValueChange={(v) => setParams({ role: v === ALL ? '' : v })}>
-		<Select.Trigger class="md:w-44" aria-label="Peran">{role === 'SUPERADMIN' ? 'Admin' : role === 'USER' ? 'Member' : 'Semua peran'}</Select.Trigger>
+		<Select.Trigger class="md:w-44" aria-label="Peran">{role === 'SUPERADMIN' ? 'Admin' : role === 'AFFILIATE' ? 'Affiliate' : role === 'USER' ? 'Member' : 'Semua peran'}</Select.Trigger>
 		<Select.Content>
 			<Select.Item value={ALL} label="Semua peran" />
 			<Select.Item value="USER" label="Member" />
+			<Select.Item value="AFFILIATE" label="Affiliate" />
 			<Select.Item value="SUPERADMIN" label="Admin" />
 		</Select.Content>
 	</Select.Root>
@@ -169,7 +170,7 @@
 						</Table.Cell>
 						<Table.Cell>
 							<div class="flex gap-1">
-								<Badge variant={u.role === 'SUPERADMIN' ? 'default' : 'secondary'}>{u.role === 'SUPERADMIN' ? 'Admin' : 'Member'}</Badge>
+				<Badge variant={u.role === 'SUPERADMIN' ? 'default' : 'secondary'}>{u.role === 'SUPERADMIN' ? 'Admin' : u.role === 'AFFILIATE' ? 'Affiliate' : 'Member'}</Badge>
 								{#if !u.isActive}<Badge variant="destructive">Diblokir</Badge>{/if}
 							</div>
 						</Table.Cell>
@@ -213,9 +214,10 @@
 					<Field.Field>
 						<Field.Label for="u-role">Peran</Field.Label>
 						<Select.Root type="single" bind:value={newRole}>
-							<Select.Trigger id="u-role">{newRole === 'SUPERADMIN' ? 'Admin' : 'Member'}</Select.Trigger>
+						<Select.Trigger id="u-role">{newRole === 'SUPERADMIN' ? 'Admin' : newRole === 'AFFILIATE' ? 'Affiliate' : 'Member'}</Select.Trigger>
 							<Select.Content>
 								<Select.Item value="USER" label="Member" />
+							<Select.Item value="AFFILIATE" label="Affiliate" />
 								<Select.Item value="SUPERADMIN" label="Admin" />
 							</Select.Content>
 						</Select.Root>

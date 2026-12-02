@@ -36,6 +36,9 @@
 
 	const c = untrack(() => coupon);
 	let code = $state(c?.code ?? '');
+	let affiliateName = $state(c?.affiliateName ?? '');
+	let affiliateUserId = $state(c?.affiliateUserId ?? '');
+	let commissionPercent = $state(String(c?.commissionPercent ?? 10));
 	let type = $state<'PERCENT' | 'FIXED'>(c?.type ?? 'PERCENT');
 	let value = $state(c ? String(c.value) : '');
 	let productId = $state(c?.productId ?? ALL);
@@ -82,6 +85,9 @@
 		error = null;
 		const body = {
 			code: code.trim().toUpperCase(),
+			affiliateName: affiliateName.trim() || null,
+			affiliateUserId: affiliateUserId.trim() || null,
+			commissionPercent: Number(commissionPercent),
 			type,
 			value: valueNumber,
 			productId: productId === ALL ? null : productId,
@@ -102,7 +108,8 @@
 				...saved,
 				product: p ? { slug: p.slug, title: p.title } : null,
 				requiresBundle: b ? { slug: '', title: b.title } : null,
-				usedCount: c?.usedCount ?? 0
+				usedCount: c?.usedCount ?? 0,
+				paidRevenue: c?.paidRevenue ?? 0
 			});
 		} catch (err) {
 			error = err;
@@ -120,6 +127,21 @@
 			<Input id="{formId}-code" bind:value={code} maxlength={50} class="uppercase" placeholder="HEMAT20" aria-invalid={!!codeInvalid || undefined} />
 			{#if codeInvalid}<Field.Error>{codeInvalid}</Field.Error>{/if}
 		</Field.Field>
+		<Field.Field>
+			<Field.Label for="{formId}-affiliate">Influencer / affiliate (opsional)</Field.Label>
+			<Input id="{formId}-affiliate" bind:value={affiliateName} maxlength={100} placeholder="Nama atau @username" />
+		</Field.Field>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field.Field>
+				<Field.Label for="{formId}-affiliate-user">ID akun kreator</Field.Label>
+				<Input id="{formId}-affiliate-user" bind:value={affiliateUserId} placeholder="UUID dari detail pengguna" />
+				<Field.Description>Buat akun dengan peran Affiliate di menu Pengguna, lalu salin ID-nya.</Field.Description>
+			</Field.Field>
+			<Field.Field>
+				<Field.Label for="{formId}-commission">Komisi kreator (%)</Field.Label>
+				<Input id="{formId}-commission" bind:value={commissionPercent} inputmode="numeric" />
+			</Field.Field>
+		</div>
 		<div class="grid gap-4 sm:grid-cols-2">
 			<Field.Set>
 				<Field.Legend variant="label">Jenis potongan</Field.Legend>

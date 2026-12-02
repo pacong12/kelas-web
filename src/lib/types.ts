@@ -110,7 +110,7 @@ export type Me = {
   email: string;
   name: string;
   phone: string | null;
-  role: "USER" | "SUPERADMIN";
+  role: "USER" | "AFFILIATE" | "SUPERADMIN";
   createdAt: string;
   emailVerified: boolean;
   emailVerifiedAt: string | null;
@@ -352,3 +352,39 @@ export type Invoice = {
   payment: { method: string | null; paidAt: string | null; invoiceNo: string | null } | null;
   refund: { amount: number; createdAt: string; reason?: string | null } | null;
 };
+
+// ── affiliate (creator dashboard) ──
+
+/** A commission-earning order: paid, or partly refunded (commission adjusted). No buyer data. */
+export type AffiliateOrder = {
+  orderNo: string;
+  status: OrderStatus;
+  total: number;
+  createdAt: string;
+  paidAt: string | null;
+  couponId: string | null;
+  /** Frozen when the order was paid; lowered by refunds */
+  commission: number;
+  item: { kind: "COURSE" | "BUNDLE"; title: string | null };
+};
+
+export type AffiliateCoupon = {
+  id: string;
+  code: string;
+  affiliateName: string | null;
+  commissionPercent: number;
+  isActive: boolean;
+  paidCount: number;
+  paidRevenue: number;
+  /** Commission earned through this coupon (before payouts) */
+  commissionDue: number;
+  /** The 20 latest commission-earning orders */
+  orders: AffiliateOrder[];
+};
+
+/** earned − paid = due (can go negative after a refund on already-paid commission) */
+export type AffiliateBalance = { earned: number; paid: number; due: number };
+
+export type AffiliateDashboard = { summary: AffiliateBalance; coupons: AffiliateCoupon[] };
+
+export type AffiliatePayout = { id: string; amount: number; paidAt: string; note: string | null; createdAt: string };

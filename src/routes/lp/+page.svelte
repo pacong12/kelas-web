@@ -16,25 +16,30 @@
 	import TimeCost from '$lib/components/lp/time-cost.svelte';
 	import Toy from '$lib/components/lp/toy.svelte';
 	import TryIt from '$lib/components/lp/try-it.svelte';
+	import BundleOffer from '$lib/components/catalog/bundle-offer.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
 	import { duration, rupiah } from '$lib/format.js';
 	import { classPlan } from '$lib/learn.js';
 	import { carousel, drift, enter, scrub } from '$lib/lp-motion.js';
 	import { LP_PROMO, visitorOfferEnd } from '$lib/lp.js';
-	import type { CatalogDetail, CatalogItem, Quote } from '$lib/types.js';
+	import type { CatalogBundle, CatalogDetail, CatalogItem, Quote } from '$lib/types.js';
 
 	/**
 	 * Sales page for social-media traffic (/lp), phone first: no site menu, one class, one button.
 	 * The class, its price and syllabus come from the catalog (first class in the admin's order, or
-	 * ?kelas=slug); the promo price and countdown only show during this visitor's offer (lp.ts) and while the API accepts
+	 * ?kelas=slug); the promo price and the visitor's own countdown (src/lib/lp.ts) only show while the API accepts
 	 * the promo coupon.
 	 */
 	let item = $state<CatalogItem | null>(null);
 	let detail = $state<CatalogDetail | null>(null);
-	let promo = $state<{ coupon: string; price: number; end: number } | null>(null);
+	let promo = $state<{ coupon: string; price: number; end: number | null } | null>(null);
+	/** A promo bundle that includes this class (e.g. "Paket Pelajar"), offered next to the class itself */
+	let bundle = $state<CatalogBundle | null>(null);
+	let bundleReferral = $state<{ coupon: string; price: number } | null>(null);
 	let error = $state<unknown>(null);
 	let loading = $state(true);
+	const campaign = LP_PROMO;
 
 	// Hero: the third word keeps flipping
 	const ROLL = ['Ngobrol', 'Ngetik', 'Curhat', 'Nyuruh'];
@@ -46,29 +51,48 @@
 
 	onMount(async () => {
 		try {
-			const want = new URLSearchParams(location.search).get('kelas');
+			const params = new URLSearchParams(location.search);
+			const want = params.get('kelas');
+			const enteredCode = params.get('coupon')?.trim().toUpperCase() ?? '';
+			const referral = /^[A-Z0-9_-]{3,50}$/.test(enteredCode) ? enteredCode : null;
 			const sellable = (await api<CatalogItem[]>('/catalog', { auth: false })).filter((i) => classPlan(i.plans));
 			const found = sellable.find((i) => i.slug === want) ?? sellable[0] ?? null;
 			if (!found) return;
-			const end = LP_PROMO && visitorOfferEnd(LP_PROMO);
-			const [d, q] = await Promise.all([
+			const regular = classPlan(found.plans)!;
+			const end = !referral && campaign ? visitorOfferEnd(campaign) : null;
+			const coupon = referral ?? (end ? campaign?.coupon : undefined);
+			const quote = (target: { productSlug: string; planCode: string } | { bundleSlug: string }, couponCode: string) =>
+				api<Quote>('/checkout/quote', { auth: false, body: { ...target, couponCode } }).catch(() => null);
+			const [d, q, offer] = await Promise.all([
 				api<CatalogDetail>(`/catalog/${found.slug}`, { auth: false }).catch(() => null),
-				LP_PROMO && end
-					? api<Quote>('/checkout/quote', {
-							auth: false,
-							body: { productSlug: found.slug, planCode: classPlan(found.plans)!.code, couponCode: LP_PROMO.coupon }
-						}).catch(() => null) // coupon not accepted: normal price, no countdown
-					: null
+				coupon ? quote({ productSlug: found.slug, planCode: regular.code }, coupon) : null,
+				api<CatalogBundle[]>('/catalog/bundles', { auth: false })
+					.then((all) => all.find((b) => b.items.some((i) => i.product.slug === found.slug)) ?? null)
+					.catch(() => null)
 			]);
+			// A referral link also discounts the bundle when the coupon is valid for it
+			const bundleQuote = offer && referral ? await quote({ bundleSlug: offer.slug }, referral) : null;
 			// Set together, so the page changes once instead of price, promo and syllabus popping in one by one
 			detail = d;
-			if (LP_PROMO && end && q && q.discount > 0) promo = { coupon: LP_PROMO.coupon, price: q.total, end };
+			if (q?.coupon && (referral || (end && q.discount > 0))) {
+				promo = { coupon: q.coupon.code, price: q.total, end: referral ? null : end };
+			}
+			bundle = offer;
+			if (bundleQuote?.coupon) bundleReferral = { coupon: bundleQuote.coupon.code, price: bundleQuote.total };
 			item = found;
 		} catch (e) {
 			error = e;
 		} finally {
 			loading = false;
 		}
+	});
+
+	// The visitor's offer is over: the normal price really applies from now on
+	const endPromo = () => (promo = null);
+	$effect(() => {
+		if (!promo?.end) return;
+		const timer = setTimeout(endPromo, Math.max(0, promo.end - Date.now()));
+		return () => clearTimeout(timer);
 	});
 
 	const plan = $derived(item ? classPlan(item.plans) : undefined);
@@ -86,7 +110,7 @@
 				? `/learn/${item.slug}`
 				: `/checkout?course=${encodeURIComponent(item.slug)}&plan=${encodeURIComponent(plan.code)}${promo ? `&coupon=${encodeURIComponent(promo.coupon)}` : ''}`
 	);
-	const cta = $derived(owned ? 'Buka kelasmu' : 'Ambil kelasnya');
+	const cta = $derived(owned ? 'Buka kelasmu' : 'Beli kelas');
 	const modules = $derived((detail?.curriculum ?? []).filter((m) => m.lessons.length));
 	const firstPreview = $derived(modules.flatMap((m) => m.lessons).find((l) => l.previewLessonId)?.previewLessonId ?? null);
 	let trailerId = $state<string | null>(null);
@@ -131,8 +155,8 @@
 	<!-- Top bar: brand, and the countdown while the promo runs -->
 	<div class="top sticky top-0 z-20 flex h-14 items-center justify-between gap-4 px-4">
 		<span class="brand"><BrandMark class="min-h-11" /></span>
-		{#if promo && !owned}
-			<p class="flex items-center gap-2.5 text-[0.95rem]"><span class="hidden sm:inline">Harga promo habis dalam</span><span class="pill"><Countdown end={promo.end} onend={() => (promo = null)} /></span></p>
+		{#if promo?.end && !owned}
+			<div class="flex items-center gap-2 text-sm"><span class="hidden sm:inline">Harga promo habis dalam</span><span class="pill"><Countdown end={promo.end} /></span></div>
 		{:else if !loading}
 			<a href="/login" class="flex h-11 items-center px-2 font-semibold">Masuk</a>
 		{/if}
@@ -149,11 +173,13 @@
 				<span class="ln flip" aria-hidden="true">{#key roll}<span class="up hi fl" style="--i:{roll ? 0 : 2}">{ROLL[roll]}</span>{/key}</span>
 				<span class="ln" aria-hidden="true"><span class="up hi" style="--i:3">aja.</span></span>
 			</h1>
-			<div class="hero-video relative"><HeroReel /></div>
-			<div class="late relative flex flex-col gap-4 pt-3 md:gap-5 md:pt-0">
-				<p class="max-w-lg text-xl leading-snug font-medium md:text-2xl">Kelas ngedit video pakai AI. Bilang maunya apa, Claude yang ngerjain.</p>
+			<div class="late relative flex flex-col gap-3 md:gap-5">
+				<p class="max-w-lg text-lg leading-snug font-medium md:text-2xl">Kelas ngedit video pakai AI. Bilang maunya apa, Claude yang ngerjain.</p>
 				<div data-buy class="flex flex-col gap-3 md:max-w-lg">
 					{@render buy(plan && !owned ? `${cta} · ${rupiah(price)}` : cta, 'yellow')}
+					{#if bundle && !owned}
+						<BundleOffer {bundle} price={bundleReferral?.price} coupon={bundleReferral?.coupon} compact />
+					{/if}
 					<p class="flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-base">
 						{#if before && !owned}<span><s class="opacity-75">{rupiah(before)}</s> <b>hemat {rupiah(before - price)}</b></span>{:else}<span>Sekali bayar, akses selamanya</span>{/if}
 						{#if firstPreview}
@@ -161,7 +187,11 @@
 						{/if}
 					</p>
 				</div>
+				{#if modules.length}
+					<a href="#materi" class="w-fit text-sm font-semibold underline underline-offset-4">Lihat materi</a>
+				{/if}
 			</div>
+			<div class="hero-video relative"><HeroReel /></div>
 		</div>
 	</section>
 
@@ -197,7 +227,7 @@
 
 	<!-- ── Syllabus: swipe ── -->
 	{#if modules.length || loading}
-		<section class="paper relative isolate overflow-clip">
+		<section id="materi" class="paper relative isolate scroll-mt-14 overflow-clip">
 			<div class="wrap pt-16 md:pt-28"><Kinetic class="huge" lines={['Ini yang', 'kamu dapat.']} /></div>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex (a scroll area must be reachable by keyboard) -->
 			<ul use:carousel class="swipe flex snap-x snap-mandatory gap-3 overflow-x-auto py-10 md:pb-28" tabindex="0" aria-label="Modul kelas, geser ke samping">
@@ -237,18 +267,30 @@
 				{#if owned}
 					<h2 class="huge">Kelas ini sudah punyamu.</h2>
 				{:else}
-					<Kinetic class="huge" lines={promo ? ['Harga ini', 'ada batasnya.'] : ['Sekali bayar.', 'Selesai.']} />
-					{#if promo}<div class="mt-8 md:max-w-xl"><Countdown big end={promo.end} onend={() => (promo = null)} /></div>{/if}
+					<Kinetic class="huge" lines={promo ? ['Harga promo', 'kelas ini.'] : ['Sekali bayar.', 'Selesai.']} />
+					{#if promo?.end && campaign}
+						<div class="mt-8 md:max-w-xl">
+							<Countdown big end={promo.end} />
+							<p class="mt-3 text-sm">Setelah itu kembali ke harga normal.</p>
+						</div>
+					{/if}
+					{#if promo && !promo.end}
+						<p class="mt-4 text-sm font-semibold">Kupon {promo.coupon} sudah diterapkan.</p>
+					{/if}
 					<div class="mt-10 md:mt-14">
 						{#if before}<p use:enter class="was flex items-center gap-4 text-2xl font-medium"><span class="sr-only">Harga sebelumnya </span><span class="strike opacity-80">{rupiah(before)}</span><span class="stamp" aria-hidden="true">-{Math.round((1 - price / before) * 100)}%</span></p>{/if}
 						<SlotPrice class="price" text={rupiah(price)} />
-						{#if promo}<p class="mt-4 text-lg font-medium">Setelah promo habis: {rupiah(plan.price)}</p>{/if}
 					</div>
 				{/if}
 				<ul class="mt-8 grid gap-3 text-lg font-medium sm:grid-cols-2 md:max-w-3xl">
 					{#each points as pt, i (pt)}<li use:enter class="pt flex items-center gap-3" style="--i:{i}"><span class="tick"><CheckIcon class="size-4" strokeWidth={4} /></span>{pt}</li>{/each}
 				</ul>
 				<div class="mt-9 md:max-w-lg">{@render buy(cta, 'yellow')}</div>
+				{#if bundle && !owned}
+					<div id="bundel" class="mt-5 scroll-mt-20 md:max-w-lg">
+						<BundleOffer {bundle} price={bundleReferral?.price} coupon={bundleReferral?.coupon} />
+					</div>
+				{/if}
 			{:else if loading}
 				<!-- Same height as the loaded block, so nothing below jumps -->
 				<h2 class="huge">Sekali bayar. Selesai.</h2>
@@ -286,7 +328,7 @@
 			<Toy seed={2} colors={['#f2b705', '#f2e9dc', '#141414', '#1e3f8f']} class="relative -mx-5 min-h-44 flex-1 md:absolute! md:inset-y-0 md:right-5 md:left-1/2 md:mx-0" />
 			<div class="relative pt-4 md:max-w-lg">
 				{@render buy(plan && !owned ? `${cta} · ${rupiah(price)}` : cta, 'white')}
-				{#if promo && !owned}<p class="mt-4 text-lg font-medium">Promo habis dalam <Countdown end={promo.end} onend={() => (promo = null)} /></p>{/if}
+				{#if promo?.end && !owned}<div class="mt-4 flex flex-wrap items-center gap-2 text-sm">Promo habis dalam <Countdown end={promo.end} /></div>{/if}
 			</div>
 		</div>
 	</section>
@@ -748,14 +790,16 @@
 	}
 
 	@media (max-width: 640px) and (max-height: 720px) {
-		:global(.lp .giant:not(.last)) {
-			font-size: min(23.5vw, 12.2svh);
-		}
 		.late p {
 			font-size: 1.1rem;
 		}
 		.cta {
 			min-height: 3.75rem;
+		}
+	}
+	@media (width < 768px) {
+		.hero .giant {
+			font-size: clamp(3.25rem, 16vw, 6rem);
 		}
 	}
 </style>
