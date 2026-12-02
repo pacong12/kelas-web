@@ -4,7 +4,7 @@
 	import { auth } from '$lib/auth.svelte.js';
 	import PageHeader from '$lib/components/page-header.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Card } from '$lib/components/ui/card/index.js';
+	import * as Card from '$lib/components/ui/card/index.js';
 
 	type Order = { orderNo: string; status: string; total: number; createdAt: string; paidAt: string | null };
 	type Coupon = { id: string; code: string; affiliateName: string | null; commissionPercent: number; isActive: boolean; paidCount: number; paidRevenue: number; commissionDue: number; orders: Order[] };

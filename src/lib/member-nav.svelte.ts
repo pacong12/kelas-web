@@ -6,6 +6,7 @@ import MessageSquareTextIcon from '@lucide/svelte/icons/message-square-text';
 import PaletteIcon from '@lucide/svelte/icons/palette';
 import SwatchBookIcon from '@lucide/svelte/icons/swatch-book';
 import type { Component } from 'svelte';
+import { auth } from './auth.svelte.js';
 import { learning } from './learning.svelte.js';
 import { toolCount, type ToolKey } from './learn.js';
 import { memberNav, type NavArea, type NavGroup } from './navigation.js';
