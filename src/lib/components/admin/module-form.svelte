@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import * as Field from '$lib/components/ui/field/index.js';
+	import TierSelect from '$lib/components/admin/tier-select.svelte';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Switch } from '$lib/components/ui/switch/index.js';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
@@ -67,9 +68,9 @@
 			<Textarea id="{formId}-summary" bind:value={summary} rows={2} />
 		</Field.Field>
 		<Field.Field data-invalid={!!tierInvalid || undefined}>
-			<Field.Label for="{formId}-tier">Tier minimal</Field.Label>
-			<Input id="{formId}-tier" type="number" min={1} class="w-28" bind:value={minTier} aria-invalid={!!tierInvalid || undefined} />
-			{#if tierInvalid}<Field.Error>{tierInvalid}</Field.Error>{:else}<Field.Description>Paket dengan tier ini ke atas yang bisa membuka modul.</Field.Description>{/if}
+			<Field.Label for="{formId}-tier">Bisa dibuka oleh</Field.Label>
+			<TierSelect id="{formId}-tier" bind:value={minTier} />
+			{#if tierInvalid}<Field.Error>{tierInvalid}</Field.Error>{:else}<Field.Description>Paket yang bisa membuka modul ini.</Field.Description>{/if}
 		</Field.Field>
 		<Field.Field orientation="horizontal">
 			<Field.Content>
