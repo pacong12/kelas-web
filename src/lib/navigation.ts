@@ -6,6 +6,7 @@ import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
 import LibraryIcon from '@lucide/svelte/icons/library';
 import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
 import ReceiptIcon from '@lucide/svelte/icons/receipt';
+import ScissorsIcon from '@lucide/svelte/icons/scissors';
 import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
 import ShieldIcon from '@lucide/svelte/icons/shield';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
@@ -76,7 +77,8 @@ export const adminNav: NavArea = {
 				{ title: 'Kupon', href: '/admin/coupons', icon: TicketPercentIcon },
 				{ title: 'Afiliasi', href: '/admin/affiliates', icon: HandCoinsIcon },
 				{ title: 'Bundel promo', href: '/admin/bundles', icon: PackageIcon },
-				{ title: 'Produk lain', href: '/admin/other-products', icon: ShoppingBagIcon }
+				{ title: 'Produk lain', href: '/admin/other-products', icon: ShoppingBagIcon },
+				{ title: 'Pesanan jasa', href: '/admin/service-orders', icon: ScissorsIcon }
 			]
 		},
 		{
