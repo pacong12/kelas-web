@@ -22,13 +22,13 @@
 	import { duration, rupiah } from '$lib/format.js';
 	import { classPlan } from '$lib/learn.js';
 	import { carousel, drift, enter, scrub } from '$lib/lp-motion.js';
-	import { LP_PROMO, promoCycleEnd } from '$lib/lp.js';
+	import { LP_PROMO, visitorOfferEnd } from '$lib/lp.js';
 	import type { CatalogBundle, CatalogDetail, CatalogItem, Quote } from '$lib/types.js';
 
 	/**
 	 * Sales page for social-media traffic (/lp), phone first: no site menu, one class, one button.
 	 * The class, its price and syllabus come from the catalog (first class in the admin's order, or
-	 * ?kelas=slug); the promo price and repeating countdown only show while the API accepts
+	 * ?kelas=slug); the promo price and the visitor's own countdown (src/lib/lp.ts) only show while the API accepts
 	 * the promo coupon.
 	 */
 	let item = $state<CatalogItem | null>(null);
@@ -40,9 +40,6 @@
 	let error = $state<unknown>(null);
 	let loading = $state(true);
 	const campaign = LP_PROMO;
-	const campaignDate = campaign
-		? new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(campaign.endsAt))
-		: '';
 
 	// Hero: the third word keeps flipping
 	const ROLL = ['Ngobrol', 'Ngetik', 'Curhat', 'Nyuruh'];
@@ -62,7 +59,7 @@
 			const found = sellable.find((i) => i.slug === want) ?? sellable[0] ?? null;
 			if (!found) return;
 			const regular = classPlan(found.plans)!;
-			const end = !referral && campaign ? promoCycleEnd(campaign) : null;
+			const end = !referral && campaign ? visitorOfferEnd(campaign) : null;
 			const coupon = referral ?? (end ? campaign?.coupon : undefined);
 			const quote = (target: { productSlug: string; planCode: string } | { bundleSlug: string }, couponCode: string) =>
 				api<Quote>('/checkout/quote', { auth: false, body: { ...target, couponCode } }).catch(() => null);
@@ -77,9 +74,8 @@
 			const bundleQuote = offer && referral ? await quote({ bundleSlug: offer.slug }, referral) : null;
 			// Set together, so the page changes once instead of price, promo and syllabus popping in one by one
 			detail = d;
-			const cycleEnd = end && campaign ? promoCycleEnd(campaign) : null;
-			if (q?.coupon && (referral || (cycleEnd && q.discount > 0))) {
-				promo = { coupon: q.coupon.code, price: q.total, end: cycleEnd };
+			if (q?.coupon && (referral || (end && q.discount > 0))) {
+				promo = { coupon: q.coupon.code, price: q.total, end: referral ? null : end };
 			}
 			bundle = offer;
 			if (bundleQuote?.coupon) bundleReferral = { coupon: bundleQuote.coupon.code, price: bundleQuote.total };
@@ -91,14 +87,11 @@
 		}
 	});
 
+	// The visitor's offer is over: the normal price really applies from now on
+	const endPromo = () => (promo = null);
 	$effect(() => {
-		if (!campaign || !promo?.end) return;
-		const current = promo;
-		const delay = Math.max(0, promo.end - Date.now());
-		const timer = setTimeout(() => {
-			const end = promoCycleEnd(campaign);
-			promo = end ? { ...current, end } : null;
-		}, delay);
+		if (!promo?.end) return;
+		const timer = setTimeout(endPromo, Math.max(0, promo.end - Date.now()));
 		return () => clearTimeout(timer);
 	});
 
@@ -163,7 +156,7 @@
 	<div class="top sticky top-0 z-20 flex h-14 items-center justify-between gap-4 px-4">
 		<span class="brand"><BrandMark class="min-h-11" /></span>
 		{#if promo?.end && !owned}
-			<div class="flex items-center gap-2 text-sm"><span>Siklus promo</span><span class="pill"><Countdown end={promo.end} /></span></div>
+			<div class="flex items-center gap-2 text-sm"><span class="hidden sm:inline">Harga promo habis dalam</span><span class="pill"><Countdown end={promo.end} /></span></div>
 		{:else if !loading}
 			<a href="/login" class="flex h-11 items-center px-2 font-semibold">Masuk</a>
 		{/if}
@@ -278,7 +271,7 @@
 					{#if promo?.end && campaign}
 						<div class="mt-8 md:max-w-xl">
 							<Countdown big end={promo.end} />
-							<p class="mt-3 text-sm">Siklus {campaign.cycleHours} jam berulang. Harga promo berlaku hingga {campaignDate} WIB.</p>
+							<p class="mt-3 text-sm">Setelah itu kembali ke harga normal.</p>
 						</div>
 					{/if}
 					{#if promo && !promo.end}
@@ -335,7 +328,7 @@
 			<Toy seed={2} colors={['#f2b705', '#f2e9dc', '#141414', '#1e3f8f']} class="relative -mx-5 min-h-44 flex-1 md:absolute! md:inset-y-0 md:right-5 md:left-1/2 md:mx-0" />
 			<div class="relative pt-4 md:max-w-lg">
 				{@render buy(plan && !owned ? `${cta} · ${rupiah(price)}` : cta, 'white')}
-				{#if promo?.end && !owned}<div class="mt-4 flex flex-wrap items-center gap-2 text-sm">Siklus promo <Countdown end={promo.end} /></div>{/if}
+				{#if promo?.end && !owned}<div class="mt-4 flex flex-wrap items-center gap-2 text-sm">Promo habis dalam <Countdown end={promo.end} /></div>{/if}
 			</div>
 		</div>
 	</section>

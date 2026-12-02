@@ -1,14 +1,20 @@
 <script lang="ts">
 	/** Time left until `end` (ms). `big` = four large tiles, otherwise one compact line. */
-	let { end, big = false }: { end: number; big?: boolean } = $props();
+	let { end, big = false, onend }: { end: number; big?: boolean; onend?: () => void } = $props();
 
 	let now = $state(Date.now());
 	$effect(() => {
-		const id = setInterval(() => (now = Date.now()), 1000);
+		const id = setInterval(() => {
+			now = Date.now();
+			if (now >= end) {
+				clearInterval(id);
+				onend?.();
+			}
+		}, 1000);
 		return () => clearInterval(id);
 	});
 
-	const left = $derived(Math.max(0, Math.ceil((end - now) / 1000)));
+	const left = $derived(Math.max(0, Math.floor((end - now) / 1000)));
 	const pad = (n: number) => String(n).padStart(2, '0');
 	const parts = $derived([
 		{ v: pad(Math.floor(left / 86400)), l: 'hari' },
@@ -22,7 +28,7 @@
 </script>
 
 <div class={big ? 'big' : 'line'}>
-	<span class="sr-only">Siklus promo berganti pada {until} WIB</span>
+	<span class="sr-only">Promo berakhir {until} WIB</span>
 	{#each parts as p, i (p.l)}
 		<span class="part" aria-hidden="true">
 			<span class="num">
