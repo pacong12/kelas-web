@@ -14,6 +14,9 @@
 
 	const owned = $derived(auth.user?.enrollments.some((e) => e.product.slug === item.slug) ?? false);
 	const plan = $derived(classPlan(item.plans));
+	/** Several plans (Dasar / Pro): show the cheapest as "Mulai …" */
+	const tiered = $derived(item.plans.length > 1);
+	const price = $derived(tiered ? (item.startingPrice ?? plan?.price ?? 0) : (plan?.price ?? 0));
 </script>
 
 <article
@@ -49,8 +52,9 @@
 				</span>
 			{:else if plan}
 				<p class="flex items-baseline gap-2">
-					<span class="text-2xl font-semibold tracking-tight tabular-nums">{rupiah(plan.price)}</span>
-					{#if item.compareAtPrice && item.compareAtPrice > plan.price}
+					{#if tiered}<span class="text-muted-foreground text-xs">Mulai</span>{/if}
+					<span class="text-2xl font-semibold tracking-tight tabular-nums">{rupiah(price)}</span>
+					{#if item.compareAtPrice && item.compareAtPrice > price}
 						<span class="text-muted-foreground text-sm line-through">{rupiah(item.compareAtPrice)}</span>
 					{/if}
 				</p>
