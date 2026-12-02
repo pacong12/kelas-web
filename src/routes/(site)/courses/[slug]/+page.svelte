@@ -76,6 +76,8 @@
 		}
 	});
 	const upgradeCost = (p: Plan) => upgradeTotals[p.code] ?? p.price - ownedPrice;
+	/** No credit at all (e.g. access granted by an admin): the full price, so don't call it a difference */
+	const fullPrice = (p: Plan) => upgradeCost(p) >= p.price;
 	/** Highest plan: what a single-plan class sells, and the featured card when there are several. */
 	const plan = $derived(classPlan(course?.plans ?? []));
 	/** Several plans (e.g. Dasar / Pro): show a card per plan and which modules each opens. */
@@ -222,11 +224,13 @@
 											<p class="flex items-baseline gap-2">
 												<span
 													class="text-4xl font-semibold tracking-tight tabular-nums"
-													use:countUp={{ value: upgradeCost(p), format: (n) => '+' + countRupiah(n), delay: 200 + i * 110 }}
+													use:countUp={{ value: upgradeCost(p), format: (n) => (fullPrice(p) ? '' : '+') + countRupiah(n), delay: 200 + i * 110 }}
 												></span>
-												<span class="text-muted-foreground text-sm line-through">{rupiah(p.price)}</span>
+												{#if !fullPrice(p)}<span class="text-muted-foreground text-sm line-through">{rupiah(p.price)}</span>{/if}
 											</p>
-											<p class="text-hot text-xs font-medium">Upgrade, bayar selisihnya saja</p>
+											<p class="text-hot text-xs font-medium">
+												{fullPrice(p) ? 'Harga penuh: paketmu sekarang bukan dari pembelian' : 'Upgrade, bayar selisihnya saja'}
+											</p>
 										</div>
 									{:else}
 										<p class="flex items-baseline gap-2">

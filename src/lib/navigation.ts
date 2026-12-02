@@ -45,7 +45,7 @@ export const memberNav: NavArea = {
 			label: 'Akun',
 			items: [
 				{ title: 'Profil & keamanan', href: '/account', icon: UserCogIcon, exact: true },
-				{ title: 'Affiliate', href: '/affiliate', icon: BadgePercentIcon },
+				{ title: 'Afiliasi', href: '/affiliate', icon: BadgePercentIcon },
 				{ title: 'Riwayat pembelian', href: '/account/orders', icon: ReceiptIcon },
 				{ title: 'Data pribadi', href: '/account/privacy', icon: ShieldIcon }
 			]
