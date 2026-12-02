@@ -73,6 +73,7 @@ export function countUp(node: HTMLElement, opts: { value: number; format?: (n: n
 	let { value, format = (n: number) => String(Math.round(n)), delay = 0 } = opts;
 	let raf = 0;
 	let started = false;
+	let done = false;
 	node.textContent = format(value); // correct text before JS animation (and for screen readers)
 	const run = () => {
 		started = true;
@@ -82,6 +83,7 @@ export function countUp(node: HTMLElement, opts: { value: number; format?: (n: n
 			const eased = 1 - (1 - k) ** 3;
 			node.textContent = k >= 1 ? format(value) : format(value * eased);
 			if (k < 1) raf = requestAnimationFrame(step);
+			else done = true;
 		};
 		raf = requestAnimationFrame(step);
 	};
@@ -97,7 +99,8 @@ export function countUp(node: HTMLElement, opts: { value: number; format?: (n: n
 			value = next.value;
 			format = next.format ?? format;
 			delay = next.delay ?? 0;
-			if (!started) node.textContent = format(value);
+			// Not started yet, or already finished: show the new value now (mid-run, the next frame picks it up)
+			if (!started || done) node.textContent = format(value);
 		},
 		destroy() {
 			cancelAnimationFrame(raf);

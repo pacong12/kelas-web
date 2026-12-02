@@ -46,6 +46,16 @@
 	let validFrom = $state(toLocal(c?.validFrom ?? null));
 	let validUntil = $state(toLocal(c?.validUntil ?? null));
 	let isActive = $state(c?.isActive ?? true);
+	let upgradeOnly = $state(c?.appliesTo === 'UPGRADE');
+	const NO_BUNDLE = 'none';
+	let bundleId = $state(c?.requiresBundleId ?? NO_BUNDLE);
+
+	// Bundles for the "khusus pembeli bundel" condition of an upgrade coupon
+	let bundles = $state<{ id: string; title: string }[]>([]);
+	api<{ id: string; title: string }[]>('/admin/bundles').then(
+		(b) => (bundles = b),
+		() => (bundles = [])
+	);
 
 	let submitted = $state(false);
 	const codeInvalid = $derived(
@@ -84,14 +94,23 @@
 			maxUses: maxUses.trim() ? Number(maxUses) : null,
 			validFrom: fromLocal(validFrom),
 			validUntil: fromLocal(validUntil),
-			isActive
+			isActive,
+			appliesTo: upgradeOnly ? 'UPGRADE' : 'ANY',
+			requiresBundleId: upgradeOnly && bundleId !== NO_BUNDLE ? bundleId : null
 		};
 		try {
 			const saved = c
 				? await api<AdminCoupon>(`/admin/coupons/${c.id}`, { method: 'PATCH', body })
 				: await api<AdminCoupon>('/admin/coupons', { body });
 			const p = products.find((x) => x.id === saved.productId);
-			onsaved({ ...saved, product: p ? { slug: p.slug, title: p.title } : null, usedCount: c?.usedCount ?? 0, paidRevenue: c?.paidRevenue ?? 0 });
+			const b = bundles.find((x) => x.id === saved.requiresBundleId);
+			onsaved({
+				...saved,
+				product: p ? { slug: p.slug, title: p.title } : null,
+				requiresBundle: b ? { slug: '', title: b.title } : null,
+				usedCount: c?.usedCount ?? 0,
+				paidRevenue: c?.paidRevenue ?? 0
+			});
 		} catch (err) {
 			error = err;
 		} finally {
@@ -159,6 +178,28 @@
 				</Select.Content>
 			</Select.Root>
 		</Field.Field>
+		<Field.Field orientation="horizontal">
+			<Field.Content>
+				<Field.Label for="{formId}-upgrade">Khusus upgrade paket</Field.Label>
+				<Field.Description>Hanya memotong harga upgrade (mis. Dasar → Pro), tidak berlaku untuk pembelian baru atau bundel.</Field.Description>
+			</Field.Content>
+			<Switch id="{formId}-upgrade" bind:checked={upgradeOnly} />
+		</Field.Field>
+		{#if upgradeOnly}
+			<Field.Field>
+				<Field.Label for="{formId}-bundle">Khusus pembeli bundel</Field.Label>
+				<Select.Root type="single" bind:value={bundleId}>
+					<Select.Trigger id="{formId}-bundle" class="w-full">
+						<span class="truncate">{bundles.find((b) => b.id === bundleId)?.title ?? 'Semua member yang upgrade'}</span>
+					</Select.Trigger>
+					<Select.Content>
+						<Select.Item value={NO_BUNDLE} label="Semua member yang upgrade" />
+						{#each bundles as b (b.id)}<Select.Item value={b.id} label={b.title} />{/each}
+					</Select.Content>
+				</Select.Root>
+				<Field.Description>Member yang memenuhi syarat melihat kupon ini otomatis saat upgrade.</Field.Description>
+			</Field.Field>
+		{/if}
 		<Field.Field data-invalid={!!maxInvalid || undefined}>
 			<Field.Label for="{formId}-max">Batas pemakaian</Field.Label>
 			<Input id="{formId}-max" inputmode="numeric" class="w-36" bind:value={maxUses} placeholder="Tanpa batas" aria-invalid={!!maxInvalid || undefined} />

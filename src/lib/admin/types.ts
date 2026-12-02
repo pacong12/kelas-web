@@ -229,6 +229,11 @@ export type AdminCoupon = {
 	validUntil: string | null;
 	isActive: boolean;
 	product: { slug: string; title: string } | null;
+	/** UPGRADE: only takes money off a plan upgrade (never a bundle or a first purchase) */
+	appliesTo?: 'ANY' | 'UPGRADE';
+	/** UPGRADE only: the member must have got the class from this bundle */
+	requiresBundleId?: string | null;
+	requiresBundle?: { slug: string; title: string } | null;
 	/** Paid orders that used it */
 	usedCount: number;
 	paidRevenue: number;
