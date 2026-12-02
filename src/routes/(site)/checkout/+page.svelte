@@ -356,7 +356,7 @@
 											Kupon upgrade <span class="font-medium">{quote.upgradeCoupon.code}</span>
 											<span class="text-muted-foreground">· hemat {rupiah(quote.upgradeCoupon.discount)}</span>
 										</span>
-										<Button size="sm" variant="outline" disabled={applying} onclick={() => applyCoupon(quote!.upgradeCoupon!.code)}>Pakai</Button>
+										<Button size="sm" variant="outline" disabled={applying} aria-label="Pakai kupon {quote.upgradeCoupon.code}" onclick={() => applyCoupon(quote!.upgradeCoupon!.code)}>Pakai</Button>
 									</div>
 								{/if}
 								<InputGroup.Root>
