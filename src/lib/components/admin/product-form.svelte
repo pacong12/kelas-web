@@ -14,7 +14,8 @@
 
 	/**
 	 * Create or edit a class. Submitting the form (id `formId`) saves it; the parent places the buttons.
-	 * A class has one price (stored by the API as a plan) and an optional struck-through "before" price.
+	 * A one-plan class is priced here (the API stores it as a plan); a class with several plans (Dasar /
+	 * Pro) is priced per plan in the Paket card. Either way there's an optional struck-through price.
 	 * The slug follows the title until it's edited by hand (new classes only: changing it later breaks links).
 	 */
 	let {
@@ -33,7 +34,11 @@
 	let coverUrl = $state(p?.coverUrl ?? '');
 	// The plan on sale; if every plan is inactive, saving a price puts the best one back on sale
 	const salePlan = p ? (classPlan(p.plans.filter((x) => x.isActive)) ?? classPlan(p.plans)) : undefined;
-	let price = $state(salePlan?.isActive ? String(salePlan.price) : '');
+	/** Several plans: prices live in the Paket card, this form only keeps the struck-through price */
+	const tiered = (p?.plans.length ?? 0) > 1;
+	/** The cheapest active plan: what "Mulai …" shows, so the struck-through price must beat it */
+	const fromPrice = p ? Math.min(...p.plans.filter((x) => x.isActive).map((x) => x.price)) : Infinity;
+	let price = $state(!tiered && salePlan?.isActive ? String(salePlan.price) : '');
 	let compareAt = $state(p?.compareAtPrice ? String(p.compareAtPrice) : '');
 	let isPublished = $state(p?.isPublished ?? false);
 	let brandProfileEnabled = $state(p?.brandProfileEnabled ?? false);
@@ -51,7 +56,7 @@
 	const compareNumber = $derived(digits(compareAt));
 	const MAX_PRICE = 2_000_000_000; // the API stores 32-bit integers
 	const priceInvalid = $derived(
-		!submitted
+		!submitted || tiered
 			? null
 			: priceNumber === null
 				? isPublished || salePlan?.isActive
@@ -66,7 +71,11 @@
 			? null
 			: compareNumber > MAX_PRICE
 				? 'Harga terlalu besar.'
-				: priceNumber === null || compareNumber <= priceNumber
+				: tiered
+					? compareNumber <= fromPrice
+						? 'Harus lebih tinggi dari harga paket termurah.'
+						: null
+					: priceNumber === null || compareNumber <= priceNumber
 					? 'Harus lebih tinggi dari harga jual.'
 					: null
 	);
@@ -150,6 +159,12 @@
 			<Textarea id="{formId}-desc" bind:value={description} rows={3} />
 		</Field.Field>
 		<div class="grid gap-4 sm:grid-cols-2">
+			{#if tiered}
+				<Field.Field>
+					<Field.Label>Harga</Field.Label>
+					<Field.Description>Kelas ini punya {p!.plans.length} paket; harganya diatur di kartu Paket.</Field.Description>
+				</Field.Field>
+			{:else}
 			<Field.Field data-invalid={!!priceInvalid || undefined}>
 				<Field.Label for="{formId}-price">Harga</Field.Label>
 				<InputGroup.Root>
@@ -164,6 +179,7 @@
 				</InputGroup.Root>
 				{#if priceInvalid}<Field.Error>{priceInvalid}</Field.Error>{:else}<Field.Description>Yang dibayar pembeli untuk seluruh kelas.</Field.Description>{/if}
 			</Field.Field>
+			{/if}
 			<Field.Field data-invalid={!!compareInvalid || undefined}>
 				<Field.Label for="{formId}-compare">Harga coret</Field.Label>
 				<InputGroup.Root>
