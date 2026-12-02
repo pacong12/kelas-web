@@ -216,7 +216,7 @@
 										</Table.Cell>
 										<Table.Cell>
 											<div class="max-w-56 truncate">{o.item.title ?? '-'}</div>
-											<p class="text-muted-foreground text-xs">{o.item.kind === 'BUNDLE' ? 'Bundel' : 'Kelas'}</p>
+											<p class="text-muted-foreground text-xs">{o.item.kind === 'BUNDLE' ? 'Bundel' : o.item.kind === 'OTHER' ? 'Produk lain' : 'Kelas'}</p>
 										</Table.Cell>
 										<Table.Cell class="text-muted-foreground text-xs">{date(o.paidAt)}</Table.Cell>
 										<Table.Cell>

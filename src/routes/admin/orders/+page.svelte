@@ -85,7 +85,7 @@
 
 	const filtered = $derived(!!(status || product || from || to || affiliate || params.get('q')));
 	const affiliateName = $derived(data?.items.find((o) => o.affiliate?.id === affiliate)?.affiliate?.name ?? 'afiliasi terpilih');
-	const products_ = (o: AdminOrderRow) => o.items.map((i) => `${i.product.title} (${i.planCode})`).join(', ');
+	const products_ = (o: AdminOrderRow) => o.items.map((i) => (i.product ? `${i.product.title} (${i.planCode})` : (i.title ?? '-'))).join(', ');
 </script>
 
 <PageHeader title="Order" description="Pantau pembayaran, cek status ke DOKU, dan catat refund." />

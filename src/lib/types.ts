@@ -383,7 +383,7 @@ export type AffiliateOrder = {
   couponId: string | null;
   /** Frozen when the order was paid; lowered by refunds */
   commission: number;
-  item: { kind: "COURSE" | "BUNDLE"; title: string | null };
+  item: { kind: "COURSE" | "BUNDLE" | "OTHER"; title: string | null };
 };
 
 export type AffiliateCoupon = {

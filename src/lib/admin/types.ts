@@ -14,7 +14,8 @@ export type AdminOrderRow = {
 	status: OrderStatus;
 	createdAt: string;
 	paidAt: string | null;
-	items: { planCode: string; product: { title: string } }[];
+	/** kind OTHER = produk lain: product/planCode are null, title names it */
+	items: { planCode: string | null; product: { title: string } | null; kind?: 'COURSE' | 'OTHER'; title?: string }[];
 	/** Order attributed to an affiliate (locked when the order is created) and the commission it earns */
 	affiliate?: { id: string; name: string; email: string } | null;
 	affiliateCommission?: number;
@@ -51,11 +52,14 @@ export type AdminOrder = {
 	createdAt: string;
 	items: {
 		id: string;
-		planCode: string;
-		tier: number;
+		/** null for a produk lain (kind OTHER) */
+		planCode: string | null;
+		tier: number | null;
 		unitPrice: number;
 		qty: number;
-		product: { slug: string; title: string };
+		product: { slug: string; title: string } | null;
+		kind?: 'COURSE' | 'OTHER';
+		title?: string;
 	}[];
 	payments: AdminPayment[];
 	enrollments: { id: string; status: string; planCode: string; tier: number }[];
