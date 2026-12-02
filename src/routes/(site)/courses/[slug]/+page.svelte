@@ -25,7 +25,7 @@
 	import { classPlan } from '$lib/learn.js';
 	import { countUp, reveal, tilt } from '$lib/motion.js';
 	import { cn } from '$lib/utils.js';
-	import type { CatalogBundle, CatalogDetail, Plan } from '$lib/types.js';
+	import type { CatalogBundle, CatalogDetail, Plan, Quote } from '$lib/types.js';
 
 	const slug = $derived(page.params.slug!);
 
@@ -55,8 +55,27 @@
 	const enrollment = $derived(auth.user?.enrollments.find((e) => e.product.slug === slug));
 	const owned = $derived(!!enrollment);
 	const ownedTier = $derived(enrollment?.tier ?? 0);
-	/** Price of the plan the member owns: an upgrade only costs the difference */
+	/** Price of the plan the member owns: the local guess for an upgrade until the quote arrives */
 	const ownedPrice = $derived(course?.plans.find((p) => p.code === enrollment?.planCode)?.price ?? 0);
+	/**
+	 * What an upgrade really costs, per plan code, from the checkout quote: the backend caps the credit
+	 * at what the member actually paid (e.g. a class bought inside a bundle), so the list-price
+	 * difference can be wrong.
+	 */
+	let upgradeTotals = $state<Record<string, number>>({});
+	$effect(() => {
+		const c = course;
+		const tier = ownedTier;
+		upgradeTotals = {};
+		if (!c || tier === 0) return;
+		for (const p of c.plans.filter((x) => x.tier > tier)) {
+			api<Quote>('/checkout/quote', { body: { productSlug: c.slug, planCode: p.code } }).then(
+				(q) => (upgradeTotals = { ...upgradeTotals, [p.code]: q.subtotal }),
+				() => {}
+			);
+		}
+	});
+	const upgradeCost = (p: Plan) => upgradeTotals[p.code] ?? p.price - ownedPrice;
 	/** Highest plan: what a single-plan class sells, and the featured card when there are several. */
 	const plan = $derived(classPlan(course?.plans ?? []));
 	/** Several plans (e.g. Dasar / Pro): show a card per plan and which modules each opens. */
@@ -203,7 +222,7 @@
 											<p class="flex items-baseline gap-2">
 												<span
 													class="text-4xl font-semibold tracking-tight tabular-nums"
-													use:countUp={{ value: p.price - ownedPrice, format: (n) => '+' + countRupiah(n), delay: 200 + i * 110 }}
+													use:countUp={{ value: upgradeCost(p), format: (n) => '+' + countRupiah(n), delay: 200 + i * 110 }}
 												></span>
 												<span class="text-muted-foreground text-sm line-through">{rupiah(p.price)}</span>
 											</p>
