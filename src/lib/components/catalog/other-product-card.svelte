@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
 	import { rupiah } from '$lib/format.js';
-	import { otherProductIcon, type OtherProduct } from '$lib/other-products.js';
+	import { otherProductHref, otherProductIcon, type OtherProduct } from '$lib/other-products.js';
 
 	/**
 	 * One "Produk lain" card in a logo color. A Bauhaus shape in its corner (circle, quarter, triangle,
@@ -17,7 +17,8 @@
 	];
 	const t = $derived(TONES[index % TONES.length]);
 	const Icon = $derived(otherProductIcon(p.icon));
-	const href = $derived(preview ? undefined : (p.href ?? undefined));
+	const link = $derived(otherProductHref(p));
+	const href = $derived(preview ? undefined : (link ?? undefined));
 	const external = $derived(href?.startsWith('http'));
 </script>
 
@@ -47,7 +48,7 @@
 			{/if}
 			<p class="price text-xl font-semibold tracking-tight tabular-nums">{p.price ? rupiah(p.price) : 'Gratis'}</p>
 		</div>
-		{#if p.href}
+		{#if link}
 			<span
 				class="go border-foreground/15 grid size-9 shrink-0 place-items-center rounded-full border transition-[background-color,color,border-color]"
 				aria-hidden="true"
