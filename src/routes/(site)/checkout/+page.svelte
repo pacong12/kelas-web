@@ -45,7 +45,7 @@
 
 	function fetchQuote(couponCode?: string) {
 		return api<Quote>('/checkout/quote', {
-			// Signed in: a bundle quote marks the classes already owned
+			// Signed in: a bundle quote marks the classes already owned; an upgrade only costs the difference
 			body: { ...target, ...(couponCode ? { couponCode } : {}) }
 		});
 	}
@@ -317,7 +317,9 @@
 						{:else if quote.product && quote.plan}
 							<div>
 								<p class="font-medium">{quote.product.title}</p>
-								<p class="text-muted-foreground text-sm">Semua modul · akses selamanya</p>
+								<p class="text-muted-foreground text-sm">
+									{quote.upgrade ? `Upgrade ${quote.upgrade.fromPlan.name} → ${quote.plan.name}` : 'Semua modul · akses selamanya'}
+								</p>
 							</div>
 						{/if}
 
@@ -351,7 +353,14 @@
 
 						<Separator />
 						<dl class="grid grid-cols-[1fr_auto] gap-y-2 text-sm">
-							{#if quote.bundle}
+							{#if quote.upgrade}
+								<dt class="text-muted-foreground">Harga {quote.plan?.name}</dt>
+								<dd class="text-right tabular-nums">{rupiah(quote.subtotal + quote.upgrade.credit)}</dd>
+								<dt class="text-muted-foreground">Sudah punya {quote.upgrade.fromPlan.name}</dt>
+								<dd class="text-hot text-right tabular-nums">−{rupiah(quote.upgrade.credit)}</dd>
+								<dt class="text-muted-foreground">Bayar selisih</dt>
+								<dd class="text-right tabular-nums">{rupiah(quote.subtotal)}</dd>
+							{:else if quote.bundle}
 								<dt class="text-muted-foreground">Harga satuan</dt>
 								<dd class="text-muted-foreground text-right tabular-nums line-through">
 									{rupiah(quote.bundle.items.reduce((t, i) => t + i.plan.price, 0))}
