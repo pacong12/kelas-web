@@ -25,6 +25,7 @@
 	import { rupiah } from '$lib/format.js';
 	import { loadPaymentMethods } from '$lib/payment-methods.js';
 	import { clearReferral, storedReferral } from '$lib/referral.js';
+	import { itemPrice, itemSlug, itemTitle } from '$lib/bundles.js';
 	import { emailError, nameError } from '$lib/validation.js';
 	import type { CheckoutResult, PaymentMethod, Quote } from '$lib/types.js';
 
@@ -327,11 +328,11 @@
 								<p class="text-hot font-mono text-[11px] tracking-[0.16em] uppercase">Promo bundel</p>
 								<p class="font-medium">{quote.bundle.title}</p>
 								<ul class="mt-2 flex flex-col gap-1.5 text-sm">
-									{#each quote.bundle.items as it (it.product.slug)}
+									{#each quote.bundle.items as it (itemSlug(it))}
 										<li class="flex justify-between gap-3">
-											<span class="min-w-0 truncate">{it.product.title}</span>
+											<span class="min-w-0 truncate">{itemTitle(it)}</span>
 											<span class="text-muted-foreground shrink-0 tabular-nums {it.owned ? '' : 'line-through'}">
-												{it.owned ? 'sudah punya' : rupiah(it.plan.price)}
+												{it.owned ? 'sudah punya' : rupiah(itemPrice(it))}
 											</span>
 										</li>
 									{/each}
@@ -396,7 +397,7 @@
 							{:else if quote.bundle}
 								<dt class="text-muted-foreground">Harga satuan</dt>
 								<dd class="text-muted-foreground text-right tabular-nums line-through">
-									{rupiah(quote.bundle.items.reduce((t, i) => t + i.plan.price, 0))}
+									{rupiah(quote.bundle.items.reduce((t, i) => t + itemPrice(i), 0))}
 								</dd>
 								<dt class="text-muted-foreground">Harga bundel</dt>
 								<dd class="text-right tabular-nums">{rupiah(quote.subtotal)}</dd>

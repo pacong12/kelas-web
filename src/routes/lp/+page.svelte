@@ -5,6 +5,7 @@
 	import PlayIcon from '@lucide/svelte/icons/play';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import BrandMark from '$lib/components/brand-mark.svelte';
+	import { isCourseItem } from '$lib/bundles.js';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
 	import BuyBar from '$lib/components/home/buy-bar.svelte';
 	import TrailerDialog from '$lib/components/learn/trailer-dialog.svelte';
@@ -69,7 +70,7 @@
 				api<CatalogDetail>(`/catalog/${found.slug}`, { auth: false }).catch(() => null),
 				coupon ? quote({ productSlug: found.slug, planCode: regular.code }, coupon) : null,
 				api<CatalogBundle[]>('/catalog/bundles', { auth: false })
-					.then((all) => all.find((b) => b.items.some((i) => i.product.slug === found.slug)) ?? null)
+					.then((all) => all.find((b) => b.items.some((i) => isCourseItem(i) && i.product.slug === found.slug)) ?? null)
 					.catch(() => null)
 			]);
 			// A referral link also discounts the bundle when the coupon is valid for it

@@ -2,6 +2,7 @@
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import LockIcon from '@lucide/svelte/icons/lock';
 	import BundleCard from '$lib/components/catalog/bundle-card.svelte';
+	import { isCourseItem, itemPrice } from '$lib/bundles.js';
 	import CourseCover from '$lib/components/learn/course-cover.svelte';
 	import { api } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
@@ -24,7 +25,7 @@
 	// Only bundles that beat buying the missing classes one by one
 	const usefulBundles = $derived(
 		bundles.filter(
-			(b) => b.items.reduce((t, i) => t + (ownedSlugs.includes(i.product.slug) ? 0 : i.plan.price), 0) > b.price
+			(b) => b.items.reduce((t, i) => t + (isCourseItem(i) && ownedSlugs.includes(i.product.slug) ? 0 : itemPrice(i)), 0) > b.price
 		)
 	);
 </script>
