@@ -56,6 +56,9 @@ export type Quote = {
     items: { product: { slug: string; title: string }; plan: { code: string; name: string; tier: number; price: number }; owned: boolean }[];
   } | null;
   coupon: { code: string; type: "PERCENT" | "FIXED"; value: number } | null;
+  /** Buyer who already owns a lower plan of this class: that plan and the amount taken off */
+  upgrade?: { fromPlan: { code: string; name: string }; credit: number } | null;
+  /** What's charged before a coupon (price − upgrade credit) */
   subtotal: number;
   discount: number;
   total: number;
