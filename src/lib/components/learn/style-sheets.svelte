@@ -92,7 +92,22 @@
 							{@const image = entry.previewImage ?? (entry.preview?.kind === 'IMAGE' ? entry.preview.url : null)}
 							{@const copyText = entry.revisionPrompt ?? entry.promptText}
 							<Card.Root size="sm" class="overflow-hidden {video || image ? 'pt-0' : ''}">
-								{#if video}
+								{#if video?.url && video.provider !== 'YOUTUBE'}
+									<!-- Video hasil gaya sebagai thumbnail: diputar tanpa suara & berulang, gambar preview jadi poster -->
+									<AspectRatio ratio={16 / 9} class="bg-muted">
+										<video
+											src={video.url}
+											poster={image ?? undefined}
+											class="size-full object-cover"
+											autoplay
+											muted
+											loop
+											playsinline
+											preload="metadata"
+											aria-label="Contoh hasil {entry.name}"
+										></video>
+									</AspectRatio>
+								{:else if video}
 									<VideoPreview {video} title={entry.name} />
 								{:else if image}
 									<AspectRatio ratio={16 / 9} class="bg-muted">
