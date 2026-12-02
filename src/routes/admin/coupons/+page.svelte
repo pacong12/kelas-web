@@ -45,6 +45,12 @@
 	const short = (iso: string) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 	const period = (c: AdminCoupon) =>
 		c.validFrom || c.validUntil ? `${c.validFrom ? short(c.validFrom) : '…'} – ${c.validUntil ? short(c.validUntil) : '…'}` : 'Tanpa batas';
+	function promoLink(c: AdminCoupon) {
+		const url = new URL('/lp/', location.origin);
+		if (c.product) url.searchParams.set('kelas', c.product.slug);
+		url.searchParams.set('coupon', c.code);
+		return url.href;
+	}
 
 	async function toggle(c: AdminCoupon, isActive: boolean) {
 		const before = c.isActive;
@@ -83,7 +89,7 @@
 	}
 </script>
 
-<PageHeader title="Kupon" description="Potongan harga yang dipakai pembeli di checkout.">
+<PageHeader title="Kupon" description="Atur diskon dan pantau penjualan dari kode influencer.">
 	{#snippet actions()}
 		<Button onclick={() => ((editing = null), (formOpen = true))}><PlusIcon /> Kupon</Button>
 	{/snippet}
@@ -109,6 +115,7 @@
 					<Table.Head>Potongan</Table.Head>
 					<Table.Head>Berlaku untuk</Table.Head>
 					<Table.Head class="text-right">Dipakai</Table.Head>
+					<Table.Head class="text-right">Nilai order lunas</Table.Head>
 					<Table.Head>Periode</Table.Head>
 					<Table.Head>Status</Table.Head>
 					<Table.Head>Aktif</Table.Head>
@@ -124,10 +131,18 @@
 								<span class="font-mono font-medium">{c.code}</span>
 								<CopyButton value={c.code} variant="ghost" size="icon-xs" label="" />
 							</div>
+							{#if c.affiliateName}
+								<p class="text-muted-foreground text-xs">{c.affiliateName}</p>
+								<div class="flex items-center gap-1">
+									<CopyButton value={promoLink(c)} variant="ghost" size="sm" label="Salin link promo" />
+									<a href={promoLink(c)} target="_blank" rel="noopener" class="text-xs underline underline-offset-2">Buka</a>
+								</div>
+							{/if}
 						</Table.Cell>
 						<Table.Cell class="tabular-nums">{discount(c)}</Table.Cell>
 						<Table.Cell><div class="max-w-56 truncate">{c.product?.title ?? 'Semua kelas'}</div></Table.Cell>
 						<Table.Cell class="text-right tabular-nums">{c.usedCount}{c.maxUses !== null ? ` / ${c.maxUses}` : ''}</Table.Cell>
+						<Table.Cell class="text-right tabular-nums">{rupiah(c.paidRevenue ?? 0)}</Table.Cell>
 						<Table.Cell class="text-muted-foreground text-xs">{period(c)}</Table.Cell>
 						<Table.Cell><Badge variant={s.variant}>{s.label}</Badge></Table.Cell>
 						<Table.Cell>

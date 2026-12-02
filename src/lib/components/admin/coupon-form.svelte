@@ -36,6 +36,7 @@
 
 	const c = untrack(() => coupon);
 	let code = $state(c?.code ?? '');
+	let affiliateName = $state(c?.affiliateName ?? '');
 	let type = $state<'PERCENT' | 'FIXED'>(c?.type ?? 'PERCENT');
 	let value = $state(c ? String(c.value) : '');
 	let productId = $state(c?.productId ?? ALL);
@@ -72,6 +73,7 @@
 		error = null;
 		const body = {
 			code: code.trim().toUpperCase(),
+			affiliateName: affiliateName.trim() || null,
 			type,
 			value: valueNumber,
 			productId: productId === ALL ? null : productId,
@@ -85,7 +87,7 @@
 				? await api<AdminCoupon>(`/admin/coupons/${c.id}`, { method: 'PATCH', body })
 				: await api<AdminCoupon>('/admin/coupons', { body });
 			const p = products.find((x) => x.id === saved.productId);
-			onsaved({ ...saved, product: p ? { slug: p.slug, title: p.title } : null, usedCount: c?.usedCount ?? 0 });
+			onsaved({ ...saved, product: p ? { slug: p.slug, title: p.title } : null, usedCount: c?.usedCount ?? 0, paidRevenue: c?.paidRevenue ?? 0 });
 		} catch (err) {
 			error = err;
 		} finally {
@@ -101,6 +103,10 @@
 			<Field.Label for="{formId}-code">Kode</Field.Label>
 			<Input id="{formId}-code" bind:value={code} maxlength={50} class="uppercase" placeholder="HEMAT20" aria-invalid={!!codeInvalid || undefined} />
 			{#if codeInvalid}<Field.Error>{codeInvalid}</Field.Error>{/if}
+		</Field.Field>
+		<Field.Field>
+			<Field.Label for="{formId}-affiliate">Influencer / affiliate (opsional)</Field.Label>
+			<Input id="{formId}-affiliate" bind:value={affiliateName} maxlength={100} placeholder="Nama atau @username" />
 		</Field.Field>
 		<div class="grid gap-4 sm:grid-cols-2">
 			<Field.Set>

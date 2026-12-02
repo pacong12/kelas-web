@@ -218,6 +218,7 @@ export type AdminDownloadGroup = { id: string; name: string; position: number; d
 export type AdminCoupon = {
 	id: string;
 	code: string;
+	affiliateName: string | null;
 	type: 'PERCENT' | 'FIXED';
 	value: number;
 	maxUses: number | null;
@@ -228,6 +229,7 @@ export type AdminCoupon = {
 	product: { slug: string; title: string } | null;
 	/** Paid orders that used it */
 	usedCount: number;
+	paidRevenue: number;
 };
 
 export type AdminUserRow = {

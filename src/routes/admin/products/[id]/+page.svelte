@@ -8,7 +8,7 @@
 	import ProductForm from '$lib/components/admin/product-form.svelte';
 	import { api, ApiError } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
-	import { classPlan } from '$lib/learn.js';
+	import { classPlan, STUDENT_PLAN_CODE } from '$lib/learn.js';
 	import { getProductState } from '$lib/admin/product-context.svelte.js';
 	import type { AdminPlan } from '$lib/admin/types.js';
 
@@ -21,11 +21,40 @@
 	/** Bumped after a save so the form restarts from the saved values */
 	let formVersion = $state(0);
 
-	// Plans left over from before "one price per class": still sold by direct link until switched off
+	const regularPlan = $derived(classPlan(product.plans.filter((plan) => plan.isActive)));
+	const student = $derived(product.plans.find((plan) => plan.code === STUDENT_PLAN_CODE));
+	let savingStudent = $state(false);
+
+	async function saveStudent(event: SubmitEvent) {
+		event.preventDefault();
+		if (savingStudent || !regularPlan) return;
+		const values = new FormData(event.currentTarget as HTMLFormElement);
+		const price = Number(values.get('price'));
+		if (!Number.isInteger(price) || price <= 0 || price >= regularPlan.price) {
+			toast.error('Harga Paket Pelajar harus di bawah harga reguler.');
+			return;
+		}
+
+		const body = { code: STUDENT_PLAN_CODE, name: 'Pelajar', tier: regularPlan.tier, price, isActive: values.has('active') };
+		savingStudent = true;
+		try {
+			const saved = student
+				? await api<AdminPlan>(`/admin/plans/${student.id}`, { method: 'PATCH', body })
+				: await api<AdminPlan>(`/admin/products/${id}/plans`, { body });
+			product.plans = [...product.plans.filter((plan) => plan.id !== saved.id), saved];
+			toast.success('Paket Pelajar disimpan.');
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : 'Gagal menyimpan Paket Pelajar.');
+		} finally {
+			savingStudent = false;
+		}
+	}
+
+	// Legacy plans can still be purchased through existing direct links.
 	const extraPlans = $derived.by(() => {
 		const active = (product?.plans ?? []).filter((x) => x.isActive);
 		const main = classPlan(active);
-		return active.filter((x) => x.id !== main?.id);
+		return active.filter((x) => x.id !== main?.id && x.code !== STUDENT_PLAN_CODE);
 	});
 	let switching = $state('');
 	async function switchOff(plan: AdminPlan) {
@@ -87,6 +116,28 @@
 		</Card.Root>
 
 		<div class="flex flex-col gap-6">
+			{#if regularPlan && regularPlan.price > 1}
+				<Card.Root>
+					<Card.Header>
+						<Card.Title>Paket Pelajar</Card.Title>
+						<Card.Description>Akses materi sama dengan paket reguler. Harga harus di bawah {rupiah(regularPlan.price)}.</Card.Description>
+					</Card.Header>
+					<Card.Content>
+						<form class="flex flex-col gap-3" onsubmit={saveStudent}>
+							<label class="flex flex-col gap-1.5 text-sm font-medium">
+								Harga pelajar (Rp)
+								<input class="bg-background h-10 rounded-md border px-3" type="number" name="price" required
+									min="1" max={regularPlan.price - 1} value={student?.price ?? Math.min(99_000, regularPlan.price - 1)} />
+							</label>
+							<label class="flex items-center gap-2 text-sm">
+								<input type="checkbox" name="active" checked={student?.isActive ?? true} />
+								Tampilkan di halaman harga
+							</label>
+							<Button type="submit" class="w-fit" disabled={savingStudent}>Simpan Paket Pelajar</Button>
+						</form>
+					</Card.Content>
+				</Card.Root>
+			{/if}
 			{#if extraPlans.length}
 				<Card.Root>
 					<Card.Header>

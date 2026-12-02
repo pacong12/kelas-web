@@ -20,11 +20,14 @@ export function lockedByTier(course: Course, lesson: CourseLesson) {
 }
 
 /**
- * A class is sold at one price that opens everything in it. The API models that as a plan; if a class
- * has several active ones, the one that opens the most is the one for sale.
+ * The regular offer uses the highest tier. Student pricing is an optional second offer.
  */
-export const classPlan = <P extends { tier: number }>(plans: P[]): P | undefined =>
-	plans.reduce<P | undefined>((best, p) => (!best || p.tier > best.tier ? p : best), undefined);
+export const STUDENT_PLAN_CODE = 'pelajar';
+export const classPlan = <P extends { code: string; tier: number }>(plans: P[]): P | undefined =>
+	plans.reduce<P | undefined>((best, p) => (p.code !== STUDENT_PLAN_CODE && (!best || p.tier > best.tier) ? p : best), undefined);
+
+export const studentPlan = <P extends { code: string; tier: number; price: number }>(plans: P[], regular?: P) =>
+	regular ? plans.find((p) => p.code === STUDENT_PLAN_CODE && p.tier === regular.tier && p.price < regular.price) : undefined;
 
 // ── class tools (each has its own page under /learn/[slug]/…) ──
 

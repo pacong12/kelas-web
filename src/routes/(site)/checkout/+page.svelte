@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { STUDENT_PLAN_CODE } from '$lib/learn.js';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import LockIcon from '@lucide/svelte/icons/lock';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
@@ -190,6 +191,25 @@
 			<p class="text-muted-foreground">Pembayaran diproses aman oleh DOKU.</p>
 		</div>
 
+		<div class="bg-card rounded-xl border px-4 py-3 lg:hidden">
+			{#if quote}
+				<dl class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+					<div class="min-w-0">
+						<dt class="text-muted-foreground text-xs">
+							{quote.bundle ? 'Bundel' : quote.plan?.code === STUDENT_PLAN_CODE ? 'Paket Pelajar' : 'Kelas'}
+						</dt>
+						<dd class="text-sm leading-snug font-medium">{quote.bundle?.title ?? quote.product?.title}</dd>
+					</div>
+					<div class="text-right">
+						<dt class="text-muted-foreground text-xs">Total</dt>
+						<dd class="text-lg leading-snug font-semibold tabular-nums">{rupiah(quote.total)}</dd>
+					</div>
+				</dl>
+			{:else}
+				<Skeleton class="h-10 w-full" />
+			{/if}
+		</div>
+
 		<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
 			<div class="flex flex-col gap-6">
 			<!-- Buyer -->
@@ -317,7 +337,9 @@
 						{:else if quote.product && quote.plan}
 							<div>
 								<p class="font-medium">{quote.product.title}</p>
-								<p class="text-muted-foreground text-sm">Semua modul · akses selamanya</p>
+								<p class="text-muted-foreground text-sm">
+									{quote.plan.code === STUDENT_PLAN_CODE ? 'Paket Pelajar · ' : ''}Semua modul · akses selamanya
+								</p>
 							</div>
 						{/if}
 
