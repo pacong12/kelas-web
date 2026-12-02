@@ -74,7 +74,7 @@
 		const list = items.filter(
 			(c) => (!needle || `${c.title} ${c.description ?? ''}`.toLowerCase().includes(needle)) && (!mineOnly || owns(c.slug))
 		);
-		if (sort === 'termurah') list.sort((a, b) => (classPlan(a.plans)?.price ?? Infinity) - (classPlan(b.plans)?.price ?? Infinity));
+		if (sort === 'termurah') list.sort((a, b) => (a.startingPrice ?? classPlan(a.plans)?.price ?? Infinity) - (b.startingPrice ?? classPlan(b.plans)?.price ?? Infinity));
 		if (sort === 'terlengkap') list.sort((a, b) => b.lessonCount - a.lessonCount);
 		return list;
 	});
