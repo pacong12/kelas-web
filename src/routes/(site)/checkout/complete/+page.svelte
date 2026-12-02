@@ -118,16 +118,19 @@
 					<Empty.Description>
 						{#if total}Total {rupiah(total)} sudah kami terima. {/if}
 						{#if auth.user}
-							Kelas sudah bisa diakses dari akunmu.
+							Pembelianmu sudah aktif: kelas di Kelas saya, unduhan dan jasa di Produk saya.
 						{:else}
-							Akses kelas dan tanda terima sudah dikirim ke email kamu. Akun baru? Atur password lewat tautan di email itu.
+							Akses dan tanda terima sudah dikirim ke email kamu. Akun baru? Atur password lewat tautan di email itu.
 						{/if}
 						<br /><span class="text-xs">Order {orderNo}</span>
 					</Empty.Description>
 				</Empty.Header>
 				<Empty.Content>
 					{#if auth.user}
-						<Button href="/learn">Mulai belajar</Button>
+						<div class="flex flex-wrap justify-center gap-2">
+							<Button href="/learn">Kelas saya</Button>
+							<Button variant="outline" href="/produk-saya">Produk saya</Button>
+						</div>
 					{:else}
 						<Button href="/login">Masuk</Button>
 					{/if}

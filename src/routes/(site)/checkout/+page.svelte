@@ -14,6 +14,7 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as InputGroup from '$lib/components/ui/input-group/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
+	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import { Spinner } from '$lib/components/ui/spinner/index.js';
 	import ErrorAlert from '$lib/components/error-alert.svelte';
@@ -33,12 +34,14 @@
 	const planCode = page.url.searchParams.get('plan') ?? '';
 	/** ?bundle=slug buys a promo bundle instead of one class plan */
 	const bundleSlug = page.url.searchParams.get('bundle') ?? '';
-	const target = bundleSlug ? { bundleSlug } : { productSlug: courseSlug, planCode };
+	/** ?product=slug buys a produk lain (a download, or a service with a brief) */
+	const otherSlug = page.url.searchParams.get('product') ?? '';
+	const target = otherSlug ? { otherProductSlug: otherSlug } : bundleSlug ? { bundleSlug } : { productSlug: courseSlug, planCode };
 	/** ?coupon=CODE (promo links, /lp) is applied by itself; otherwise a remembered affiliate code (?ref=) */
 	const urlCoupon = page.url.searchParams.get('coupon') ?? undefined;
 	const refCoupon = urlCoupon ? null : storedReferral();
 	const linkCoupon = urlCoupon ?? refCoupon ?? undefined;
-	const hasTarget = !!bundleSlug || (!!courseSlug && !!planCode);
+	const hasTarget = !!otherSlug || !!bundleSlug || (!!courseSlug && !!planCode);
 
 	// ── price quote (and coupon) ──
 	let quote = $state<Quote | null>(null);
@@ -128,17 +131,22 @@
 		);
 	}
 	$effect(() => {
-		if (courseSlug && planCode) fetchMethods();
+		if (hasTarget) fetchMethods();
 	});
 
 	let paying = $state(false);
 	let payError = $state<unknown>(null);
 	const alreadyOwned = $derived(payError instanceof ApiError && payError.status === 409);
 
+	// ── brief (services only): what the team should make ──
+	let brief = $state('');
+	const isService = $derived(quote?.otherProduct?.kind === 'SERVICE');
+	const briefInvalid = $derived(submitted && isService && !brief.trim() ? 'Ceritakan dulu video yang mau dikerjakan.' : null);
+
 	async function pay(e: SubmitEvent) {
 		e.preventDefault();
 		submitted = true;
-		if (!quote || nameError(name) || emailError(email) || phoneInvalid || methodInvalid) return;
+		if (!quote || nameError(name) || emailError(email) || phoneInvalid || methodInvalid || (isService && !brief.trim())) return;
 		paying = true;
 		payError = null;
 		try {
@@ -149,7 +157,8 @@
 					buyerEmail: email.trim(),
 					...(phone.trim() ? { buyerPhone: phone.trim() } : {}),
 					...(quote.coupon ? { couponCode: quote.coupon.code } : {}),
-					...(needsMethod ? { paymentMethod: method } : {})
+					...(needsMethod ? { paymentMethod: method } : {}),
+					...(isService ? { brief: brief.trim() } : {})
 				},
 				auth: false
 			});
@@ -173,7 +182,7 @@
 
 <SiteContainer>
 	<div>
-		<Button variant="ghost" size="sm" href={bundleSlug ? '/courses#bundel' : courseSlug ? `/courses/${courseSlug}#beli` : '/courses'} class="-ml-2">
+		<Button variant="ghost" size="sm" href={otherSlug ? `/produk/${otherSlug}` : bundleSlug ? '/courses#bundel' : courseSlug ? `/courses/${courseSlug}#beli` : '/courses'} class="-ml-2">
 			<ArrowLeftIcon /> Kembali
 		</Button>
 	</div>
@@ -182,7 +191,7 @@
 		<Empty.Root class="border border-dashed">
 			<Empty.Header>
 				<Empty.Media variant="icon"><ShoppingCartIcon /></Empty.Media>
-				<Empty.Title>Kelas tidak ditemukan</Empty.Title>
+				<Empty.Title>{otherSlug ? 'Produk tidak ditemukan' : 'Kelas tidak ditemukan'}</Empty.Title>
 				<Empty.Description>
 					{quoteError instanceof Error ? quoteError.message : 'Pilih kelas dari katalog.'}
 				</Empty.Description>
@@ -200,9 +209,9 @@
 				<dl class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
 					<div class="min-w-0">
 						<dt class="text-muted-foreground text-xs">
-							{quote.bundle ? 'Bundel' : 'Kelas'}
+							{quote.bundle ? 'Bundel' : quote.otherProduct ? (quote.otherProduct.kind === 'SERVICE' ? 'Jasa' : 'Unduhan') : 'Kelas'}
 						</dt>
-						<dd class="text-sm leading-snug font-medium">{quote.bundle?.title ?? quote.product?.title}</dd>
+						<dd class="text-sm leading-snug font-medium">{quote.bundle?.title ?? quote.otherProduct?.title ?? quote.product?.title}</dd>
 					</div>
 					<div class="text-right">
 						<dt class="text-muted-foreground text-xs">Total</dt>
@@ -243,7 +252,11 @@
 							<LockIcon />
 							<Alert.Title>{(payError as ApiError).message}</Alert.Title>
 							<Alert.Description>
-								<Button variant="link" class="h-auto p-0" href="/learn/{courseSlug}">Buka kelas</Button>
+								{#if otherSlug}
+									<Button variant="link" class="h-auto p-0" href="/produk-saya">Buka Produk saya</Button>
+								{:else}
+									<Button variant="link" class="h-auto p-0" href="/learn/{courseSlug}">Buka kelas</Button>
+								{/if}
 							</Alert.Description>
 						</Alert.Root>
 					{:else}
@@ -284,6 +297,20 @@
 								<Input id="phone" type="tel" bind:value={phone} autocomplete="tel" placeholder="08123456789" aria-invalid={!!phoneInvalid || undefined} />
 								{#if phoneInvalid}<Field.Error>{phoneInvalid}</Field.Error>{/if}
 							</Field.Field>
+							{#if isService}
+								<Field.Field data-invalid={!!briefInvalid || undefined}>
+									<Field.Label for="brief">Brief</Field.Label>
+									<Textarea
+										id="brief"
+										bind:value={brief}
+										rows={5}
+										maxlength={2000}
+										placeholder="Video apa yang mau diedit, durasi, gaya yang kamu suka (tautan contoh), dan tautan bahan mentahnya."
+										aria-invalid={!!briefInvalid || undefined}
+									/>
+									{#if briefInvalid}<Field.Error>{briefInvalid}</Field.Error>{:else}<Field.Description>Tim kami membacanya setelah pembayaran lunas lalu menghubungimu.</Field.Description>{/if}
+								</Field.Field>
+							{/if}
 						</Field.Group>
 					</form>
 				</Card.Content>
@@ -337,6 +364,13 @@
 										</li>
 									{/each}
 								</ul>
+							</div>
+						{:else if quote.otherProduct}
+							<div>
+								<p class="font-medium">{quote.otherProduct.title}</p>
+								<p class="text-muted-foreground text-sm">
+									{quote.otherProduct.kind === 'SERVICE' ? 'Jasa · dikerjakan tim framix' : 'Unduhan · file di Produk saya'}
+								</p>
 							</div>
 						{:else if quote.product && quote.plan}
 							<div>
