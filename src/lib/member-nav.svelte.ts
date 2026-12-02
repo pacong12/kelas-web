@@ -43,8 +43,10 @@ export function libraryCount(key: ToolKey): number | null | false {
  * own tools are navigated inside the class (ClassNav). Reactive: read it inside markup or $derived.
  */
 export function memberArea(): NavArea {
-	const [belajar, akun] = memberNav.groups;
+	const [belajar, baseAkun] = memberNav.groups;
+	const akun: NavGroup = { ...baseAkun, items: [...baseAkun.items] };
 	const groups: NavGroup[] = [belajar];
+	if (auth.user?.role !== 'AFFILIATE') akun.items = akun.items.filter((item) => item.href !== '/affiliate');
 
 	const library = LIBRARY.map((l) => ({ ...l, count: libraryCount(l.key) })).filter((l) => l.count !== false);
 	if (library.length) {

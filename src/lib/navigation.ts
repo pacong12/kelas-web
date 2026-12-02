@@ -12,6 +12,7 @@ import TicketPercentIcon from '@lucide/svelte/icons/ticket-percent';
 import PackageIcon from '@lucide/svelte/icons/package';
 import UserCogIcon from '@lucide/svelte/icons/user-cog';
 import UsersIcon from '@lucide/svelte/icons/users';
+import BadgePercentIcon from '@lucide/svelte/icons/badge-percent';
 import type { Component } from 'svelte';
 
 export type NavItem = {
@@ -43,6 +44,7 @@ export const memberNav: NavArea = {
 			label: 'Akun',
 			items: [
 				{ title: 'Profil & keamanan', href: '/account', icon: UserCogIcon, exact: true },
+				{ title: 'Affiliate', href: '/affiliate', icon: BadgePercentIcon },
 				{ title: 'Riwayat pembelian', href: '/account/orders', icon: ReceiptIcon },
 				{ title: 'Data pribadi', href: '/account/privacy', icon: ShieldIcon }
 			]

@@ -219,6 +219,8 @@ export type AdminCoupon = {
 	id: string;
 	code: string;
 	affiliateName: string | null;
+	affiliateUserId?: string | null;
+	commissionPercent?: number;
 	type: 'PERCENT' | 'FIXED';
 	value: number;
 	maxUses: number | null;
@@ -237,7 +239,7 @@ export type AdminUserRow = {
 	email: string;
 	name: string;
 	phone: string | null;
-	role: 'USER' | 'SUPERADMIN';
+	role: 'USER' | 'AFFILIATE' | 'SUPERADMIN';
 	isActive: boolean;
 	lastLoginAt: string | null;
 	createdAt: string;

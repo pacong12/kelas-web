@@ -105,7 +105,7 @@ export type Me = {
   email: string;
   name: string;
   phone: string | null;
-  role: "USER" | "SUPERADMIN";
+  role: "USER" | "AFFILIATE" | "SUPERADMIN";
   createdAt: string;
   emailVerified: boolean;
   emailVerifiedAt: string | null;
