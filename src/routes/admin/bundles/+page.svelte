@@ -19,7 +19,8 @@
 	import ConfirmDelete from '$lib/components/admin/confirm-delete.svelte';
 	import { api, ApiError } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
-	import type { AdminProduct } from '$lib/admin/types.js';
+	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
+	import type { AdminOtherProduct, AdminProduct } from '$lib/admin/types.js';
 
 	/**
 	 * Promo bundles: several classes sold together for one fixed price. Members get every class
@@ -35,6 +36,8 @@
 		isActive: boolean;
 		position: number;
 		plans: { id: string; code: string; name: string; tier: number; price: number; product: { id: string; slug: string; title: string } }[];
+		/** Downloads in the bundle (kind DOWNLOAD only; jasa needs a brief so it can't be bundled) */
+		otherProducts?: { id: string; slug: string; kind: string; title: string; price: number }[];
 		worth: number;
 		soldCount: number;
 	};
@@ -50,6 +53,11 @@
 	load();
 	api<AdminProduct[]>('/admin/products').then(
 		(p) => (products = p),
+		() => {}
+	);
+	let downloads = $state<AdminOtherProduct[]>([]);
+	api<AdminOtherProduct[]>('/admin/other-products').then(
+		(p) => (downloads = p.filter((x) => x.kind === 'DOWNLOAD')),
 		() => {}
 	);
 
@@ -91,6 +99,8 @@
 	/** Chosen plan per class (productId → planId; NONE = not in the bundle) */
 	const NONE = 'none';
 	let picks = $state<Record<string, string>>({});
+	/** Downloads ticked into the bundle */
+	let extras = $state<string[]>([]);
 	/** Plans a class can be bundled with: the active ones, plus the one already in this bundle */
 	const planChoices = (p: AdminProduct) =>
 		[...p.plans]
@@ -108,6 +118,7 @@
 			...products.map((p) => [p.id, NONE]),
 			...(b?.plans ?? []).map((p) => [p.product.id, p.id])
 		]);
+		extras = (b?.otherProducts ?? []).map((o) => o.id);
 		formOpen = true;
 	}
 
@@ -127,7 +138,9 @@
 			.map(([productId, planId]) => products.find((p) => p.id === productId)?.plans.find((pl) => pl.id === planId))
 			.filter((p) => !!p)
 	);
-	const worth = $derived(chosen.reduce((t, p) => t + p.price, 0));
+	const chosenExtras = $derived(downloads.filter((d) => extras.includes(d.id)));
+	const worth = $derived(chosen.reduce((t, p) => t + p.price, 0) + chosenExtras.reduce((t, d) => t + d.price, 0));
+	const itemCount = $derived(chosen.length + chosenExtras.length);
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
@@ -140,7 +153,8 @@
 			price: Number(f.price),
 			compareAtPrice: f.compareAtPrice === '' ? null : Number(f.compareAtPrice),
 			isActive: f.isActive,
-			planIds: Object.values(picks).filter((v) => v && v !== NONE)
+			planIds: Object.values(picks).filter((v) => v && v !== NONE),
+			otherProductIds: extras
 		};
 		try {
 			if (editing) await api(`/admin/bundles/${editing.id}`, { method: 'PATCH', body });
@@ -190,6 +204,12 @@
 				</Card.Header>
 				<Card.Content class="flex flex-col gap-4">
 					<ul class="flex flex-col gap-1.5 text-sm">
+						{#each b.otherProducts ?? [] as o (o.id)}
+							<li class="flex justify-between gap-3">
+								<span class="min-w-0 truncate">{o.title} <span class="text-muted-foreground">· unduhan</span></span>
+								<span class="text-muted-foreground shrink-0 tabular-nums">{rupiah(o.price)}</span>
+							</li>
+						{/each}
 						{#each b.plans as p (p.id)}
 							<li class="flex justify-between gap-3">
 								<span class="min-w-0 truncate">{p.product.title} <span class="text-muted-foreground">· {p.name}</span></span>
@@ -239,7 +259,7 @@
 				</Field.Field>
 
 				<Field.Set>
-					<Field.Legend variant="label">Isi bundel (minimal 2 kelas)</Field.Legend>
+					<Field.Legend variant="label">Isi bundel (minimal 2 item)</Field.Legend>
 					<Field.Description>Pilih paket tiap kelas, mis. Dasar untuk bundel hemat atau Pro untuk bundel lengkap.</Field.Description>
 					<div class="flex flex-col gap-3">
 						{#each products as p (p.id)}
@@ -262,6 +282,25 @@
 							</div>
 						{/each}
 					</div>
+					{#if downloads.length}
+						<p class="text-muted-foreground mt-2 text-xs font-medium tracking-wide uppercase">Produk unduhan</p>
+						<div class="flex flex-col gap-3">
+							{#each downloads as d (d.id)}
+								<Field.Field orientation="horizontal">
+									<Checkbox
+										id="b-dl-{d.id}"
+										checked={extras.includes(d.id)}
+										onCheckedChange={(v) => (extras = v ? [...extras, d.id] : extras.filter((x) => x !== d.id))}
+									/>
+									<Field.Label for="b-dl-{d.id}" class="min-w-0 flex-1 font-normal">
+										<span class="truncate">{d.title}{#if !d.isActive}<span class="text-muted-foreground"> · disembunyikan</span>{/if}</span>
+										<span class="text-muted-foreground ml-auto shrink-0 tabular-nums">{rupiah(d.price)}</span>
+									</Field.Label>
+								</Field.Field>
+							{/each}
+						</div>
+						<Field.Description>Jasa tidak bisa masuk bundel karena butuh brief.</Field.Description>
+					{/if}
 					<Field.Description>Harga satuan isinya: <span class="font-medium">{rupiah(worth)}</span></Field.Description>
 				</Field.Set>
 
@@ -286,7 +325,7 @@
 		</form>
 		<Dialog.Footer>
 			<Dialog.Close>{#snippet child({ props })}<Button variant="outline" {...props}>Batal</Button>{/snippet}</Dialog.Close>
-			<Button type="submit" form="bundle-form" disabled={saving || chosen.length < 2}>{#if saving}<Spinner />{/if} Simpan</Button>
+			<Button type="submit" form="bundle-form" disabled={saving || itemCount < 2}>{#if saving}<Spinner />{/if} Simpan</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>
