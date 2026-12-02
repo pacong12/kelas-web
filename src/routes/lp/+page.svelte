@@ -16,14 +16,14 @@
 	import TimeCost from '$lib/components/lp/time-cost.svelte';
 	import Toy from '$lib/components/lp/toy.svelte';
 	import TryIt from '$lib/components/lp/try-it.svelte';
-	import StudentOffer from '$lib/components/catalog/student-offer.svelte';
+	import BundleOffer from '$lib/components/catalog/bundle-offer.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
 	import { duration, rupiah } from '$lib/format.js';
-	import { classPlan, studentPlan } from '$lib/learn.js';
+	import { classPlan } from '$lib/learn.js';
 	import { carousel, drift, enter, scrub } from '$lib/lp-motion.js';
 	import { LP_PROMO, promoCycleEnd } from '$lib/lp.js';
-	import type { CatalogDetail, CatalogItem, Quote } from '$lib/types.js';
+	import type { CatalogBundle, CatalogDetail, CatalogItem, Quote } from '$lib/types.js';
 
 	/**
 	 * Sales page for social-media traffic (/lp), phone first: no site menu, one class, one button.
@@ -34,7 +34,9 @@
 	let item = $state<CatalogItem | null>(null);
 	let detail = $state<CatalogDetail | null>(null);
 	let promo = $state<{ coupon: string; price: number; end: number | null } | null>(null);
-	let studentReferral = $state<{ coupon: string; price: number } | null>(null);
+	/** A promo bundle that includes this class (e.g. "Paket Pelajar"), offered next to the class itself */
+	let bundle = $state<CatalogBundle | null>(null);
+	let bundleReferral = $state<{ coupon: string; price: number } | null>(null);
 	let error = $state<unknown>(null);
 	let loading = $state(true);
 	const campaign = LP_PROMO;
@@ -60,26 +62,27 @@
 			const found = sellable.find((i) => i.slug === want) ?? sellable[0] ?? null;
 			if (!found) return;
 			const regular = classPlan(found.plans)!;
-			const studentOption = studentPlan(found.plans, regular);
 			const end = !referral && campaign ? promoCycleEnd(campaign) : null;
 			const coupon = referral ?? (end ? campaign?.coupon : undefined);
-			const quote = (planCode: string, couponCode: string) =>
-				api<Quote>('/checkout/quote', {
-					auth: false,
-					body: { productSlug: found.slug, planCode, couponCode }
-				}).catch(() => null);
-			const [d, q, studentQuote] = await Promise.all([
+			const quote = (target: { productSlug: string; planCode: string } | { bundleSlug: string }, couponCode: string) =>
+				api<Quote>('/checkout/quote', { auth: false, body: { ...target, couponCode } }).catch(() => null);
+			const [d, q, offer] = await Promise.all([
 				api<CatalogDetail>(`/catalog/${found.slug}`, { auth: false }).catch(() => null),
-				coupon ? quote(regular.code, coupon) : null,
-				referral && studentOption ? quote(studentOption.code, referral) : null
+				coupon ? quote({ productSlug: found.slug, planCode: regular.code }, coupon) : null,
+				api<CatalogBundle[]>('/catalog/bundles', { auth: false })
+					.then((all) => all.find((b) => b.items.some((i) => i.product.slug === found.slug)) ?? null)
+					.catch(() => null)
 			]);
+			// A referral link also discounts the bundle when the coupon is valid for it
+			const bundleQuote = offer && referral ? await quote({ bundleSlug: offer.slug }, referral) : null;
 			// Set together, so the page changes once instead of price, promo and syllabus popping in one by one
 			detail = d;
 			const cycleEnd = end && campaign ? promoCycleEnd(campaign) : null;
 			if (q?.coupon && (referral || (cycleEnd && q.discount > 0))) {
 				promo = { coupon: q.coupon.code, price: q.total, end: cycleEnd };
 			}
-			if (studentQuote?.coupon) studentReferral = { coupon: studentQuote.coupon.code, price: studentQuote.total };
+			bundle = offer;
+			if (bundleQuote?.coupon) bundleReferral = { coupon: bundleQuote.coupon.code, price: bundleQuote.total };
 			item = found;
 		} catch (e) {
 			error = e;
@@ -100,7 +103,6 @@
 	});
 
 	const plan = $derived(item ? classPlan(item.plans) : undefined);
-	const student = $derived(studentPlan(item?.plans ?? [], plan));
 	const price = $derived(promo?.price ?? plan?.price ?? 0);
 	const before = $derived.by(() => {
 		if (!item || !plan) return null;
@@ -182,8 +184,8 @@
 				<p class="max-w-lg text-lg leading-snug font-medium md:text-2xl">Kelas ngedit video pakai AI. Bilang maunya apa, Claude yang ngerjain.</p>
 				<div data-buy class="flex flex-col gap-3 md:max-w-lg">
 					{@render buy(plan && !owned ? `${cta} · ${rupiah(price)}` : cta, 'yellow')}
-					{#if student && item && !owned}
-						<StudentOffer slug={item.slug} price={studentReferral?.price ?? student.price} coupon={studentReferral?.coupon} compact />
+					{#if bundle && !owned}
+						<BundleOffer {bundle} price={bundleReferral?.price} coupon={bundleReferral?.coupon} compact />
 					{/if}
 					<p class="flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-base">
 						{#if before && !owned}<span><s class="opacity-75">{rupiah(before)}</s> <b>hemat {rupiah(before - price)}</b></span>{:else}<span>Sekali bayar, akses selamanya</span>{/if}
@@ -291,9 +293,9 @@
 					{#each points as pt, i (pt)}<li use:enter class="pt flex items-center gap-3" style="--i:{i}"><span class="tick"><CheckIcon class="size-4" strokeWidth={4} /></span>{pt}</li>{/each}
 				</ul>
 				<div class="mt-9 md:max-w-lg">{@render buy(cta, 'yellow')}</div>
-				{#if student && !owned}
-					<div id="paket-pelajar" class="mt-5 scroll-mt-20 md:max-w-lg">
-						<StudentOffer slug={item.slug} price={studentReferral?.price ?? student.price} coupon={studentReferral?.coupon} />
+				{#if bundle && !owned}
+					<div id="bundel" class="mt-5 scroll-mt-20 md:max-w-lg">
+						<BundleOffer {bundle} price={bundleReferral?.price} coupon={bundleReferral?.coupon} />
 					</div>
 				{/if}
 			{:else if loading}

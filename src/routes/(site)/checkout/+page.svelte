@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { STUDENT_PLAN_CODE } from '$lib/learn.js';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import LockIcon from '@lucide/svelte/icons/lock';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
@@ -196,7 +195,7 @@
 				<dl class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
 					<div class="min-w-0">
 						<dt class="text-muted-foreground text-xs">
-							{quote.bundle ? 'Bundel' : quote.plan?.code === STUDENT_PLAN_CODE ? 'Paket Pelajar' : 'Kelas'}
+							{quote.bundle ? 'Bundel' : 'Kelas'}
 						</dt>
 						<dd class="text-sm leading-snug font-medium">{quote.bundle?.title ?? quote.product?.title}</dd>
 					</div>
@@ -338,11 +337,7 @@
 							<div>
 								<p class="font-medium">{quote.product.title}</p>
 								<p class="text-muted-foreground text-sm">
-									{#if quote.upgrade}
-										Upgrade {quote.upgrade.fromPlan.name} → {quote.plan.name}
-									{:else}
-										{quote.plan.code === STUDENT_PLAN_CODE ? 'Paket Pelajar · ' : ''}Semua modul · akses selamanya
-									{/if}
+									{quote.upgrade ? `Upgrade ${quote.upgrade.fromPlan.name} → ${quote.plan.name}` : 'Semua modul · akses selamanya'}
 								</p>
 							</div>
 						{/if}

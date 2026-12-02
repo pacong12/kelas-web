@@ -20,8 +20,7 @@
 	import { api, ApiError } from '$lib/api.js';
 	import { auth } from '$lib/auth.svelte.js';
 	import { duration, rupiah } from '$lib/format.js';
-	import { classPlan, studentPlan } from '$lib/learn.js';
-	import StudentOffer from '$lib/components/catalog/student-offer.svelte';
+	import { classPlan } from '$lib/learn.js';
 	import { countUp, reveal, tilt } from '$lib/motion.js';
 	import type { CatalogBundle, CatalogDetail } from '$lib/types.js';
 
@@ -52,7 +51,6 @@
 	const owned = $derived(auth.user?.enrollments.some((e) => e.product.slug === slug) ?? false);
 	/** One price per class: it opens everything in it. */
 	const plan = $derived(classPlan(course?.plans ?? []));
-	const student = $derived(studentPlan(course?.plans ?? [], plan));
 
 	/** Free trailer: plays in a popup for anyone, no sign-in (accounts only exist after a purchase). */
 	let trailerId = $state<string | null>(null);
@@ -133,11 +131,6 @@
 						</Button>
 					{/if}
 				</div>
-				{#if student && !owned}
-					<div class="max-w-md">
-						<StudentOffer slug={course.slug} price={student.price} compact />
-					</div>
-				{/if}
 			</div>
 
 			<div class="rise relative isolate min-w-0" style="--d:150ms">
@@ -202,11 +195,6 @@
 						</div>
 					</div>
 				</div>
-				{#if student && !owned}
-					<div id="paket-pelajar" class="mt-5 scroll-mt-24">
-						<StudentOffer slug={course.slug} price={student.price} />
-					</div>
-				{/if}
 			</section>
 		{/if}
 
