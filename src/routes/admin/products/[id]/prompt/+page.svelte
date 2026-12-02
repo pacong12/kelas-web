@@ -4,6 +4,7 @@
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { toast } from 'svelte-sonner';
 	import { Badge } from '$lib/components/ui/badge/index.js';
+	import { tierLabel } from '$lib/admin/tiers.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
@@ -133,7 +134,7 @@
 									<Table.Cell>
 										<div class="flex flex-wrap gap-1">
 											{#if !p.isPublished}<Badge variant="secondary">Draf</Badge>{/if}
-											{#if p.minTier > 1}<Badge variant="outline">Tier {p.minTier}+</Badge>{/if}
+											{#if p.minTier > 1}<Badge variant="outline">{tierLabel(ps.product?.plans ?? [], p.minTier)}</Badge>{/if}
 											{#if lessonTitle(p.lessonId)}<Badge variant="outline" class="max-w-40 truncate">{lessonTitle(p.lessonId)}</Badge>{/if}
 										</div>
 									</Table.Cell>

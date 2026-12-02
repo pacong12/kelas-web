@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
+	import TierSelect from '$lib/components/admin/tier-select.svelte';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Switch } from '$lib/components/ui/switch/index.js';
@@ -122,8 +123,8 @@
 		{/if}
 		<div class="grid gap-4 sm:grid-cols-2">
 			<Field.Field data-invalid={!!tierInvalid || undefined}>
-				<Field.Label for="{formId}-tier">Tier minimal</Field.Label>
-				<Input id="{formId}-tier" type="number" min={1} bind:value={minTier} aria-invalid={!!tierInvalid || undefined} />
+				<Field.Label for="{formId}-tier">Bisa dibuka oleh</Field.Label>
+				<TierSelect id="{formId}-tier" bind:value={minTier} />
 				{#if tierInvalid}<Field.Error>{tierInvalid}</Field.Error>{/if}
 			</Field.Field>
 			<Field.Field orientation="horizontal" class="self-end">

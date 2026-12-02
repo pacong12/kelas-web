@@ -4,6 +4,7 @@
 	import { toast } from 'svelte-sonner';
 	import { page } from '$app/state';
 	import { Button } from '$lib/components/ui/button/index.js';
+	import TierSelect from '$lib/components/admin/tier-select.svelte';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
@@ -202,8 +203,8 @@
 									<Input id="e-tags" bind:value={tags} placeholder="Pisahkan dengan koma" />
 								</Field.Field>
 								<Field.Field data-invalid={!!tierInvalid || undefined}>
-									<Field.Label for="e-tier">Tier minimal</Field.Label>
-									<Input id="e-tier" type="number" min={1} bind:value={minTier} aria-invalid={!!tierInvalid || undefined} />
+									<Field.Label for="e-tier">Bisa dibuka oleh</Field.Label>
+									<TierSelect id="e-tier" bind:value={minTier} />
 									{#if tierInvalid}<Field.Error>{tierInvalid}</Field.Error>{/if}
 								</Field.Field>
 							</div>

@@ -2,13 +2,16 @@
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
+	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import { Spinner } from '$lib/components/ui/spinner/index.js';
+	import PlanForm from '$lib/components/admin/plan-form.svelte';
 	import ProductForm from '$lib/components/admin/product-form.svelte';
 	import { api, ApiError } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
-	import { classPlan } from '$lib/learn.js';
 	import { getProductState } from '$lib/admin/product-context.svelte.js';
 	import type { AdminPlan } from '$lib/admin/types.js';
 
@@ -21,25 +24,20 @@
 	/** Bumped after a save so the form restarts from the saved values */
 	let formVersion = $state(0);
 
-	// Plans left over from before "one price per class": still sold by direct link until switched off
-	const extraPlans = $derived.by(() => {
-		const active = (product?.plans ?? []).filter((x) => x.isActive);
-		const main = classPlan(active);
-		return active.filter((x) => x.id !== main?.id);
-	});
-	let switching = $state('');
-	async function switchOff(plan: AdminPlan) {
-		switching = plan.id;
-		try {
-			const saved = await api<AdminPlan>(`/admin/plans/${plan.id}`, { method: 'PATCH', body: { isActive: false } });
-			product.plans = product.plans.map((x) => (x.id === saved.id ? saved : x));
-			formVersion++;
-			toast.success('Paket lama dinonaktifkan.');
-		} catch (err) {
-			toast.error(err instanceof Error ? err.message : 'Gagal menonaktifkan paket.');
-		} finally {
-			switching = '';
-		}
+	// ── plans (Dasar / Pro …): a higher tier opens what lower ones do plus its own modules ──
+	const plans = $derived([...product.plans].sort((a, b) => a.tier - b.tier || a.price - b.price));
+	let planOpen = $state(false);
+	let editingPlan = $state<AdminPlan | null>(null);
+	let savingPlan = $state(false);
+	function openPlan(plan: AdminPlan | null) {
+		editingPlan = plan;
+		planOpen = true;
+	}
+	function planSaved(saved: AdminPlan) {
+		product.plans = [...product.plans.filter((x) => x.id !== saved.id), saved];
+		planOpen = false;
+		formVersion++;
+		toast.success(`Paket ${saved.name} disimpan.`);
 	}
 
 	// ── delete (refused with 409 once someone bought it: unpublish instead) ──
@@ -87,27 +85,38 @@
 		</Card.Root>
 
 		<div class="flex flex-col gap-6">
-			{#if extraPlans.length}
-				<Card.Root>
-					<Card.Header>
-						<Card.Title>Paket lama</Card.Title>
-						<Card.Description>
-							Kelas sekarang satu harga, tapi paket ini masih bisa dibeli lewat tautan lama. Nonaktifkan supaya tidak dijual lagi;
-							pembelinya tetap punya akses.
-						</Card.Description>
-					</Card.Header>
-					<Card.Content class="flex flex-col gap-3">
-						{#each extraPlans as plan (plan.id)}
-							<div class="flex items-center justify-between gap-3 text-sm">
-								<span>{plan.name} · <span class="tabular-nums">{rupiah(plan.price)}</span></span>
-								<Button size="sm" variant="outline" disabled={switching === plan.id} onclick={() => switchOff(plan)}>
-									{#if switching === plan.id}<Spinner />{/if} Nonaktifkan
-								</Button>
-							</div>
-						{/each}
-					</Card.Content>
-				</Card.Root>
-			{/if}
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>Paket</Card.Title>
+					<Card.Description>
+						Mis. Dasar (tingkat 1) dan Pro (tingkat 2). Atur modul atau pelajaran yang khusus paket tertentu di tab Kurikulum.
+					</Card.Description>
+					<Card.Action>
+						<Button size="sm" variant="outline" onclick={() => openPlan(null)}><PlusIcon /> Paket</Button>
+					</Card.Action>
+				</Card.Header>
+				<Card.Content>
+					{#if !plans.length}
+						<p class="text-muted-foreground text-sm">Belum ada paket. Isi harga di form kelas, atau tambah paket di sini.</p>
+					{:else}
+						<ul class="divide-border flex flex-col divide-y rounded-lg border">
+							{#each plans as plan (plan.id)}
+								<li class="flex items-center gap-3 px-3 py-2.5">
+									<div class="min-w-0 flex-1">
+										<p class="flex flex-wrap items-center gap-2 font-medium">
+											{plan.name}
+											<Badge variant="outline" class="font-normal">Tingkat {plan.tier}</Badge>
+											{#if !plan.isActive}<Badge variant="secondary">Tidak dijual</Badge>{/if}
+										</p>
+										<p class="text-muted-foreground text-xs"><span class="font-mono">{plan.code}</span> · <span class="tabular-nums">{rupiah(plan.price)}</span></p>
+									</div>
+									<Button size="sm" variant="ghost" onclick={() => openPlan(plan)}>Ubah</Button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</Card.Content>
+			</Card.Root>
 
 			<Card.Root class="ring-destructive/30">
 				<Card.Header>
@@ -138,3 +147,16 @@
 			</Card.Root>
 		</div>
 	</div>
+
+<Dialog.Root bind:open={planOpen}>
+	<Dialog.Content class="max-h-[90svh] overflow-y-auto sm:max-w-md">
+		<Dialog.Header><Dialog.Title>{editingPlan ? `Ubah paket ${editingPlan.name}` : 'Paket baru'}</Dialog.Title></Dialog.Header>
+		{#key editingPlan?.id ?? planOpen}
+			<PlanForm productId={id} plan={editingPlan} plans={product.plans} formId="plan-form" bind:saving={savingPlan} onsaved={planSaved} />
+		{/key}
+		<Dialog.Footer>
+			<Dialog.Close>{#snippet child({ props })}<Button variant="outline" {...props}>Batal</Button>{/snippet}</Dialog.Close>
+			<Button type="submit" form="plan-form" disabled={savingPlan}>{#if savingPlan}<Spinner />{/if} Simpan</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>

@@ -5,6 +5,7 @@
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
 	import { Badge } from '$lib/components/ui/badge/index.js';
+	import { tierLabel } from '$lib/admin/tiers.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
@@ -167,7 +168,7 @@
 											{#if e.group}<Badge variant="secondary">{e.group}</Badge>{/if}
 											{#if e.hasFile}<Badge variant="outline">.md {e.fileSize ? fileSize(e.fileSize) : ''}</Badge>{:else}<Badge variant="destructive">Tanpa file</Badge>{/if}
 											{#if e.videoAsset}<Badge variant="outline">Video</Badge>{/if}
-											{#if e.minTier > 1}<Badge variant="outline">Tier {e.minTier}+</Badge>{/if}
+											{#if e.minTier > 1}<Badge variant="outline">{tierLabel(ps.product?.plans ?? [], e.minTier)}</Badge>{/if}
 										</div>
 									</Table.Cell>
 									<Table.Cell class="text-right">

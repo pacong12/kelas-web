@@ -9,6 +9,7 @@
 	import * as Empty from '$lib/components/ui/empty/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import * as Select from '$lib/components/ui/select/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import { Spinner } from '$lib/components/ui/spinner/index.js';
 	import { Switch } from '$lib/components/ui/switch/index.js';
@@ -18,7 +19,6 @@
 	import ConfirmDelete from '$lib/components/admin/confirm-delete.svelte';
 	import { api, ApiError } from '$lib/api.js';
 	import { rupiah } from '$lib/format.js';
-	import { classPlan } from '$lib/learn.js';
 	import type { AdminProduct } from '$lib/admin/types.js';
 
 	/**
@@ -88,8 +88,15 @@
 	let saving = $state(false);
 	let formError = $state<unknown>(null);
 	let f = $state({ title: '', slug: '', description: '', price: 0, compareAtPrice: '' as number | '', isActive: false });
-	/** Chosen plan per class (productId → planId) */
+	/** Chosen plan per class (productId → planId; NONE = not in the bundle) */
+	const NONE = 'none';
 	let picks = $state<Record<string, string>>({});
+	/** Plans a class can be bundled with: the active ones, plus the one already in this bundle */
+	const planChoices = (p: AdminProduct) =>
+		[...p.plans]
+			.filter((pl) => pl.isActive || pl.id === picks[p.id])
+			.sort((a, b) => a.tier - b.tier || a.price - b.price);
+	const planOf = (p: AdminProduct) => p.plans.find((pl) => pl.id === picks[p.id]);
 
 	function openForm(b: AdminBundle | null) {
 		editing = b;
@@ -97,7 +104,10 @@
 		f = b
 			? { title: b.title, slug: b.slug, description: b.description ?? '', price: b.price, compareAtPrice: b.compareAtPrice ?? '', isActive: b.isActive }
 			: { title: '', slug: '', description: '', price: 0, compareAtPrice: '', isActive: false };
-		picks = Object.fromEntries((b?.plans ?? []).map((p) => [p.product.id, p.id]));
+		picks = Object.fromEntries([
+			...products.map((p) => [p.id, NONE]),
+			...(b?.plans ?? []).map((p) => [p.product.id, p.id])
+		]);
 		formOpen = true;
 	}
 
@@ -113,7 +123,7 @@
 
 	const chosen = $derived(
 		Object.entries(picks)
-			.filter(([, planId]) => planId)
+			.filter(([, planId]) => planId && planId !== NONE)
 			.map(([productId, planId]) => products.find((p) => p.id === productId)?.plans.find((pl) => pl.id === planId))
 			.filter((p) => !!p)
 	);
@@ -130,7 +140,7 @@
 			price: Number(f.price),
 			compareAtPrice: f.compareAtPrice === '' ? null : Number(f.compareAtPrice),
 			isActive: f.isActive,
-			planIds: Object.values(picks).filter(Boolean)
+			planIds: Object.values(picks).filter((v) => v && v !== NONE)
 		};
 		try {
 			if (editing) await api(`/admin/bundles/${editing.id}`, { method: 'PATCH', body });
@@ -182,7 +192,7 @@
 					<ul class="flex flex-col gap-1.5 text-sm">
 						{#each b.plans as p (p.id)}
 							<li class="flex justify-between gap-3">
-								<span class="min-w-0 truncate">{p.product.title}</span>
+								<span class="min-w-0 truncate">{p.product.title} <span class="text-muted-foreground">· {p.name}</span></span>
 								<span class="text-muted-foreground shrink-0 tabular-nums">{rupiah(p.price)}</span>
 							</li>
 						{/each}
@@ -230,21 +240,25 @@
 
 				<Field.Set>
 					<Field.Legend variant="label">Isi bundel (minimal 2 kelas)</Field.Legend>
+					<Field.Description>Pilih paket tiap kelas, mis. Dasar untuk bundel hemat atau Pro untuk bundel lengkap.</Field.Description>
 					<div class="flex flex-col gap-3">
 						{#each products as p (p.id)}
+							{@const chosenPlan = planOf(p)}
 							<div class="flex items-center justify-between gap-3">
-								<span class="min-w-0 truncate text-sm">{p.title}{#if !p.isPublished}<span class="text-muted-foreground"> · draf</span>{/if}</span>
-								<select
-									class="border-input bg-background h-9 rounded-md border px-2 text-sm"
-									bind:value={picks[p.id]}
-									aria-label="Ikutkan {p.title}"
-								>
-									<option value="">Tidak ikut</option>
-									{#if classPlan(p.plans.filter((pl) => pl.isActive))}
-										{@const pl = classPlan(p.plans.filter((x) => x.isActive))!}
-										<option value={pl.id}>Ikut · {rupiah(pl.price)}</option>
-									{/if}
-								</select>
+								<Field.Label for="b-plan-{p.id}" class="min-w-0 flex-1 truncate font-normal">
+									{p.title}{#if !p.isPublished}<span class="text-muted-foreground"> · draf</span>{/if}
+								</Field.Label>
+								<Select.Root type="single" bind:value={() => picks[p.id] ?? NONE, (v) => (picks[p.id] = v)}>
+									<Select.Trigger id="b-plan-{p.id}" class="w-48 shrink-0">
+										{chosenPlan ? `${chosenPlan.name} · ${rupiah(chosenPlan.price)}` : 'Tidak ikut'}
+									</Select.Trigger>
+									<Select.Content>
+										<Select.Item value={NONE} label="Tidak ikut" />
+										{#each planChoices(p) as pl (pl.id)}
+											<Select.Item value={pl.id} label="{pl.name} · {rupiah(pl.price)}{pl.isActive ? '' : ' (tidak dijual)'}" />
+										{/each}
+									</Select.Content>
+								</Select.Root>
 							</div>
 						{/each}
 					</div>

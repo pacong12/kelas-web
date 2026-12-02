@@ -7,6 +7,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
+	import TierSelect from '$lib/components/admin/tier-select.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
@@ -271,8 +272,8 @@
 									{#if durationInvalid}<Field.Error>{durationInvalid}</Field.Error>{:else}<Field.Description>Isi manual untuk video YouTube.</Field.Description>{/if}
 								</Field.Field>
 								<Field.Field data-invalid={!!tierInvalid || undefined}>
-									<Field.Label for="l-tier">Tier minimal</Field.Label>
-									<Input id="l-tier" type="number" min={1} bind:value={minTier} aria-invalid={!!tierInvalid || undefined} />
+									<Field.Label for="l-tier">Bisa dibuka oleh</Field.Label>
+									<TierSelect id="l-tier" bind:value={minTier} />
 									{#if tierInvalid}<Field.Error>{tierInvalid}</Field.Error>{/if}
 								</Field.Field>
 							</div>

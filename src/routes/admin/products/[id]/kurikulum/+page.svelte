@@ -8,6 +8,7 @@
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
+	import { tierLabel } from '$lib/admin/tiers.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -119,7 +120,7 @@
 					<span class="text-muted-foreground tabular-nums">{mi + 1}.</span>
 					{mod.title}
 					{#if !mod.isPublished}<Badge variant="secondary">Draf</Badge>{/if}
-					{#if mod.minTier > 1}<Badge variant="outline">Tier {mod.minTier}+</Badge>{/if}
+					{#if mod.minTier > 1}<Badge variant="outline">{tierLabel(ps.product?.plans ?? [], mod.minTier)}</Badge>{/if}
 				</Card.Title>
 				{#if mod.summary}<Card.Description>{mod.summary}</Card.Description>{/if}
 				<Card.Action class="flex flex-wrap gap-1">
