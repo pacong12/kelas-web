@@ -126,7 +126,12 @@
 							</div>
 						</Table.Cell>
 						<Table.Cell class="tabular-nums">{discount(c)}</Table.Cell>
-						<Table.Cell><div class="max-w-56 truncate">{c.product?.title ?? 'Semua kelas'}</div></Table.Cell>
+						<Table.Cell>
+							<div class="max-w-56 truncate">{c.product?.title ?? 'Semua kelas'}</div>
+							{#if c.appliesTo === 'UPGRADE'}
+								<p class="text-muted-foreground truncate text-xs">Upgrade{#if c.requiresBundle}&nbsp;· pembeli {c.requiresBundle.title}{/if}</p>
+							{/if}
+						</Table.Cell>
 						<Table.Cell class="text-right tabular-nums">{c.usedCount}{c.maxUses !== null ? ` / ${c.maxUses}` : ''}</Table.Cell>
 						<Table.Cell class="text-muted-foreground text-xs">{period(c)}</Table.Cell>
 						<Table.Cell><Badge variant={s.variant}>{s.label}</Badge></Table.Cell>

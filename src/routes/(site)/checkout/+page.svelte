@@ -68,8 +68,7 @@
 			);
 	});
 
-	async function applyCoupon() {
-		const code = couponInput.trim();
+	async function applyCoupon(code = couponInput.trim()) {
 		if (!code) return;
 		applying = true;
 		couponError = '';
@@ -331,6 +330,16 @@
 									<Button variant="ghost" size="icon-xs" onclick={removeCoupon} aria-label="Hapus kupon"><XIcon /></Button>
 								</div>
 							{:else}
+								{#if quote.upgradeCoupon}
+									<!-- An upgrade coupon this member qualifies for (e.g. bought the class in a bundle) -->
+									<div class="border-hot/40 bg-hot/5 flex items-center justify-between gap-3 rounded-md border border-dashed px-3 py-2 text-sm">
+										<span class="min-w-0">
+											Kupon upgrade <span class="font-medium">{quote.upgradeCoupon.code}</span>
+											<span class="text-muted-foreground">· hemat {rupiah(quote.upgradeCoupon.discount)}</span>
+										</span>
+										<Button size="sm" variant="outline" disabled={applying} onclick={() => applyCoupon(quote!.upgradeCoupon!.code)}>Pakai</Button>
+									</div>
+								{/if}
 								<InputGroup.Root>
 									<InputGroup.Input
 										id="coupon"
@@ -342,7 +351,7 @@
 										onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && (e.preventDefault(), applyCoupon())}
 									/>
 									<InputGroup.Addon align="inline-end">
-										<InputGroup.Button onclick={applyCoupon} disabled={applying || !couponInput.trim()}>
+										<InputGroup.Button onclick={() => applyCoupon()} disabled={applying || !couponInput.trim()}>
 											{#if applying}<Spinner />{/if} Pakai
 										</InputGroup.Button>
 									</InputGroup.Addon>

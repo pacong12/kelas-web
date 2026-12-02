@@ -58,6 +58,8 @@ export type Quote = {
   coupon: { code: string; type: "PERCENT" | "FIXED"; value: number } | null;
   /** Buyer who already owns a lower plan of this class: that plan and the amount taken off */
   upgrade?: { fromPlan: { code: string; name: string }; credit: number } | null;
+  /** Signed-in upgrade without a coupon: the best upgrade coupon this member may use (send its code) */
+  upgradeCoupon?: { code: string; discount: number } | null;
   /** What's charged before a coupon (price − upgrade credit) */
   subtotal: number;
   discount: number;
