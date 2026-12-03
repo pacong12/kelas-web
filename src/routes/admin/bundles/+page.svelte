@@ -239,7 +239,7 @@
 {/if}
 
 <Dialog.Root bind:open={formOpen}>
-	<Dialog.Content class="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+	<Dialog.Content class="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
 		<Dialog.Header><Dialog.Title>{editing ? `Ubah ${editing.title}` : 'Bundel baru'}</Dialog.Title></Dialog.Header>
 		<form id="bundle-form" onsubmit={submit}>
 			<Field.Group>
@@ -264,12 +264,12 @@
 					<div class="flex flex-col gap-3">
 						{#each products as p (p.id)}
 							{@const chosenPlan = planOf(p)}
-							<div class="flex items-center justify-between gap-3">
-								<Field.Label for="b-plan-{p.id}" class="min-w-0 flex-1 truncate font-normal">
-									{p.title}{#if !p.isPublished}<span class="text-muted-foreground"> · draf</span>{/if}
+							<div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+								<Field.Label for="b-plan-{p.id}" class="min-w-0 flex-1 font-normal leading-snug">
+									<span class="line-clamp-2">{p.title}{#if !p.isPublished}<span class="text-muted-foreground">&nbsp;· draf</span>{/if}</span>
 								</Field.Label>
 								<Select.Root type="single" bind:value={() => picks[p.id] ?? NONE, (v) => (picks[p.id] = v)}>
-									<Select.Trigger id="b-plan-{p.id}" class="w-48 shrink-0">
+									<Select.Trigger id="b-plan-{p.id}" class="w-full shrink-0 sm:w-64">
 										{chosenPlan ? `${chosenPlan.name} · ${rupiah(chosenPlan.price)}` : 'Tidak ikut'}
 									</Select.Trigger>
 									<Select.Content>
